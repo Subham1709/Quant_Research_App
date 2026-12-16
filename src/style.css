@@ -1,7 +1,7 @@
 
 :root{color-scheme:light dark;
---bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0f1d42);--ink:light-dark(#0b1630,#e8ecf6);--soft:light-dark(#4a5672,#aab4cc);
---band:#0b1f4b;--bandink:#fff;--bandsoft:#b9c6e6;--acc:#e0115f;--acc2:light-dark(#e0115f,#ff4f8e);--line:light-dark(#d9dfec,#24345e);--code:light-dark(#f1f3f9,#091634);--blue:light-dark(#1f4fd1,#7fa2ff)}
+--bg:light-dark(#f5f4ef,#0b1517);--panel:light-dark(#fff,#12232a);--ink:light-dark(#1c2b30,#e3ecee);--soft:light-dark(#52646a,#a3b6bb);
+--band:#133c45;--bandink:#fff;--bandsoft:#b9d3d6;--acc:#0f766e;--acc2:light-dark(#b45309,#f6c768);--hi:#f6c768;--line:light-dark(#e1ddd2,#23393f);--code:light-dark(#efede6,#0e1d22);--blue:light-dark(#0f6b75,#6cc5cf)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-theme=dark] {--band:#0a1838}
 *{box-sizing:border-box;min-width:0}
@@ -175,3 +175,23 @@ svg.dia{width:100%;max-width:460px;display:block;margin:4px 0 10px;color:var(--i
 .compose{display:grid;gap:8px;margin-top:10px}
 .compose textarea{min-height:90px;resize:vertical}
 .note{background:var(--code);border-radius:10px;padding:12px 14px;font-size:14.5px;color:var(--soft)}
+
+.top .kicker,.grow .kicker{color:var(--hi)}
+.top h1{letter-spacing:-.01em}
+.top{background:linear-gradient(160deg,#133c45 0%,#0f2f36 100%)}
+.sim{background:linear-gradient(160deg,#133c45,#10333b)}
+.btn.pri{box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.btn.pri:hover{filter:brightness(1.08)}
+.tabs{background:#0f2f36;border-bottom-color:#1d4a53}
+.tabs a[aria-current=page]{background:var(--hi);color:#1c2b30}
+.node .tag{background:var(--hi);color:#1c2b30}
+.node[aria-current=true]{border-color:var(--hi);box-shadow:0 0 0 3px rgba(246,199,104,.35)}
+.units a .n{color:#b45309}
+.vids li{border-left-color:#c9d6d2}
+.vids li.core{border-left-color:var(--acc)}
+.vids em{display:inline-block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--acc2);margin-left:8px}
+.stats b.m{color:var(--hi)}
+details.q summary::marker{color:var(--acc)}
+.box{border-left-color:var(--acc)}
+.lab{color:var(--acc)}
+:root:not([data-theme=light]) .lab{color:light-dark(#0f766e,#6cc5cf)}

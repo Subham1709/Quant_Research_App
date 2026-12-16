@@ -5,7 +5,13 @@ const byId=Object.fromEntries(M.map(m=>[m.id,m]));
 const num=id=>+id.slice(1);
 // lesson 5 comes from the first version's lesson, in the same format
 Object.assign(LESSONS.find(l=>l.id==="p5"),P5,{sim:"gbm",static:false});
-const LES=Object.fromEntries(LESSONS.map(l=>[l.id,l]));
+// modules with full lessons; more are added as they are built
+const MODLES={m01:LESSONS};
+for(const [k,v] of Object.entries(typeof EXTRA_MODS==="object"?EXTRA_MODS:{}))MODLES[k]=v;
+Object.entries(MODLES).forEach(([mid,ls])=>ls.forEach(l=>l.mod=mid));
+const ALLLES=Object.values(MODLES).flat();
+const LES=Object.fromEntries(ALLLES.map(l=>[l.id,l]));
+const modShort=mid=>mid==="m01"?"Probability":byId[mid].name;
 const VIEW=$("view");
 
 /* ---------- state ---------- */
@@ -41,8 +47,9 @@ function cap(t,br){if(br.some(([a,b])=>t>=a&&t<=b))return[0,0];const w=new Date(
 const LT=[["watch","Watch the videos",.25],["learn","Work through intuition and maths",.3],["code","Run and change the code",.2],["probs","Do the practice questions",.25]];
 const MT=[["watch","Watch the videos",.2],["learn","Study the key ideas",.3],["probs","Do the interview questions",.2],["proj","Build the code project",.3]];
 function units(){
- const u=LESSONS.map(l=>({id:l.id,name:"Probability "+l.n+": "+l.title,hours:l.hours,kind:"lesson",href:"#"+l.id}));
- ORDER.forEach(id=>{const m=byId[id];if(m.stretch&&!S.settings.stretch)return;u.push({id,name:"Module "+num(id)+": "+m.name,hours:m.hours,kind:"module",href:"#"+id,stretch:!!m.stretch})});
+ const u=[],addL=(mid,stretch)=>MODLES[mid].forEach(l=>u.push({id:l.id,mod:mid,name:modShort(mid)+" "+l.n+": "+l.title,hours:l.hours,kind:"lesson",href:"#"+l.id,stretch}));
+ addL("m01",false);
+ ORDER.forEach(id=>{const m=byId[id];if(m.stretch&&!S.settings.stretch)return;if(MODLES[id])addL(id,!!m.stretch);else u.push({id,mod:id,name:"Module "+num(id)+": "+m.name,hours:m.hours,kind:"module",href:"#"+id,stretch:!!m.stretch})});
  return u}
 function plan(){
  const br=breaks(),U=units(),tasks=[];
@@ -66,14 +73,14 @@ const PZ=["counting and combinatorics","conditional probability and Bayes","expe
 function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interview week ${w+1}: ${DSA[w%DSA.length]} from the NeetCode 150 list, 6 puzzles on ${PZ[w%PZ.length]}, and 10 minutes of mental maths a day`}}
 
 /* ---------- shell ---------- */
-const TABS=[["plan","Plan"],["map","Map"],["prob","Probability"],["tutor","Tutor"]];
-function tabFor(h){if(h==="plan"||!h)return"plan";if(/^p\d+$/.test(h)||h==="prob")return"prob";if(h==="tutor")return"tutor";return"map"}
+const TABS=[["plan","Plan"],["learn","Lessons"],["map","Map"],["tutor","Tutor"]];
+function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";return"map"}
 function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}</div>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
  const h=location.hash.slice(1).split("/")[0];shell(h);
- if(LES[h])lessonView(h);else if(h==="prob")probView();else if(h==="tutor")tutorView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
+ if(LES[h])lessonView(h);else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
  renderMath(VIEW);
 }
 function renderMath(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false})}catch(e){}}}
@@ -97,7 +104,7 @@ function planView(){
  const lateIv=P.iv.filter(w=>!w.done&&w.due<td);
  const st=S.settings,weekly=(5*(st.wd-st.ivwd/60)+2*(st.we-st.ivwe/60));
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
- <div class="kicker" style="color:#ff8fb6">Your study plan</div><h1>Plan</h1>
+ <div class="kicker">Your study plan</div><h1>Plan</h1>
  <p class="lede">Every lesson and module is split into tasks with due dates, filled in order into your weekly hours. Tick tasks as you finish them. If you fall behind, re-plan from today and the dates move.</p>
  <div class="cards">
  <div>Core finishes<b>${niceY(coreEnd)}</b>${D(coreEnd)<=D("2027-06-15")?"before your 15 June 2027 target":"after 15 June 2027: add hours or drop a module"}</div>
@@ -137,21 +144,23 @@ function planView(){
   if(!(wd>0&&we>0)||a/60>=wd||b/60>=we){msg("Interview minutes must be less than the day's hours.");return}
   Object.assign(S.settings,{start:g("s-start")||DEF.settings.start,wd,we,ivwd:a,ivwe:b,stretch:$("s-stretch").checked,breaks:g("s-breaks")});save();route();$("s-msg").textContent="Saved."};
  $("s-replan").onclick=()=>{S.settings.anchor=todayISO();save();route();$("s-msg").textContent="Re-planned from today."};
- $("s-export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="quant-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ $("s-export").onclick=async()=>{const data=JSON.stringify(S,null,1),name="quant-progress.json";
+  if(self.claude?.use){const dl=await claude.use("downloads").catch(()=>null);if(dl){try{await dl.save({filename:name,data});msg("Saved.")}catch(e){msg("The download was cancelled.")}return}msg("Downloads aren't available here.");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
  $("s-import").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o||typeof o.done!=="object")throw 0;S={settings:{...DEF.settings,...o.settings},done:o.done||{},mods:o.mods||{},updated:0};save();route();$("s-msg").textContent="Imported."}catch(err){msg("That file isn't a progress export.")}};
 }
 function ivLi(w){return`<li class="${w.done?"isdone":""}${lateCls(w)}"><input type="checkbox" data-task="${w.id}" ${w.done?"checked":""} aria-label="Mark interview week ${w.week} done"><span class="tx"><a href="#m20">Interview track</a><br>${esc(w.label)}<span class="meta">${w.done?"Done "+nice(w.done):"Week of "+nice(w.from)+" · due "+nice(w.due)}</span></span></li>`}
 
 /* ---------- map view ---------- */
 let curMod="m01";
-function modStatus(id){if(id==="m01"){const n=LESSONS.filter(l=>lessonDone(l.id)).length;return n===LESSONS.length?"done":n?"learning":""}const ts=MT.map(([k])=>S.done[id+":"+k]).filter(Boolean).length;return S.mods[id]||(ts===MT.length?"done":ts?"learning":"")}
+function modStatus(id){if(MODLES[id]){const ls=MODLES[id],n=ls.filter(l=>lessonDone(l.id)).length,any=ls.some(l=>LT.some(([k])=>S.done[l.id+":"+k]));return n===ls.length?"done":any?"learning":""}const ts=MT.map(([k])=>S.done[id+":"+k]).filter(Boolean).length;return S.mods[id]||(ts===MT.length?"done":ts?"learning":"")}
 const lessonDone=id=>LT.every(([k])=>S.done[id+":"+k]);
 function mapView(id){
  if(id)curMod=id;
  VIEW.innerHTML=`<header class="band top" id="map"><div class="wrap">
  <h1>Quant finance, from the ground up</h1>
  <p class="lede">A Master's-level route through financial engineering and mathematical finance, plus the interview track that quant firms test: puzzles, DSA, ML and economics. Every lesson explains each idea three ways, as maths, as code and as a picture, then adds the stats and ML logic behind it. The order follows the course lists of Baruch MFE, CMU MSCF and Berkeley MFE.</p>
- <div class="count"><div><b>21</b>modules</div><div><b>10</b>probability lessons</div><div><b>${M.filter(m=>modStatus(m.id)==="done").length}</b>modules done</div></div>
+ <div class="count"><div><b>21</b>modules</div><div><b>${ALLLES.length}</b>full lessons so far</div><div><b>${M.filter(m=>modStatus(m.id)==="done").length}</b>modules done</div></div>
  <div class="tiers" id="tiers"></div><div class="detail" id="detail" aria-live="polite"></div></div></header>`;
  drawMap();drawDetail();
  $("tiers").addEventListener("click",e=>{const b=e.target.closest(".node");if(b){history.replaceState(null,"","#"+b.dataset.id);curMod=b.dataset.id;drawMap();drawDetail();if(innerWidth<700)$("detail").scrollIntoView({block:"start"})}});
@@ -160,14 +169,14 @@ function mapView(id){
 }
 function drawMap(){
  $("tiers").innerHTML=TIERS.map((t,i)=>`<div class="tier"><h4><span>${esc(t[0])}</span>${esc(t[1])}</h4><div class="nodes">${
- M.filter(m=>m.t===i).map(m=>{const st=modStatus(m.id);return`<button class="node" data-id="${m.id}" aria-current="${m.id===curMod}">${m.id==="m01"?'<span class="tag">10 lessons</span>':""}<span class="n">${num(m.id)}</span><span>${esc(m.name)}</span><span class="st ${st}" aria-label="${st||"not started"}"></span></button>`}).join("")}</div></div>`).join("");
+ M.filter(m=>m.t===i).map(m=>{const st=modStatus(m.id);return`<button class="node" data-id="${m.id}" aria-current="${m.id===curMod}">${MODLES[m.id]?`<span class="tag">${MODLES[m.id].length} lessons</span>`:""}<span class="n">${num(m.id)}</span><span>${esc(m.name)}</span><span class="st ${st}" aria-label="${st||"not started"}"></span></button>`}).join("")}</div></div>`).join("");
 }
 function drawDetail(){
  const m=byId[curMod],P=plan(),u=P.units.find(x=>x.id===m.id);
  const pre=m.pre.length?m.pre.map(p=>`<button class="chip" data-id="${p}">${num(p)} · ${esc(byId[p].name)}</button>`).join(""):'<span class="small">None. Start here.</span>';
  const next=M.filter(x=>x.pre.includes(m.id)),st=S.mods[m.id]||"";
- const vids=m.id==="m01"?"":m.vids.length?`<div class="lab">Watch</div><ul class="vids">${m.vids.map(v=>`<li><a href="${esc(v[1])}" target="_blank" rel="noopener">${esc(v[0])}</a><span>${esc(v[2])}</span></li>`).join("")}</ul>`:`<div class="lab">Watch</div><p class="small">Videos come with this module's full lesson.</p>`;
- const sched=m.id==="m01"?`<div class="lab">The lessons</div><ul class="tasks">${LESSONS.map(l=>`<li class="${lessonDone(l.id)?"isdone":""}"><span class="tx"><a href="#${l.id}">${l.n}. ${esc(l.title)}</a><span class="meta">${l.hours} h${lessonDone(l.id)?" · done":""}</span></span></li>`).join("")}</ul><a class="btn pri go" href="#p1">Start lesson 1</a>`
+ const vids=MODLES[m.id]?"":m.vids.length?`<div class="lab">Watch</div>${vidList(m.vids)}`:`<div class="lab">Watch</div><p class="small">Videos come with this module's full lesson.</p>`;
+ const sched=MODLES[m.id]?`<div class="lab">The lessons</div><ul class="tasks">${MODLES[m.id].map(l=>`<li class="${lessonDone(l.id)?"isdone":""}"><span class="tx"><a href="#${l.id}">${l.n}. ${esc(l.title)}</a><span class="meta">${l.hours} h${lessonDone(l.id)?" · done":""}</span></span></li>`).join("")}</ul><a class="btn pri go" href="#${MODLES[m.id][0].id}">Start lesson 1</a>`
  :u?`<div class="lab">Your tasks (${m.hours} h)</div><ul class="tasks">${u.tasks.map(t=>taskLi(t,false)).join("")}</ul>`
  :m.t===5?`<p class="small">Runs every week alongside the main track. See the interview tasks on the Plan tab.</p>`:m.stretch?`<p class="small">A stretch module. Switch stretch modules on in the Plan settings to schedule it.</p>`:"";
  $("detail").innerHTML=`<div>
@@ -184,30 +193,33 @@ function drawDetail(){
  ${m.iitj?`<div class="lab">Link to your courses</div><p>${esc(m.iitj)}</p>`:""}
  ${next.length?`<div class="lab">Opens up</div><div class="chips">${next.map(x=>`<button class="chip" data-id="${x.id}">${num(x.id)} · ${esc(x.name)}</button>`).join("")}</div>`:""}
  ${sched}
- ${m.id!=="m01"&&!u?`<div class="lab">Your progress</div><div class="status" role="group" aria-label="Progress">${[["","Not started"],["learning","Learning"],["done","Done"]].map(([k,l])=>`<button class="btn" data-st="${k}" aria-pressed="${st===k}">${l}</button>`).join("")}</div>`:""}
- ${m.id!=="m01"?`<p class="small">The full lesson for this module, at the depth of the probability unit, is being built and will appear here before your plan reaches it.</p>`:""}
+ ${!MODLES[m.id]&&!u?`<div class="lab">Your progress</div><div class="status" role="group" aria-label="Progress">${[["","Not started"],["learning","Learning"],["done","Done"]].map(([k,l])=>`<button class="btn" data-st="${k}" aria-pressed="${st===k}">${l}</button>`).join("")}</div>`:""}
+ ${!MODLES[m.id]?`<p class="small">The full lesson for this module, at the depth of the probability unit, is being built and will appear here before your plan reaches it.</p>`:""}
  </div>`;
 }
 
 /* ---------- probability unit ---------- */
-function probView(){
- VIEW.innerHTML=`<header class="band top"><div class="wrap">
- <div class="kicker" style="color:#ff8fb6">Module 1 · 10 lessons · about ${LESSONS.reduce((a,l)=>a+l.hours,0)} hours</div>
- <h1>Probability, from counting to Kelly</h1>
- <p class="lede">Everything a trading or research interview tests in probability, and what quants use every day: conditioning, distributions, expectation tricks, the multivariate normal, fat tails, extremes, Markov chains and martingales, limit theorems, Monte Carlo and betting. Each lesson has intuition, maths, a live demo, runnable Python, the stats and ML link, interview questions and videos.</p>
- <div class="units">${LESSONS.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">LESSON ${l.n} · ${l.hours} H${lessonDone(l.id)?" · DONE":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>
- </div></header>
- <main class="band"><div class="wrap"><h2>How to use a lesson</h2>
- <ol class="qs"><li>Watch the videos first if you learn by seeing. Every lesson lists them under Watch.</li><li>Read the intuition, then the maths, with a notebook. Re-derive each boxed result yourself.</li><li>Play with the demo until the numbers stop surprising you.</li><li>Run the code, then change it: new parameters, new questions.</li><li>Do the practice questions out loud, as if in an interview, before opening the answers.</li><li>Tick each task as you finish it. Your plan moves with you.</li></ol>
- <p class="small">Main books for the unit: Blitzstein and Hwang's <i>Introduction to Probability</i> (Harvard Stat 110) for the theory, Zhou's <i>A Practical Guide to Quantitative Finance Interviews</i> and Crack's <i>Heard on the Street</i> for the drill.</p></div></main>`;
+function learnView(){
+ const order=["m01",...ORDER].filter(id=>MODLES[id]);
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
+ <div class="kicker">${ALLLES.length} lessons in ${order.length} modules · more added as your plan reaches them</div>
+ <h1>Lessons</h1>
+ <p class="lede">Each lesson has intuition, maths, a live demo, runnable Python, the stats and ML link, interview questions with answers, videos and reading. They're listed in the order your plan takes them.</p></div></header>
+ <main class="band"><div class="wrap">
+ ${order.map(mid=>{const ls=MODLES[mid];return`<h2 style="margin-top:22px">${mid==="m01"?"Module 1":"Module "+num(mid)} · ${esc(modShort(mid))} <span class="small">${ls.reduce((a,l)=>a+l.hours,0)} h</span></h2>
+ <div class="units">${ls.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">LESSON ${l.n} · ${l.hours} H${lessonDone(l.id)?" · DONE":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>`}).join("")}
+ <h2 style="margin-top:28px">How to use a lesson</h2>
+ <ol class="qs"><li>Start with the core video, marked in the Watch list. Add the others if a topic still feels shaky.</li><li>Read the intuition, then the maths, with a notebook. Re-derive each displayed result yourself.</li><li>Play with the demo until the numbers stop surprising you.</li><li>Run the code, then change it: new parameters, new questions.</li><li>Do the practice questions out loud, as if in an interview, before opening the answers.</li><li>Tick each task as you finish it. Your plan moves with you.</li></ol>
+ </div></main>`;
 }
 function lessonView(id){
- const l=LES[id],P=plan(),u=P.units.find(x=>x.id===id),i=LESSONS.indexOf(l),prev=LESSONS[i-1],nxt=LESSONS[i+1];
+ const l=LES[id],P=plan(),u=P.units.find(x=>x.id===id)||{tasks:LT.map(([k,label,fr])=>({id:id+":"+k,label,hours:l.hours*fr,done:S.done[id+":"+k]}))},sib=MODLES[l.mod],i=sib.indexOf(l),prev=sib[i-1],nxt=sib[i+1];
+ const mods=["m01",...ORDER].filter(x=>MODLES[x]),nm=mods[mods.indexOf(l.mod)+1],nextMod=nm?MODLES[nm][0]:null;
  const cells=l.cells?Object.entries(l.cells):[];
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
- <div class="kicker" style="color:#ff8fb6">Probability · Lesson ${l.n} of ${LESSONS.length} · about ${l.hours} hours</div>
+ <div class="kicker"><a href="#${l.mod}" style="color:inherit">${esc(modShort(l.mod))}</a> · Lesson ${l.n} of ${sib.length} · about ${l.hours} hours</div>
  <h1>${esc(l.title)}</h1><p class="lede">${esc(l.hook)}</p><p><b style="color:#fff">Goal:</b> ${esc(l.goal)}</p>
- <div class="ltasks">${u.tasks.map(t=>`<label><input type="checkbox" data-task="${t.id}" ${t.done?"checked":""}>${esc(t.label)} <span class="small" style="color:var(--bandsoft)">${t.done?"done":"due "+nice(t.due)}</span></label>`).join("")}</div>
+ <div class="ltasks">${u.tasks.map(t=>`<label><input type="checkbox" data-task="${t.id}" ${t.done?"checked":""}>${esc(t.label)} <span class="small" style="color:var(--bandsoft)">${t.done?"done":t.due?"due "+nice(t.due):"not on your plan"}</span></label>`).join("")}</div>
  </div></header>
  <nav class="nav" aria-label="Lesson sections"><div class="scroll">${[["intuition","Intuition"],["maths","Maths"],l.sim?["see","See it"]:null,cells.length?["code","Code"]:null,["logic","Stats and ML"],["practice","Practice"],["watch","Watch"],["read","Read"]].filter(Boolean).map(([k,t])=>`<a href="#${id}/${k}" data-jump="${k}">${t}</a>`).join("")}</div></nav>
  <main class="band lesson"><div class="wrap">
@@ -217,10 +229,10 @@ function lessonView(id){
  ${cells.length?`<section id="code"><h3>${l.sim?4:3}. Code</h3><p>Each cell runs real Python with NumPy in this page. The first run loads Python, which takes a few seconds. Edit anything and run it again. If Python won't load on your device, copy a cell into Colab.</p>${cells.map(([cid,[h,p]])=>cellHTML(cid,h,p)).join("")}</section>`:""}
  <section id="logic"><h3>The stats and ML logic</h3><div class="two"><div>${l.logicL}</div><div>${l.logicR}</div></div></section>
  <section id="practice"><h3>Practice</h3><p>Interview-style questions. Answer out loud before you open each one.</p>${l.qs.map(([q,a],k)=>`<details class="q"><summary>${k+1}. ${esc(q)}</summary><div class="a">${a}</div></details>`).join("")}</section>
- <section id="watch"><h3>Watch</h3><ul class="vids">${l.vids.map(v=>`<li><a href="${esc(v[1])}" target="_blank" rel="noopener">${esc(v[0])}</a><span>${esc(v[2])}</span></li>`).join("")}</ul></section>
+ <section id="watch"><h3>Watch</h3>${vidList(l.vids)}</section>
  <section id="read"><h3>Read</h3><ul class="ideas">${(l.read||[]).map(r=>`<li>${r}</li>`).join("")}</ul>
  <div class="row"><a class="btn" href="#tutor" data-ask="${id}">Ask the tutor about this lesson</a></div></section>
- <div class="pager">${prev?`<a class="btn" href="#${prev.id}">← ${esc(prev.title)}</a>`:`<a class="btn" href="#prob">← All lessons</a>`}${nxt?`<a class="btn pri" href="#${nxt.id}">${esc(nxt.title)} →</a>`:`<a class="btn pri" href="#plan">Back to the plan →</a>`}</div>
+ <div class="pager">${prev?`<a class="btn" href="#${prev.id}">← ${esc(prev.title)}</a>`:`<a class="btn" href="#learn">← All lessons</a>`}${nxt?`<a class="btn pri" href="#${nxt.id}">${esc(nxt.title)} →</a>`:nextMod?`<a class="btn pri" href="#${nextMod.id}">Next module: ${esc(modShort(nextMod.mod))} →</a>`:`<a class="btn pri" href="#plan">Back to the plan →</a>`}</div>
  </div></main>`;
  // number the sections in order
  let n=0;VIEW.querySelectorAll(".lesson section > h3").forEach(h=>{n++;h.textContent=h.textContent.replace(/^\d+\.\s*/,"");h.textContent=n+". "+h.textContent});
@@ -230,6 +242,8 @@ function lessonView(id){
  const sub=location.hash.split("/")[1];if(sub&&$(sub))setTimeout(()=>$(sub).scrollIntoView(),50);
 }
 
+function vidList(vs){const mins=vs.filter(v=>v[4]).reduce((a,v)=>a+(+v[3]||0),0);
+ return`${mins?`<p class="small">Core watch: about ${mins} minutes. The rest are optional extras.</p>`:""}<ul class="vids">${vs.map(v=>`<li${v[4]?' class="core"':""}><a href="${esc(v[1])}" target="_blank" rel="noopener">${esc(v[0])}</a>${v[3]||v[4]?`<em>${v[4]?"Core":"Optional"}${v[3]?" · "+esc(v[3])+" min":""}</em>`:""}<span>${esc(v[2])}</span></li>`).join("")}</ul>`}
 /* ---------- Python cells ---------- */
 function cellHTML(id,h,p){const c=PYCELLS[id]||"";return`<div class="cell"><header><h3>${esc(h)}</h3><p>${esc(p)}</p></header>
 <textarea id="code-${id}" spellcheck="false" aria-label="Python code: ${esc(h)}" rows="${Math.min(40,c.split("\n").length+1)}">${esc(c)}</textarea>
@@ -262,7 +276,7 @@ let tutorCtx="",tutorMode="explain",sampleP=null,ctl=null,webOK=false;
 const MODES=[["explain","Explain"],["quiz","Quiz me"],["mock","Mock interview"],["check","Check my answer"]];
 function getSample(){if(!sampleP)sampleP=(self.claude?.use?claude.use("sample"):Promise.resolve(null)).then(async s=>{if(s){try{webOK=!!(await s.limits())?.webSearch}catch(e){}}return s}).catch(()=>null);return sampleP}
 function ctxText(id){
- if(LES[id]){const l=LES[id];return`Current lesson: Probability lesson ${l.n}, "${l.title}". Goal: ${l.goal}`}
+ if(LES[id]){const l=LES[id];return`Current lesson: ${modShort(l.mod)} lesson ${l.n}, "${l.title}". Goal: ${l.goal}`}
  if(byId[id]){const m=byId[id];return`Current module: ${m.name}. Key ideas: ${m.ideas.join("; ")}.`}return"No specific lesson selected."}
 function sysPrompt(){
  const mode={explain:"Explain the student's question. Give the intuition first, then the maths, then a short Python snippet if it helps, then how it connects to statistics, ML or trading. End with one short check question.",
@@ -277,7 +291,7 @@ function md(t){
  const parts=String(t).split(/```[a-zA-Z0-9]*\n?/);
  return parts.map((p,i)=>i%2?`<pre><code>${esc(p.replace(/\n$/,""))}</code></pre>`:esc(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")).join("")}
 function tutorView(){
- VIEW.innerHTML=`<header class="band top slim"><div class="wrap"><div class="kicker" style="color:#ff8fb6">AI tutor</div><h1>Ask about any lesson</h1>
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap"><div class="kicker">AI tutor</div><h1>Ask about any lesson</h1>
  <p class="lede">Explanations, quizzes and mock interviews on the curriculum. It's Claude, briefed on this course and the lesson you pick, not a separately trained model, so check anything important against the lesson or a book.</p></div></header>
  <main class="band"><div class="wrap tutor"><div>
  <div class="log" id="log" aria-live="polite"></div>
@@ -285,7 +299,7 @@ function tutorView(){
  <div class="row"><button class="btn pri" id="tsend">Send</button><button class="btn" id="tstop" hidden>Stop</button><button class="btn" id="tclear">Clear chat</button><span class="small" id="tmsg"></span></div></div>
  </div><aside>
  <div class="lab">Mode</div><div class="status" role="group" aria-label="Tutor mode">${MODES.map(([k,t])=>`<button class="btn" data-mode="${k}" aria-pressed="${k===tutorMode}">${t}</button>`).join("")}</div>
- <div class="lab">Lesson in focus</div><select id="tctx"><option value="">None</option>${LESSONS.map(l=>`<option value="${l.id}"${l.id===tutorCtx?" selected":""}>Probability ${l.n}: ${esc(l.title)}</option>`).join("")}${M.slice(1).map(m=>`<option value="${m.id}"${m.id===tutorCtx?" selected":""}>Module ${num(m.id)}: ${esc(m.name)}</option>`).join("")}</select>
+ <div class="lab">Lesson in focus</div><select id="tctx"><option value="">None</option>${ALLLES.map(l=>`<option value="${l.id}"${l.id===tutorCtx?" selected":""}>${esc(modShort(l.mod))} ${l.n}: ${esc(l.title)}</option>`).join("")}${M.filter(m=>!MODLES[m.id]).map(m=>`<option value="${m.id}"${m.id===tutorCtx?" selected":""}>Module ${num(m.id)}: ${esc(m.name)}</option>`).join("")}</select>
  <div id="twebw" hidden><div class="lab">Sources</div><label class="chk small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tweb" style="width:20px;height:20px"> Search the web for this question</label></div>
  <div class="note" style="margin-top:16px">Your chat stays in this browser. The tutor works when this page is open in Claude. On a hosted copy, ask the same questions in a Claude chat.</div>
  </aside></div></main>`;
