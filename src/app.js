@@ -1,0 +1,318 @@
+/* ---------- app: data, state, routing ---------- */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId=Object.fromEntries(M.map(m=>[m.id,m]));
+const num=id=>+id.slice(1);
+// lesson 5 comes from the first version's lesson, in the same format
+Object.assign(LESSONS.find(l=>l.id==="p5"),P5,{sim:"gbm",static:false});
+const LES=Object.fromEntries(LESSONS.map(l=>[l.id,l]));
+const VIEW=$("view");
+
+/* ---------- state ---------- */
+const KEY="qf-state-v2";
+const DEF={settings:{start:"2026-12-17",wd:2.5,we:6,ivwd:30,ivwe:90,stretch:false,anchor:"",breaks:""},done:{},mods:{},updated:0};
+let S=JSON.parse(JSON.stringify(DEF));
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S={...S,...o,settings:{...S.settings,...(o.settings||{})}}}else{const old=JSON.parse(localStorage.getItem("qf-progress")||"{}");if(old&&typeof old==="object")S.mods=old}}catch(e){}
+let chat=[];try{chat=JSON.parse(localStorage.getItem("qf-chat")||"[]")||[]}catch(e){}
+let db=null,docRef=null,dbTimer=0;
+function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,updated:S.updated}).catch(()=>{})},800)}}
+(async()=>{try{
+ if(!self.claude?.use)return;
+ const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;
+ const id=await u.id();if(!id)return;db=d;const ref=d.doc(`data/users/${id}/state`);
+ const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
+ docRef=ref;
+ if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},updated:o.updated};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
+}catch(e){}})();
+
+/* ---------- dates ---------- */
+const D=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)};
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const DAY=864e5;
+const todayISO=()=>{const n=new Date();return iso(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))};
+const nice=s=>new Date(D(s)).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
+const niceY=s=>new Date(D(s)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+function breaks(){return S.settings.breaks.split("\n").map(l=>l.match(/(\d{4}-\d{2}-\d{2})\s*(?:to|-|–)?\s*(\d{4}-\d{2}-\d{2})?/)).filter(Boolean).map(m=>[D(m[1]),D(m[2]||m[1])])}
+function cap(t,br){if(br.some(([a,b])=>t>=a&&t<=b))return[0,0];const w=new Date(t).getUTCDay(),we=w===0||w===6,st=S.settings;
+ const tot=we?+st.we:+st.wd,iv=(we?+st.ivwe:+st.ivwd)/60;return[Math.max(0,tot-iv),iv]}
+
+/* ---------- units and tasks ---------- */
+const LT=[["watch","Watch the videos",.25],["learn","Work through intuition and maths",.3],["code","Run and change the code",.2],["probs","Do the practice questions",.25]];
+const MT=[["watch","Watch the videos",.2],["learn","Study the key ideas",.3],["probs","Do the interview questions",.2],["proj","Build the code project",.3]];
+function units(){
+ const u=LESSONS.map(l=>({id:l.id,name:"Probability "+l.n+": "+l.title,hours:l.hours,kind:"lesson",href:"#"+l.id}));
+ ORDER.forEach(id=>{const m=byId[id];if(m.stretch&&!S.settings.stretch)return;u.push({id,name:"Module "+num(id)+": "+m.name,hours:m.hours,kind:"module",href:"#"+id,stretch:!!m.stretch})});
+ return u}
+function plan(){
+ const br=breaks(),U=units(),tasks=[];
+ U.forEach(u=>(u.kind==="lesson"?LT:MT).forEach(([k,label,fr])=>tasks.push({id:u.id+":"+k,unit:u,label,hours:+(u.hours*fr).toFixed(2)})));
+ const st=S.settings,start=D(st.start||"2026-12-17"),anchor=Math.max(start,st.anchor?D(st.anchor):start);
+ let d=anchor,left=cap(d,br)[0],guard=0;
+ for(const t of tasks){
+  if(S.done[t.id]){t.done=S.done[t.id];continue}
+  let need=t.hours;t.from=null;
+  while(need>1e-9&&guard<5000){if(left<=1e-9){d+=DAY;left=cap(d,br)[0];guard++;continue}if(t.from===null)t.from=iso(d);const take=Math.min(left,need);need-=take;left-=take}
+  t.due=iso(d);if(!t.from)t.from=t.due;
+ }
+ U.forEach(u=>{const ts=tasks.filter(t=>t.unit===u);u.tasks=ts;u.doneH=ts.filter(t=>t.done).reduce((a,t)=>a+t.hours,0);const open=ts.filter(t=>!t.done);u.from=open.length?open[0].from:null;u.due=open.length?open[open.length-1].due:null});
+ // weekly interview track from the start date until the last due date or 15 June 2027, whichever is later
+ const end=Math.max(D("2027-06-13"),...tasks.filter(t=>t.due).map(t=>D(t.due))),iv=[];
+ const sunday=t=>{const w=new Date(t).getUTCDay();return t+((7-w)%7)*DAY};
+ let ws=start,w=0;while(ws<=end&&w<60){const due=sunday(ws),id="iv-w"+(w+1);iv.push({id,week:w+1,from:iso(ws),due:iso(due),done:S.done[id],...ivWeek(w)});ws=due+DAY;w++}
+ return{tasks,units:U,iv}}
+const DSA=["Arrays and hashing","Two pointers","Sliding window","Stack","Binary search","Linked lists","Trees","Tries","Heaps and priority queues","Backtracking","Graphs","Advanced graphs","1-D dynamic programming","2-D dynamic programming","Greedy","Intervals","Maths and geometry","Bit manipulation"];
+const PZ=["counting and combinatorics","conditional probability and Bayes","expected value with indicators","states and recursions (Markov chains)","stopping times and martingales","order statistics and extremes","geometric probability","betting games and Kelly sizing","market making: quote a fair price and a spread","estimation questions (Fermi problems)","game theory and auctions","mental arithmetic speed (fractions, squares, percentages)"];
+function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interview week ${w+1}: ${DSA[w%DSA.length]} from the NeetCode 150 list, 6 puzzles on ${PZ[w%PZ.length]}, and 10 minutes of mental maths a day`}}
+
+/* ---------- shell ---------- */
+const TABS=[["plan","Plan"],["map","Map"],["prob","Probability"],["tutor","Tutor"]];
+function tabFor(h){if(h==="plan"||!h)return"plan";if(/^p\d+$/.test(h)||h==="prob")return"prob";if(h==="tutor")return"tutor";return"map"}
+function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}</div>`}
+let cleanup=[];
+function route(){
+ cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
+ const h=location.hash.slice(1).split("/")[0];shell(h);
+ if(LES[h])lessonView(h);else if(h==="prob")probView();else if(h==="tutor")tutorView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
+ renderMath(VIEW);
+}
+function renderMath(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false})}catch(e){}}}
+addEventListener("hashchange",()=>{route();if(!location.hash.includes("/"))scrollTo(0,0)});
+
+/* ---------- task list rendering ---------- */
+const lateCls=t=>!t.done&&t.due<todayISO()?" late":"";
+function taskLi(t,showUnit=true){
+ const meta=t.done?"Done "+nice(t.done):(t.due<todayISO()?"Was due "+nice(t.due):"Due "+nice(t.due))+(t.hours?` · about ${fmtH(t.hours)}`:"");
+ return`<li class="${t.done?"isdone":""}${lateCls(t)}"><input type="checkbox" data-task="${t.id}" ${t.done?"checked":""} aria-label="Mark done: ${esc(t.label)}"><span class="tx">${showUnit&&t.unit?`<a href="${t.unit.href}">${esc(t.unit.name)}</a><br>`:""}${esc(t.label)}<span class="meta">${meta}</span></span></li>`}
+const fmtH=h=>h>=1?(+h.toFixed(1))+" h":Math.round(h*60)+" min";
+function toggleTask(id,on){if(on)S.done[id]=todayISO();else delete S.done[id];save()}
+VIEW.addEventListener("change",e=>{const c=e.target.closest("[data-task]");if(c){toggleTask(c.dataset.task,c.checked);const y=scrollY;route();scrollTo(0,y)}});
+
+/* ---------- plan view ---------- */
+function planView(){
+ const P=plan(),td=todayISO(),open=P.tasks.filter(t=>!t.done),core=P.units.filter(u=>!u.stretch);
+ const totalH=P.tasks.reduce((a,t)=>a+t.hours,0),doneH=P.tasks.filter(t=>t.done).reduce((a,t)=>a+t.hours,0);
+ const late=open.filter(t=>t.due<td),todayT=open.filter(t=>t.from<=td&&t.due>=td),week=open.filter(t=>t.due>td&&D(t.due)<=D(td)+6*DAY&&!(t.from<=td));
+ const coreEnd=core.map(u=>u.due).filter(Boolean).sort().pop()||td,ivNow=P.iv.find(w=>w.from<=td&&w.due>=td)||P.iv.find(w=>w.from>td);
+ const lateIv=P.iv.filter(w=>!w.done&&w.due<td);
+ const st=S.settings,weekly=(5*(st.wd-st.ivwd/60)+2*(st.we-st.ivwe/60));
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
+ <div class="kicker" style="color:#ff8fb6">Your study plan</div><h1>Plan</h1>
+ <p class="lede">Every lesson and module is split into tasks with due dates, filled in order into your weekly hours. Tick tasks as you finish them. If you fall behind, re-plan from today and the dates move.</p>
+ <div class="cards">
+ <div>Core finishes<b>${niceY(coreEnd)}</b>${D(coreEnd)<=D("2027-06-15")?"before your 15 June 2027 target":"after 15 June 2027: add hours or drop a module"}</div>
+ <div>Done so far<b>${Math.round(doneH)} of ${Math.round(totalH)} h</b><div class="pbar"><i style="width:${(100*doneH/totalH).toFixed(1)}%"></i></div></div>
+ <div>Pace<b class="${late.length?"bad":"good"}">${late.length?late.length+" behind":"On pace"}</b>${late.length?"about "+fmtH(late.reduce((a,t)=>a+t.hours,0))+" to catch up":"nothing overdue"}</div>
+ <div>Main track<b>${weekly.toFixed(1)} h a week</b>plus ${Math.round((5*st.ivwd+2*st.ivwe)/60*10)/10} h of interview practice</div>
+ </div></div></header>
+ <main class="band"><div class="wrap">
+ ${late.length||lateIv.length?`<h2>Overdue</h2><ul class="tasks">${late.map(t=>taskLi(t)).join("")}${lateIv.map(w=>ivLi(w)).join("")}</ul>`:""}
+ <h2>Today, ${nice(td)}</h2>
+ <ul class="tasks">${todayT.length?todayT.map(t=>taskLi(t)).join(""):`<li class="empty">${td<st.start?"Your plan starts on "+niceY(st.start)+".":"Nothing scheduled today. A rest day, or get ahead on the next task."}</li>`}${ivNow?ivLi(ivNow):""}</ul>
+ ${week.length?`<h3>Coming up this week</h3><ul class="tasks">${week.map(t=>taskLi(t)).join("")}</ul>`:""}
+ <h2 style="margin-top:28px">The whole route</h2>
+ <p class="small">Interview-first order: probability, Python, statistics and linear algebra come first because every quant interview tests them. Stretch modules stay off the plan unless you switch them on below.</p>
+ <div class="scroll"><table class="tl"><tr><th>Unit</th><th>Hours</th><th>Dates</th><th>Progress</th></tr>
+ ${P.units.map(u=>{const pc=u.hours?100*u.doneH/u.hours:0,cur=u.from&&u.from<=td&&u.due>=td;return`<tr class="${cur?"cur":""}"><td><a href="${u.href}">${esc(u.name)}</a>${u.stretch?' <span class="small">(stretch)</span>':""}</td><td>${u.hours}</td><td>${u.due?nice(u.from)+" to "+nice(u.due):"Done"}</td><td style="min-width:110px">${Math.round(pc)}%<div class="pbar"><i style="width:${pc.toFixed(0)}%"></i></div></td></tr>`}).join("")}
+ </table></div>
+ <h3>Interview track, every week</h3>
+ <ul class="tasks">${P.iv.filter(w=>w.due>=td||!w.done).slice(0,4).map(w=>ivLi(w)).join("")}</ul>
+ <p class="small">The DSA topics follow the NeetCode 150 sections in order and repeat. Puzzle themes rotate through the probability lessons, market making and mental maths.</p>
+ <h2 style="margin-top:28px">Settings</h2>
+ <div class="form">
+ <label>Plan start date<input type="date" id="s-start" value="${esc(st.start)}"></label>
+ <label>Hours on a weekday<input type="number" id="s-wd" min="0.5" max="12" step="0.5" value="${st.wd}"></label>
+ <label>Hours on a weekend day<input type="number" id="s-we" min="0.5" max="14" step="0.5" value="${st.we}"></label>
+ <label>Interview practice on a weekday (minutes)<input type="number" id="s-ivwd" min="0" max="180" step="5" value="${st.ivwd}"></label>
+ <label>Interview practice on a weekend day (minutes)<input type="number" id="s-ivwe" min="0" max="300" step="5" value="${st.ivwe}"></label>
+ <label class="chk"><input type="checkbox" id="s-stretch" ${st.stretch?"checked":""}> Include stretch modules (rates, deep learning)</label>
+ </div>
+ <label class="small" for="s-breaks">Days off, one per line, like 2026-12-24 to 2026-12-27. These days get no study time.</label>
+ <div class="form" style="grid-template-columns:1fr"><textarea id="s-breaks" rows="3">${esc(st.breaks)}</textarea></div>
+ <div class="row"><button class="btn pri" id="s-save">Save settings</button><button class="btn" id="s-replan">Re-plan from today</button><button class="btn" id="s-export">Export progress</button><label class="btn" style="display:inline-flex;align-items:center">Import progress<input type="file" id="s-import" accept="application/json" hidden></label><span class="small" id="s-msg"></span></div>
+ <p class="small">Re-plan keeps everything you've ticked and spreads what's left from today. Export saves your ticks as a file you can import on another device or on your own hosted copy.</p>
+ </div></main>`;
+ const msg=t=>$("s-msg").textContent=t;
+ $("s-save").onclick=()=>{const g=i=>$(i).value;const wd=+g("s-wd"),we=+g("s-we"),a=+g("s-ivwd"),b=+g("s-ivwe");
+  if(!(wd>0&&we>0)||a/60>=wd||b/60>=we){msg("Interview minutes must be less than the day's hours.");return}
+  Object.assign(S.settings,{start:g("s-start")||DEF.settings.start,wd,we,ivwd:a,ivwe:b,stretch:$("s-stretch").checked,breaks:g("s-breaks")});save();route();$("s-msg").textContent="Saved."};
+ $("s-replan").onclick=()=>{S.settings.anchor=todayISO();save();route();$("s-msg").textContent="Re-planned from today."};
+ $("s-export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));a.download="quant-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ $("s-import").onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o||typeof o.done!=="object")throw 0;S={settings:{...DEF.settings,...o.settings},done:o.done||{},mods:o.mods||{},updated:0};save();route();$("s-msg").textContent="Imported."}catch(err){msg("That file isn't a progress export.")}};
+}
+function ivLi(w){return`<li class="${w.done?"isdone":""}${lateCls(w)}"><input type="checkbox" data-task="${w.id}" ${w.done?"checked":""} aria-label="Mark interview week ${w.week} done"><span class="tx"><a href="#m20">Interview track</a><br>${esc(w.label)}<span class="meta">${w.done?"Done "+nice(w.done):"Week of "+nice(w.from)+" · due "+nice(w.due)}</span></span></li>`}
+
+/* ---------- map view ---------- */
+let curMod="m01";
+function modStatus(id){if(id==="m01"){const n=LESSONS.filter(l=>lessonDone(l.id)).length;return n===LESSONS.length?"done":n?"learning":""}const ts=MT.map(([k])=>S.done[id+":"+k]).filter(Boolean).length;return S.mods[id]||(ts===MT.length?"done":ts?"learning":"")}
+const lessonDone=id=>LT.every(([k])=>S.done[id+":"+k]);
+function mapView(id){
+ if(id)curMod=id;
+ VIEW.innerHTML=`<header class="band top" id="map"><div class="wrap">
+ <h1>Quant finance, from the ground up</h1>
+ <p class="lede">A Master's-level route through financial engineering and mathematical finance, plus the interview track that quant firms test: puzzles, DSA, ML and economics. Every lesson explains each idea three ways, as maths, as code and as a picture, then adds the stats and ML logic behind it. The order follows the course lists of Baruch MFE, CMU MSCF and Berkeley MFE.</p>
+ <div class="count"><div><b>21</b>modules</div><div><b>10</b>probability lessons</div><div><b>${M.filter(m=>modStatus(m.id)==="done").length}</b>modules done</div></div>
+ <div class="tiers" id="tiers"></div><div class="detail" id="detail" aria-live="polite"></div></div></header>`;
+ drawMap();drawDetail();
+ $("tiers").addEventListener("click",e=>{const b=e.target.closest(".node");if(b){history.replaceState(null,"","#"+b.dataset.id);curMod=b.dataset.id;drawMap();drawDetail();if(innerWidth<700)$("detail").scrollIntoView({block:"start"})}});
+ $("detail").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){history.replaceState(null,"","#"+c.dataset.id);curMod=c.dataset.id;drawMap();drawDetail();$("detail").scrollIntoView({block:"start"});return}
+  const s=e.target.closest("[data-st]");if(s){const k=s.dataset.st;if(k)S.mods[curMod]=k;else delete S.mods[curMod];save();drawMap();drawDetail()}});
+}
+function drawMap(){
+ $("tiers").innerHTML=TIERS.map((t,i)=>`<div class="tier"><h4><span>${esc(t[0])}</span>${esc(t[1])}</h4><div class="nodes">${
+ M.filter(m=>m.t===i).map(m=>{const st=modStatus(m.id);return`<button class="node" data-id="${m.id}" aria-current="${m.id===curMod}">${m.id==="m01"?'<span class="tag">10 lessons</span>':""}<span class="n">${num(m.id)}</span><span>${esc(m.name)}</span><span class="st ${st}" aria-label="${st||"not started"}"></span></button>`}).join("")}</div></div>`).join("");
+}
+function drawDetail(){
+ const m=byId[curMod],P=plan(),u=P.units.find(x=>x.id===m.id);
+ const pre=m.pre.length?m.pre.map(p=>`<button class="chip" data-id="${p}">${num(p)} · ${esc(byId[p].name)}</button>`).join(""):'<span class="small">None. Start here.</span>';
+ const next=M.filter(x=>x.pre.includes(m.id)),st=S.mods[m.id]||"";
+ const vids=m.id==="m01"?"":m.vids.length?`<div class="lab">Watch</div><ul class="vids">${m.vids.map(v=>`<li><a href="${esc(v[1])}" target="_blank" rel="noopener">${esc(v[0])}</a><span>${esc(v[2])}</span></li>`).join("")}</ul>`:`<div class="lab">Watch</div><p class="small">Videos come with this module's full lesson.</p>`;
+ const sched=m.id==="m01"?`<div class="lab">The lessons</div><ul class="tasks">${LESSONS.map(l=>`<li class="${lessonDone(l.id)?"isdone":""}"><span class="tx"><a href="#${l.id}">${l.n}. ${esc(l.title)}</a><span class="meta">${l.hours} h${lessonDone(l.id)?" · done":""}</span></span></li>`).join("")}</ul><a class="btn pri go" href="#p1">Start lesson 1</a>`
+ :u?`<div class="lab">Your tasks (${m.hours} h)</div><ul class="tasks">${u.tasks.map(t=>taskLi(t,false)).join("")}</ul>`
+ :m.t===5?`<p class="small">Runs every week alongside the main track. See the interview tasks on the Plan tab.</p>`:m.stretch?`<p class="small">A stretch module. Switch stretch modules on in the Plan settings to schedule it.</p>`:"";
+ $("detail").innerHTML=`<div>
+ <div class="kicker">Module ${num(m.id)} · ${esc(TIERS[m.t][0])}</div><h2>${esc(m.name)}</h2>
+ <p class="why">${esc(m.why)}</p>
+ <div class="lab">Needs first</div><div class="chips">${pre}</div>
+ <div class="lab">Key ideas</div><ul class="ideas">${m.ideas.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
+ <div class="lab">Code project</div><p>${esc(m.project)}</p>
+ ${m.extra?`<div class="box"><b>${esc(m.extra.h)}</b><ul>${m.extra.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul><p style="margin:6px 0 0">${esc(m.extra.tip)}</p></div>`:""}
+ ${vids}
+ </div><div>
+ <div class="lab">Interview questions</div><ol class="qs">${m.qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
+ <div class="lab">Where it's taught</div><p>${esc(m.taught)}</p>
+ ${m.iitj?`<div class="lab">Link to your courses</div><p>${esc(m.iitj)}</p>`:""}
+ ${next.length?`<div class="lab">Opens up</div><div class="chips">${next.map(x=>`<button class="chip" data-id="${x.id}">${num(x.id)} · ${esc(x.name)}</button>`).join("")}</div>`:""}
+ ${sched}
+ ${m.id!=="m01"&&!u?`<div class="lab">Your progress</div><div class="status" role="group" aria-label="Progress">${[["","Not started"],["learning","Learning"],["done","Done"]].map(([k,l])=>`<button class="btn" data-st="${k}" aria-pressed="${st===k}">${l}</button>`).join("")}</div>`:""}
+ ${m.id!=="m01"?`<p class="small">The full lesson for this module, at the depth of the probability unit, is being built and will appear here before your plan reaches it.</p>`:""}
+ </div>`;
+}
+
+/* ---------- probability unit ---------- */
+function probView(){
+ VIEW.innerHTML=`<header class="band top"><div class="wrap">
+ <div class="kicker" style="color:#ff8fb6">Module 1 · 10 lessons · about ${LESSONS.reduce((a,l)=>a+l.hours,0)} hours</div>
+ <h1>Probability, from counting to Kelly</h1>
+ <p class="lede">Everything a trading or research interview tests in probability, and what quants use every day: conditioning, distributions, expectation tricks, the multivariate normal, fat tails, extremes, Markov chains and martingales, limit theorems, Monte Carlo and betting. Each lesson has intuition, maths, a live demo, runnable Python, the stats and ML link, interview questions and videos.</p>
+ <div class="units">${LESSONS.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">LESSON ${l.n} · ${l.hours} H${lessonDone(l.id)?" · DONE":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>
+ </div></header>
+ <main class="band"><div class="wrap"><h2>How to use a lesson</h2>
+ <ol class="qs"><li>Watch the videos first if you learn by seeing. Every lesson lists them under Watch.</li><li>Read the intuition, then the maths, with a notebook. Re-derive each boxed result yourself.</li><li>Play with the demo until the numbers stop surprising you.</li><li>Run the code, then change it: new parameters, new questions.</li><li>Do the practice questions out loud, as if in an interview, before opening the answers.</li><li>Tick each task as you finish it. Your plan moves with you.</li></ol>
+ <p class="small">Main books for the unit: Blitzstein and Hwang's <i>Introduction to Probability</i> (Harvard Stat 110) for the theory, Zhou's <i>A Practical Guide to Quantitative Finance Interviews</i> and Crack's <i>Heard on the Street</i> for the drill.</p></div></main>`;
+}
+function lessonView(id){
+ const l=LES[id],P=plan(),u=P.units.find(x=>x.id===id),i=LESSONS.indexOf(l),prev=LESSONS[i-1],nxt=LESSONS[i+1];
+ const cells=l.cells?Object.entries(l.cells):[];
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
+ <div class="kicker" style="color:#ff8fb6">Probability · Lesson ${l.n} of ${LESSONS.length} · about ${l.hours} hours</div>
+ <h1>${esc(l.title)}</h1><p class="lede">${esc(l.hook)}</p><p><b style="color:#fff">Goal:</b> ${esc(l.goal)}</p>
+ <div class="ltasks">${u.tasks.map(t=>`<label><input type="checkbox" data-task="${t.id}" ${t.done?"checked":""}>${esc(t.label)} <span class="small" style="color:var(--bandsoft)">${t.done?"done":"due "+nice(t.due)}</span></label>`).join("")}</div>
+ </div></header>
+ <nav class="nav" aria-label="Lesson sections"><div class="scroll">${[["intuition","Intuition"],["maths","Maths"],l.sim?["see","See it"]:null,cells.length?["code","Code"]:null,["logic","Stats and ML"],["practice","Practice"],["watch","Watch"],["read","Read"]].filter(Boolean).map(([k,t])=>`<a href="#${id}/${k}" data-jump="${k}">${t}</a>`).join("")}</div></nav>
+ <main class="band lesson"><div class="wrap">
+ <section id="intuition"><h3>1. Intuition</h3><div class="two"><div>${l.intu}</div><div>${l.dia||""}</div></div></section>
+ <section id="maths"><h3>2. The maths</h3><div class="two"><div>${l.mathsL}</div><div>${l.mathsR}</div></div></section>
+ ${l.sim?`<section id="see"><h3>3. See it working</h3><p>${l.simIntro||""}</p><div id="simroot">${SIMS[l.sim].html()}</div></section>`:""}
+ ${cells.length?`<section id="code"><h3>${l.sim?4:3}. Code</h3><p>Each cell runs real Python with NumPy in this page. The first run loads Python, which takes a few seconds. Edit anything and run it again. If Python won't load on your device, copy a cell into Colab.</p>${cells.map(([cid,[h,p]])=>cellHTML(cid,h,p)).join("")}</section>`:""}
+ <section id="logic"><h3>The stats and ML logic</h3><div class="two"><div>${l.logicL}</div><div>${l.logicR}</div></div></section>
+ <section id="practice"><h3>Practice</h3><p>Interview-style questions. Answer out loud before you open each one.</p>${l.qs.map(([q,a],k)=>`<details class="q"><summary>${k+1}. ${esc(q)}</summary><div class="a">${a}</div></details>`).join("")}</section>
+ <section id="watch"><h3>Watch</h3><ul class="vids">${l.vids.map(v=>`<li><a href="${esc(v[1])}" target="_blank" rel="noopener">${esc(v[0])}</a><span>${esc(v[2])}</span></li>`).join("")}</ul></section>
+ <section id="read"><h3>Read</h3><ul class="ideas">${(l.read||[]).map(r=>`<li>${r}</li>`).join("")}</ul>
+ <div class="row"><a class="btn" href="#tutor" data-ask="${id}">Ask the tutor about this lesson</a></div></section>
+ <div class="pager">${prev?`<a class="btn" href="#${prev.id}">← ${esc(prev.title)}</a>`:`<a class="btn" href="#prob">← All lessons</a>`}${nxt?`<a class="btn pri" href="#${nxt.id}">${esc(nxt.title)} →</a>`:`<a class="btn pri" href="#plan">Back to the plan →</a>`}</div>
+ </div></main>`;
+ // number the sections in order
+ let n=0;VIEW.querySelectorAll(".lesson section > h3").forEach(h=>{n++;h.textContent=h.textContent.replace(/^\d+\.\s*/,"");h.textContent=n+". "+h.textContent});
+ if(l.sim){const r=$("simroot");const stop=SIMS[l.sim].init(r);if(stop)cleanup.push(stop)}
+ VIEW.querySelector(".nav").addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(a){e.preventDefault();const s=$(a.dataset.jump);if(s)s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
+ VIEW.querySelector("[data-ask]").addEventListener("click",()=>{tutorCtx=id});
+ const sub=location.hash.split("/")[1];if(sub&&$(sub))setTimeout(()=>$(sub).scrollIntoView(),50);
+}
+
+/* ---------- Python cells ---------- */
+function cellHTML(id,h,p){const c=PYCELLS[id]||"";return`<div class="cell"><header><h3>${esc(h)}</h3><p>${esc(p)}</p></header>
+<textarea id="code-${id}" spellcheck="false" aria-label="Python code: ${esc(h)}" rows="${Math.min(40,c.split("\n").length+1)}">${esc(c)}</textarea>
+<div class="bar"><button class="btn pri" data-run="${id}">Run</button><button class="btn" data-reset="${id}">Reset</button><button class="btn" data-copy="${id}">Copy</button><span class="msg" id="msg-${id}"></span></div>
+<pre class="out" id="out-${id}"></pre></div>`}
+let pyP=null,busy=false;
+function loadPy(say){
+ if(pyP)return pyP;
+ pyP=new Promise((res,rej)=>{say("Loading Python, first run only…");const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+  s.onload=async()=>{try{const py=await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"});say("Loading NumPy…");await py.loadPackage("numpy");res(py)}catch(e){rej(e)}};
+  s.onerror=()=>rej(new Error("script"));document.body.appendChild(s)});
+ pyP.catch(()=>{pyP=null});return pyP}
+VIEW.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-run],[data-reset],[data-copy]");if(!b)return;
+ const id=b.dataset.run||b.dataset.reset||b.dataset.copy,ta=$("code-"+id),msg=$("msg-"+id),out=$("out-"+id);
+ if(b.dataset.reset){ta.value=PYCELLS[id];out.textContent="";msg.textContent="";return}
+ if(b.dataset.copy){navigator.clipboard.writeText(ta.value).then(()=>msg.textContent="Copied.",()=>msg.textContent="Select the code and copy it by hand.");return}
+ if(busy){msg.textContent="Another cell is running.";return}
+ busy=true;out.className="out";out.textContent="";
+ try{const py=await loadPy(t=>msg.textContent=t);msg.textContent="Running…";let buf="";
+  py.setStdout({batched:t=>{buf+=t+"\n"}});py.setStderr({batched:t=>{buf+=t+"\n"}});
+  const t0=performance.now();await py.loadPackagesFromImports(ta.value);await py.runPythonAsync(ta.value);
+  out.textContent=buf||"(no output)";msg.textContent=`Done in ${((performance.now()-t0)/1000).toFixed(1)} s.`}
+ catch(err){if(String(err.message)==="script"||!window.loadPyodide)msg.textContent="Python couldn't load here. Copy the cell into Colab instead.";else{out.className="out err";out.textContent=String(err.message||err).split("\n").slice(-6).join("\n");msg.textContent="Error."}}
+ finally{busy=false}});
+VIEW.addEventListener("keydown",e=>{if(e.key==="Tab"&&e.target.tagName==="TEXTAREA"&&e.target.id.startsWith("code-")&&!e.shiftKey){const t=e.target,a=t.selectionStart;t.setRangeText("    ",a,t.selectionEnd,"end");e.preventDefault()}});
+
+/* ---------- tutor ---------- */
+let tutorCtx="",tutorMode="explain",sampleP=null,ctl=null,webOK=false;
+const MODES=[["explain","Explain"],["quiz","Quiz me"],["mock","Mock interview"],["check","Check my answer"]];
+function getSample(){if(!sampleP)sampleP=(self.claude?.use?claude.use("sample"):Promise.resolve(null)).then(async s=>{if(s){try{webOK=!!(await s.limits())?.webSearch}catch(e){}}return s}).catch(()=>null);return sampleP}
+function ctxText(id){
+ if(LES[id]){const l=LES[id];return`Current lesson: Probability lesson ${l.n}, "${l.title}". Goal: ${l.goal}`}
+ if(byId[id]){const m=byId[id];return`Current module: ${m.name}. Key ideas: ${m.ideas.join("; ")}.`}return"No specific lesson selected."}
+function sysPrompt(){
+ const mode={explain:"Explain the student's question. Give the intuition first, then the maths, then a short Python snippet if it helps, then how it connects to statistics, ML or trading. End with one short check question.",
+ quiz:"Quiz the student on the current lesson. Ask one question at a time, interview style, starting easy and getting harder. Wait for their answer, then mark it, explain briefly and ask the next.",
+ mock:"Run a quant research or trading interview. Ask one question at a time: probability puzzles, expected value, market making, statistics or coding, in the style of top quant firms. Push back on hand-waving, ask for the reasoning, and after each answer give a short verdict on what an interviewer would think.",
+ check:"The student will give a question and their answer. Check it carefully, say whether it's right, find the first mistake if any, and show the correct reasoning. Don't just give the final answer if their method was close."}[tutorMode];
+ return`You are the tutor inside a self-study app for Master's-level quantitative finance, aimed at quant researcher and trader interviews. The curriculum: Probability (10 lessons: counting and Bayes; distributions and the Poisson process; expectation tricks; joint distributions and the multivariate normal; returns, lognormal and fat tails; order statistics and extremes; Markov chains, random walks and martingales; limit theorems and inequalities; Monte Carlo; Kelly betting and trading games), then ${M.slice(1).map(m=>m.name).join(", ")}.
+${ctxText(tutorCtx)}
+${mode}
+Be accurate and say so when unsure. Keep answers short and focused. Write maths in LaTeX using \\( \\) for inline and $$ $$ for display. Use fenced code blocks for code. Use plain prose, no tables.`}
+function md(t){
+ const parts=String(t).split(/```[a-zA-Z0-9]*\n?/);
+ return parts.map((p,i)=>i%2?`<pre><code>${esc(p.replace(/\n$/,""))}</code></pre>`:esc(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")).join("")}
+function tutorView(){
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap"><div class="kicker" style="color:#ff8fb6">AI tutor</div><h1>Ask about any lesson</h1>
+ <p class="lede">Explanations, quizzes and mock interviews on the curriculum. It's Claude, briefed on this course and the lesson you pick, not a separately trained model, so check anything important against the lesson or a book.</p></div></header>
+ <main class="band"><div class="wrap tutor"><div>
+ <div class="log" id="log" aria-live="polite"></div>
+ <div class="compose"><label for="tq" class="small">Your question or answer</label><textarea id="tq" placeholder="e.g. Why is the expected wait for HH six flips and not four?"></textarea>
+ <div class="row"><button class="btn pri" id="tsend">Send</button><button class="btn" id="tstop" hidden>Stop</button><button class="btn" id="tclear">Clear chat</button><span class="small" id="tmsg"></span></div></div>
+ </div><aside>
+ <div class="lab">Mode</div><div class="status" role="group" aria-label="Tutor mode">${MODES.map(([k,t])=>`<button class="btn" data-mode="${k}" aria-pressed="${k===tutorMode}">${t}</button>`).join("")}</div>
+ <div class="lab">Lesson in focus</div><select id="tctx"><option value="">None</option>${LESSONS.map(l=>`<option value="${l.id}"${l.id===tutorCtx?" selected":""}>Probability ${l.n}: ${esc(l.title)}</option>`).join("")}${M.slice(1).map(m=>`<option value="${m.id}"${m.id===tutorCtx?" selected":""}>Module ${num(m.id)}: ${esc(m.name)}</option>`).join("")}</select>
+ <div id="twebw" hidden><div class="lab">Sources</div><label class="chk small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tweb" style="width:20px;height:20px"> Search the web for this question</label></div>
+ <div class="note" style="margin-top:16px">Your chat stays in this browser. The tutor works when this page is open in Claude. On a hosted copy, ask the same questions in a Claude chat.</div>
+ </aside></div></main>`;
+ drawLog();
+ $("tctx").onchange=e=>tutorCtx=e.target.value;
+ VIEW.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{tutorMode=b.dataset.mode;VIEW.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(tutorMode==="quiz"||tutorMode==="mock"){if(!$("tq").value)$("tq").value=tutorMode==="quiz"?"Quiz me on this lesson.":"Start the mock interview."}});
+ $("tclear").onclick=()=>{chat=[];saveChat();drawLog()};
+ $("tsend").onclick=send;
+ $("tq").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))send()});
+ $("tstop").onclick=()=>ctl&&ctl.abort();
+ getSample().then(s=>{if(!s){$("tmsg").textContent="The tutor isn't available here. Open this page in Claude to use it.";$("tsend").disabled=true}else if(webOK)$("twebw").hidden=false});
+}
+function saveChat(){try{localStorage.setItem("qf-chat",JSON.stringify(chat.slice(-40)))}catch(e){}}
+function drawLog(){const L=$("log");if(!L)return;L.innerHTML=chat.length?chat.map(m=>m.role==="user"?`<div class="bub u">${esc(m.content)}</div>`:`<div class="bub a">${md(m.content)}${(m.sources||[]).length?`<div class="src">Sources: ${m.sources.filter(s=>/^https?:\/\//.test(s.url)).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(" · ")}</div>`:""}</div>`).join(""):`<p class="small">Pick a mode and a lesson, then ask anything. Try "Quiz me" after each lesson, and "Mock interview" once a week.</p>`;renderMath(L);L.scrollTop=L.scrollHeight}
+async function send(){
+ const q=$("tq").value.trim();if(!q||ctl)return;
+ const s=await getSample();if(!s){$("tmsg").textContent="The tutor isn't available here.";return}
+ chat.push({role:"user",content:q});$("tq").value="";drawLog();
+ const hist=chat.slice(-12).map(m=>({role:m.role,content:m.content}));while(hist.length&&hist[0].role!=="user")hist.shift();
+ hist[0]={role:"user",content:sysPrompt()+"\n\nStudent:\n"+hist[0].content};
+ const bubble=document.createElement("div");bubble.className="bub a";bubble.textContent="Thinking…";$("log").appendChild(bubble);
+ ctl=new AbortController();$("tstop").hidden=false;$("tsend").disabled=true;$("tmsg").textContent="";
+ let last="";
+ try{const r=await s(hist,{signal:ctl.signal,cache:false,webSearch:webOK&&$("tweb")?.checked,onText:({text})=>{last=text;bubble.innerHTML=md(text);const L=$("log");if(L)L.scrollTop=L.scrollHeight}});
+  chat.push({role:"assistant",content:r.text+(r.truncated?"\n\n(The answer was cut short.)":""),sources:r.sources||[]})}
+ catch(e){if(e?.name==="AbortError"||e?.code==="aborted"){if(last)chat.push({role:"assistant",content:last+"\n\n(Stopped.)"})}else{chat.pop();$("tmsg").textContent=e?.code==="rate_limited"?"Too many questions at once. Wait a minute and try again.":e?.code==="not_granted"?"The tutor wasn't allowed to run.":"Something went wrong. Try again.";if(e?.code==="not_granted")$("tsend").disabled=true}}
+ finally{ctl=null;saveChat();drawLog();if($("tstop")){$("tstop").hidden=true;if($("tmsg").textContent!=="The tutor wasn't allowed to run.")$("tsend").disabled=false}}
+}
+
+route();

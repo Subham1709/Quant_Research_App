@@ -1,0 +1,82 @@
+{
+ "intu": "<p>A stock at ₹100 doesn't have a price next year. It has a whole range of possible prices, each with a probability. Almost everything a quant does is a question about that range: where its middle is, how wide it is, and how fat its tails are.</p>\n<p>Start with a puzzle. A stock goes up 50% one year and down 50% the next. The average yearly return is 0%, but ₹100 became ₹150 and then ₹75. You lost a quarter of your money.</p>\n<p>The gap comes from compounding. Losses hurt more than equal gains help, and the bigger the swings, the bigger the gap. For a stock with volatility σ, typical growth runs about σ²/2 a year below average growth. Quants call it volatility drag, and it's why the \"average\" outcome and the \"typical\" outcome are different numbers.</p>",
+ "dia": "<svg viewBox=\"0 0 360 190\" role=\"img\" aria-label=\"Two paths: up 50% then down 50%, or down 50% then up 50%, both end at 75\" style=\"width:100%;max-width:440px;display:block;margin:4px 0 14px\">\n<g font-family=\"Red Hat Text,sans-serif\" font-size=\"13\" fill=\"currentColor\">\n<line x1=\"40\" y1=\"100\" x2=\"330\" y2=\"100\" stroke=\"currentColor\" stroke-opacity=\".35\" stroke-dasharray=\"4 4\"/>\n<polyline points=\"40,100 185,30 330,135\" fill=\"none\" stroke=\"#e0115f\" stroke-width=\"3\"/>\n<polyline points=\"40,100 185,170 330,135\" fill=\"none\" stroke=\"#5b7fe0\" stroke-width=\"3\"/>\n<circle cx=\"40\" cy=\"100\" r=\"5\"/><circle cx=\"185\" cy=\"30\" r=\"5\" fill=\"#e0115f\"/><circle cx=\"185\" cy=\"170\" r=\"5\" fill=\"#5b7fe0\"/><circle cx=\"330\" cy=\"135\" r=\"6\"/>\n<text x=\"34\" y=\"88\" text-anchor=\"end\">₹100</text><text x=\"185\" y=\"20\" text-anchor=\"middle\">₹150 (+50%)</text><text x=\"185\" y=\"188\" text-anchor=\"middle\">₹50 (−50%)</text>\n<text x=\"330\" y=\"160\" text-anchor=\"end\">₹75 either way</text><text x=\"250\" y=\"92\" text-anchor=\"middle\" opacity=\".7\">average return 0%</text>\n</g></svg>\n<p>Three questions run through the whole course, and they start here:</p>\n<ul class=\"ideas\">\n<li><b>What is the expectation?</b> Prices of derivatives are expectations. Monte Carlo is how you compute one when there's no formula.</li>\n<li><b>What does the tail look like?</b> Risk lives in the tails, and real returns have far fatter tails than the normal curve allows.</li>\n<li><b>How sure can you be?</b> Every number you estimate from data has an error bar. For average returns that error bar is shockingly wide.</li>\n</ul>",
+ "mathsL": "<p><b>Returns.</b> The simple return is \\(R_t = S_t/S_{t-1} - 1\\). The log return is \\(r_t = \\ln(S_t/S_{t-1}) = \\ln(1+R_t)\\). Log returns add up over time, which is why models use them:</p>\n<div class=\"math\">$$\\ln\\frac{S_T}{S_0} = \\sum_{t=1}^{n} r_t .$$</div>\n<p>If the \\(r_t\\) are independent with mean \\(m\\) and variance \\(s^2\\), the sum has mean \\(nm\\) and variance \\(ns^2\\). That's where the square-root-of-time rule for volatility comes from: daily vol of 1% is about \\(1\\%\\times\\sqrt{252}\\approx 15.9\\%\\) a year.</p>\n<p><b>Geometric Brownian motion.</b> By the central limit theorem the sum is roughly normal, so the price is lognormal. The standard model is</p>\n<div class=\"math\">$$S_T = S_0 \\exp\\!\\Big(\\big(\\mu - \\tfrac12\\sigma^2\\big)T + \\sigma\\sqrt{T}\\,Z\\Big),\\qquad Z\\sim N(0,1).$$</div>\n<p><b>The key identity.</b> For \\(Z\\sim N(0,1)\\), complete the square inside the integral:</p>\n<div class=\"math\">$$\\mathbb E\\big[e^{aZ}\\big]=\\int e^{az}\\frac{e^{-z^2/2}}{\\sqrt{2\\pi}}\\,dz = e^{a^2/2}\\int \\frac{e^{-(z-a)^2/2}}{\\sqrt{2\\pi}}\\,dz = e^{a^2/2}.$$</div>\n<p>Put \\(a=\\sigma\\sqrt T\\) and the \\(-\\tfrac12\\sigma^2T\\) cancels, so</p>\n<div class=\"math\">$$\\mathbb E[S_T]=S_0e^{\\mu T},\\qquad \\text{median}(S_T)=S_0e^{(\\mu-\\frac12\\sigma^2)T}.$$</div>\n<p>The mean beats the median by exactly the volatility drag. It's Jensen's inequality: \\(\\ln\\) is concave, so \\(\\mathbb E[\\ln S_T] &lt; \\ln \\mathbb E[S_T]\\).</p>",
+ "mathsR": "<p><b>Conditional expectation.</b> \\(\\mathbb E[X\\mid\\mathcal F]\\) is your best guess of \\(X\\) given the information \\(\\mathcal F\\). The tower property says averaging your best guesses gives the plain average:</p>\n<div class=\"math\">$$\\mathbb E\\big[\\mathbb E[X\\mid\\mathcal F]\\big]=\\mathbb E[X].$$</div>\n<p>A price process with \\(\\mathbb E[S_{t+1}\\mid\\mathcal F_t]=S_t\\) is a martingale, a fair game. Pricing in Modules 5 to 7 comes down to finding the probabilities that make discounted prices martingales.</p>\n<p><b>Tails.</b> Kurtosis measures tail weight:</p>\n<div class=\"math\">$$\\kappa=\\frac{\\mathbb E[(X-\\mu)^4]}{\\sigma^4},\\qquad \\kappa_{\\text{normal}}=3.$$</div>\n<p>A Student-t with \\(\\nu\\) degrees of freedom has \\(\\kappa = 3+\\tfrac{6}{\\nu-4}\\) for \\(\\nu&gt;4\\), and infinite kurtosis for \\(\\nu\\le 4\\). Daily stock returns sit in that fat-tailed range. Under a normal model a 5-sigma down day should come once in roughly 14,000 years of trading; markets had several in 1987, 2008 and 2020 alone.</p>\n<p><b>Limits.</b> The law of large numbers says a sample mean converges to the true mean, with standard error \\(\\sigma/\\sqrt n\\). The central limit theorem says the error is roughly normal. Both need finite variance, and fat tails slow the convergence a lot. Monthly returns look more normal than daily ones for exactly this reason.</p>",
+ "logicL": "<p><b>Means are hard, volatility is easy.</b> The error in an estimated average return is \\(\\sigma/\\sqrt{T}\\) with \\(T\\) in years. It depends on how long your history is, not how often you sample it. Twenty years of daily data still leaves an 8% expected return with an error of about ±3.6%. Volatility is the opposite: sampling more often really does sharpen it. This one fact explains why quants trust risk models more than return forecasts.</p>\n<p><b>Sharpe ratios are noisy.</b> The standard error of an annual Sharpe ratio is about \\(\\sqrt{(1+\\mathrm{SR}^2/2)/T}\\). A true Sharpe of 0.5 measured over 20 years can easily come out anywhere from 0.1 to 1.0. Keep this in mind for every backtest you ever read.</p>",
+ "logicR": "<p><b>Maximum likelihood is the bridge to ML.</b> MLE picks the parameters that make the data most probable. With Gaussian noise, maximising likelihood is the same as minimising squared error, so least squares is MLE. With a yes/no target it gives log-loss, the cross-entropy that classifiers minimise. Most ML loss functions are negative log-likelihoods in disguise.</p>\n<p><b>Model choice is a bet on the tails.</b> Comparing a normal and a Student-t fit by likelihood, with a penalty for extra parameters (AIC), is the same idea as checking a model on held-out data: reward fit, punish complexity. Cell 5 runs exactly this comparison.</p>\n<p><b>Shrinkage.</b> Because means are so noisy, good estimators pull them towards a common value. That's the James–Stein idea, and it returns in Module 16 as covariance shrinkage and in Module 14 as ridge regression.</p>",
+ "simIntro": "This simulates 2,000 price paths with daily steps. Move the sliders and watch the mean pull away from the median as volatility rises. Switch to fat tails and watch the daily kurtosis jump.",
+ "read": [
+  "<b>Blitzstein and Hwang, Introduction to Probability:</b> the Stat 110 book, with free Harvard lecture videos. Chapters 1 to 7 cover this module.",
+  "<b>Xinfeng Zhou, A Practical Guide to Quantitative Finance Interviews:</b> the \"green book\". Its probability chapter is the standard drill set.",
+  "<b>Joshi, Denson and Downes, Quant Job Interview Questions and Answers:</b> harder problems once the green book feels easy.",
+  "<b>Shreve, Stochastic Calculus for Finance I:</b> chapters 1 and 2 lead straight into Module 5's binomial pricing."
+ ],
+ "qs": [
+  [
+   "How many fair-coin flips do you expect to need to get two heads in a row?",
+   "<b>6.</b> Let a be the expected flips from scratch and b after one head. Then a = 1 + ½b + ½a and b = 1 + ½·0 + ½a. Solving gives b = 4 and a = 6."
+  ],
+  [
+   "Z ~ N(0,1). What is E[e^{2Z}]?",
+   "<b>e².</b> Using E[e^{aZ}] = e^{a²/2} with a = 2. The same identity gives the GBM mean."
+  ],
+  [
+   "A stock follows GBM with μ = 10% and σ = 30%. What's the chance it ends the year below today's price?",
+   "<b>About 43%.</b> ln(S_T/S_0) is normal with mean μ − σ²/2 = 5.5% and standard deviation 30%. So P = Φ(−0.055/0.30) = Φ(−0.18) ≈ 0.43. Positive drift doesn't mean you usually make money."
+  ],
+  [
+   "You roll a die and may either keep the number or roll once more and keep the second roll. What's your expected payoff with the best strategy?",
+   "<b>4.25.</b> A second roll is worth 3.5, so re-roll on 1, 2 or 3. Expected value = (4+5+6)/6 + (3/6)·3.5 = 2.5 + 1.75 = 4.25."
+  ],
+  [
+   "A fund makes +50% and −40% in alternating years. Is it growing?",
+   "<b>No, it shrinks.</b> The arithmetic average is +5% a year, but each two-year cycle multiplies wealth by 1.5 × 0.6 = 0.9, a 10% loss. That's volatility drag in its starkest form."
+  ],
+  [
+   "X and Y are independent N(0,1). What is the correlation between X and X + Y?",
+   "<b>1/√2 ≈ 0.71.</b> Cov(X, X+Y) = Var(X) = 1 and SD(X+Y) = √2, so ρ = 1/√2."
+  ],
+  [
+   "A symmetric random walk starts at 5 and stops when it hits 0 or 10. What's the chance it hits 10 first, and how many steps does it take on average?",
+   "<b>½ and 25 steps.</b> The walk is a martingale, so 5 = 10·p gives p = ½. W² − n is also a martingale, which gives expected time k(N − k) = 5 × 5 = 25."
+  ],
+  [
+   "Daily volatility is 1%. What's the annual volatility, and what are you assuming?",
+   "<b>About 15.9%,</b> from 1% × √252. You're assuming daily returns are independent with constant variance. Autocorrelation or volatility clustering breaks the rule."
+  ],
+  [
+   "What is the kurtosis of a Student-t with 6 degrees of freedom, and why do quants care?",
+   "<b>6,</b> from 3 + 6/(ν − 4). Double the normal value: big moves come far more often than a normal model predicts, so normal-based VaR understates risk."
+  ]
+ ],
+ "cells": {
+  "ex1": [
+   "1. Volatility drag: mean vs median",
+   "Simulate one year of a stock with 10% drift and 30% volatility. The mean lands near ₹110.5 but the median only near ₹105.7, and the stock ends below today's price about 43% of the time."
+  ],
+  "ex2": [
+   "2. Fat tails: normal vs Student-t",
+   "Both series have variance 1. The t(3) has infinite true kurtosis, so its sample kurtosis is huge and jumps around when you change the seed. A 4-sigma move is roughly 100 times more likely."
+  ],
+  "ex3": [
+   "3. How noisy is an average return?",
+   "Draw 100,000 alternative 20-year histories of a fund with a true 8% return and 16% volatility. Look how wide the estimates of the mean and the Sharpe ratio are."
+  ],
+  "ex4": [
+   "4. An expectation by Monte Carlo",
+   "An option price is a discounted expectation. Estimate one by simulation and watch the error band shrink like 1/√n towards the exact Black–Scholes value. This is a preview of Modules 7 and 8."
+  ],
+  "ex5": [
+   "5. Maximum likelihood: normal or fat-tailed?",
+   "Fit both models to fat-tailed 'daily returns' by maximum likelihood and compare them with AIC, where lower is better. The t model wins clearly and recovers ν close to the true 4."
+  ]
+ },
+ "code": {
+  "ex1": "import numpy as np\nrng = np.random.default_rng(42)\nS0, mu, sigma, T = 100.0, 0.10, 0.30, 1.0\nn = 200_000\nZ = rng.standard_normal(n)\nST = S0 * np.exp((mu - 0.5*sigma**2)*T + sigma*np.sqrt(T)*Z)\nprint(f\"Sample mean   {ST.mean():8.2f}   theory {S0*np.exp(mu*T):8.2f}\")\nprint(f\"Sample median {np.median(ST):8.2f}   theory {S0*np.exp((mu-0.5*sigma**2)*T):8.2f}\")\nprint(f\"P(S_T < S0)   {np.mean(ST < S0):8.3f}\")",
+  "ex2": "import numpy as np\nrng = np.random.default_rng(7)\nn, nu = 1_000_000, 3\nnormal = rng.standard_normal(n)\nt = rng.standard_t(nu, n) / np.sqrt(nu/(nu-2))   # rescaled to variance 1\n\ndef kurt(x):\n    x = x - x.mean()\n    return np.mean(x**4) / np.mean(x**2)**2\n\nfor name, x in [(\"normal\", normal), (\"student-t(3)\", t)]:\n    print(f\"{name:13s} kurtosis {kurt(x):7.2f}   P(|x|>4) {np.mean(np.abs(x) > 4):.1e}\")",
+  "ex3": "import numpy as np\nrng = np.random.default_rng(1)\nmu, sigma, years, trials = 0.08, 0.16, 20, 100_000\nannual = rng.normal(mu, sigma, size=(trials, years))\nmu_hat = annual.mean(axis=1)\nsr_hat = mu_hat / annual.std(axis=1, ddof=1)\nprint(f\"true mu {mu:.1%}  90% of estimates fall in {np.percentile(mu_hat,5):.1%} to {np.percentile(mu_hat,95):.1%}\")\nprint(f\"std error of mu_hat {mu_hat.std():.2%}   formula sigma/sqrt(T) {sigma/np.sqrt(years):.2%}\")\nprint(f\"true Sharpe {mu/sigma:.2f}  90% of estimates fall in {np.percentile(sr_hat,5):.2f} to {np.percentile(sr_hat,95):.2f}\")",
+  "ex4": "import numpy as np\nfrom math import log, sqrt, exp, erf\nN = lambda x: 0.5 * (1 + erf(x / sqrt(2)))\n\nS0, K, r, sigma, T = 100, 110, 0.05, 0.25, 1.0\nd1 = (log(S0/K) + (r + 0.5*sigma**2)*T) / (sigma*sqrt(T))\nd2 = d1 - sigma*sqrt(T)\nexact = S0*N(d1) - K*exp(-r*T)*N(d2)\n\nrng = np.random.default_rng(0)\nfor n in [1_000, 10_000, 100_000, 1_000_000]:\n    Z = rng.standard_normal(n)\n    ST = S0 * np.exp((r - 0.5*sigma**2)*T + sigma*sqrt(T)*Z)\n    pay = exp(-r*T) * np.maximum(ST - K, 0)\n    print(f\"n={n:>9,}   MC {pay.mean():7.4f} ± {1.96*pay.std()/sqrt(n):.4f}   exact {exact:.4f}\")",
+  "ex5": "import numpy as np\nfrom math import lgamma, log, pi\nrng = np.random.default_rng(3)\nx = rng.standard_t(4, 5000) * 0.01        # true model: t with nu = 4\n\n# Normal MLE has a closed form: sample mean and (biased) variance\nm, s2 = x.mean(), x.var()\nll_norm = -0.5 * len(x) * (log(2*pi*s2) + 1)\n\ndef ll_t(nu, scale):\n    z = (x - m) / scale\n    c = lgamma((nu+1)/2) - lgamma(nu/2) - 0.5*log(nu*pi) - log(scale)\n    return float(np.sum(c - (nu+1)/2 * np.log1p(z**2/nu)))\n\n# Grid search over (nu, scale): crude, but it shows what MLE does\nbest = max((ll_t(nu, sc), nu, sc)\n           for nu in np.arange(2.5, 15.01, 0.5)\n           for sc in np.linspace(0.006, 0.014, 41))\nprint(f\"normal: log-likelihood {ll_norm:9.1f}   AIC {2*2 - 2*ll_norm:9.1f}\")\nprint(f\"t:      log-likelihood {best[0]:9.1f}   AIC {2*3 - 2*best[0]:9.1f}   (nu={best[1]:.1f}, scale={best[2]:.4f})\")"
+ }
+}
