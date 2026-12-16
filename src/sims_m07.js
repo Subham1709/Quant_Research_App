@@ -22,7 +22,7 @@ init(root){const st={bs_m_w:"q",seed:4};return wire(root,c=>{
  const C=m7call(S,K,T,r,s),d=m7d1(S,K,T,r,s),d2=d-v,mcC=df*pc/M,mcP=df*pp/M;
  const steps=60,dt=T/steps,paths=[];for(let p=0;p<30;p++){let x=S;const pts=[[0,S]];for(let k=1;k<=steps;k++){x*=Math.exp((mu-s*s/2)*dt+s*Math.sqrt(dt)*nz());pts.push([k*dt,x])}paths.push(pts)}
  const all=paths.flat().map(q=>q[1]),lo=Math.min(...all,K)*0.95,hi=Math.max(...all,K)*1.05;
- chart(c.svg(0),{xr:[0,T],yr:[lo,hi],lines:paths.map(p=>({p,c:p[steps][1]>K?"#ff5c97":"#9fb4ea",w:1.3,o:.75})).concat([{p:[[0,K],[T,K]],c:"#ffffff",w:1.5,dash:1}]),yt:ticks(lo,hi,4),yf:t=>"₹"+Math.round(t),xt:[0,T],xf:t=>t?f1(T,2)+" yr":"today",title:"30 paths: pink end above the strike (dashed)"});
+ chart(c.svg(0),{xr:[0,T],yr:[lo,hi],lines:paths.map(p=>({p,c:p[steps][1]>K?"#ff5c97":"#9fb4ea",w:1.3,o:.75})).concat([{p:[[0,K],[T,K]],c:"#ffffff",w:1.5,dash:1}]),yt:ticks(lo,hi,4),yf:t=>"₹"+Math.round(t),xt:[0,T],xf:t=>t?f1(T,2)+" yr":"today",title:"30 paths: amber end above the strike (dashed)"});
  const so=Float64Array.from(ST).sort(),a=so[Math.floor(M*.003)],b=so[Math.floor(M*.99)],bars=histBars(Array.from(ST),a,b,45,true);
  const dens=Array.from({length:120},(_,i)=>{const x=a+(b-a)*i/119,z=(Math.log(x/S)-dr)/v;return[x,phi(z)/(x*v)]});
  chart(c.svg(1),{L:12,xr:[a,b],yr:[0,Math.max(...bars.map(q=>q.y),...dens.map(q=>q[1]))*1.12],bars:bars.map(q=>({...q,c:q.a>=K?"#ff5c97":"#6f8fe0"})),lines:[{p:dens,c:"#ffffff",w:2}],marks:[{x:K,c:"#ffffff",t:"K",end:1}],xt:[a,K,b].filter((t,i,A)=>i!==1||(t-a>(b-a)*.12&&b-t>(b-a)*.12)),xf:t=>"₹"+Math.round(t),xlab:"price at expiry",title:"Where S_T lands, lognormal density in white"});
@@ -43,11 +43,11 @@ init(root){const st={bs_g_k:"gamma"};return wire(root,c=>{
  const L1=Ts.map(([t,col,w])=>({p:xs.map(x=>[x,val(x,t)]),c:col,w}));
  if(g==="price")L1.unshift({p:xs.map(x=>[x,Math.max(x-K,0)]),c:"#7d8fbf",w:1.2,dash:1});
  const ys=L1.flatMap(l=>l.p.map(q=>q[1])),y0=Math.min(0,...ys),y1=Math.max(...ys,1e-6)*1.05;
- chart(c.svg(0),{L:50,xr:[50,150],yr:[y0,y1],lines:L1,yt:ticks(y0,y1,4),xt:[50,75,100,125,150],xf:t=>"₹"+t,xlab:"spot",title:g[0].toUpperCase()+g.slice(1)+" vs spot: 4T blue, T pink, T/4 white"});
+ chart(c.svg(0),{L:50,xr:[50,150],yr:[y0,y1],lines:L1,yt:ticks(y0,y1,4),xt:[50,75,100,125,150],xf:t=>"₹"+t,xlab:"spot",title:g[0].toUpperCase()+g.slice(1)+" vs spot: 4T teal, T amber, T/4 white"});
  const ts=Array.from({length:120},(_,i)=>(i+0.5)/120),sp=[[90,"#6f8fe0"],[100,"#ff5c97"],[110,"#ffffff"]];
  const L2=sp.map(([S,col])=>({p:ts.map(t=>[t*365,val(S,t)]),c:col,w:S===100?2.6:1.6}));
  const z=L2.flatMap(l=>l.p.map(q=>q[1])),srt=z.slice().sort((a,b)=>a-b),lo2=Math.min(0,srt[Math.floor(z.length*.01)]),hi2=Math.max(srt[Math.floor(z.length*.99)],1e-6)*1.08;
- chart(c.svg(1),{L:50,xr:[0,365],yr:[lo2,hi2],lines:L2,marks:[{x:days,c:"#f6c768",t:"now",end:days>300?1:0}],yt:ticks(lo2,hi2,4),xt:[0,90,180,270,365],xlab:"days to expiry",title:"Against time: S = 90 blue, 100 pink, 110 white"});
+ chart(c.svg(1),{L:50,xr:[0,365],yr:[lo2,hi2],lines:L2,marks:[{x:days,c:"#f6c768",t:"now",end:days>300?1:0}],yt:ticks(lo2,hi2,4),xt:[0,90,180,270,365],xlab:"days to expiry",title:"Against time: S = 90 teal, 100 amber, 110 white"});
  const G=m7greeks(K,K,T,r,s),h=0.05,fdG=(Phi(m7d1(K+h,K,T,r,s))-Phi(m7d1(K-h,K,T,r,s)))/(2*h),x=s*Math.sqrt(T);
  c.stats(stat("ATM call price","₹"+f1(G.price,3),"0.4σ√T·S = ₹"+f1(0.4*x*K,3)+(r?" (r = 0 rule)":""),1)+stat("ATM delta",f1(G.delta,4),"0.5 + 0.2σ√T = "+f1(0.5+0.2*x,4))+stat("ATM gamma",f1(G.gamma,5),"finite difference of delta "+f1(fdG,5))+stat("Theta per day","₹"+f1(G.theta/365,4),"−½σ²S²Γ/365 = ₹"+f1(-0.5*s*s*K*K*G.gamma/365,4))+stat("Vega per vol point","₹"+f1(G.vega/100,4),"0.004·S·√T = ₹"+f1(0.004*K*Math.sqrt(T),4)));
  c.note("Units: "+unit+". Shorten the expiry and watch gamma and theta pile up at the strike while vega drains away. With r = 0, theta is exactly −½σ²S²Γ.");
@@ -65,7 +65,7 @@ init(root){const st={bs_h_f:"1",bs_h_p:"1",seed:6};return wire(root,c=>{
    if(rec&&((k+1)%Math.max(1,Math.round(n/90))===0||k===n-1)){const t=(k+1)*dt,mtm=(t<T?m7call(S,K,T-t,0,si):Math.max(S-K,0))-V0-hed;rec.a.push([t*252,sgn*mtm]);rec.g.push([t*252,sgn*gt]);rec.e.push([t*252,sgn*ge])}}
   fin[p]=sgn*(Math.max(S-K,0)-V0-hed);gts[p]=sgn*gt;if(rec)p0=rec}
  const ys=[...p0.a,...p0.g,...p0.e].map(q=>q[1]),lo=Math.min(...ys,-0.2),hi=Math.max(...ys,0.2);
- chart(c.svg(0),{L:44,xr:[0,63],yr:[lo,hi],lines:[{p:[[0,0],[63,0]],c:"#7d8fbf",w:1,dash:1},{p:p0.e,c:"#6f8fe0",w:2},{p:p0.g,c:"#ffffff",w:1.6,dash:1},{p:p0.a,c:"#ff5c97",w:2.4}],yt:ticks(lo,hi,4),yf:t=>"₹"+fmt(t),xt:[0,21,42,63],xlab:"trading days",title:"One path: P&L pink, Σ½ΓS²(r²−σᵢ²dt) white, expected blue"});
+ chart(c.svg(0),{L:44,xr:[0,63],yr:[lo,hi],lines:[{p:[[0,0],[63,0]],c:"#7d8fbf",w:1,dash:1},{p:p0.e,c:"#6f8fe0",w:2},{p:p0.g,c:"#ffffff",w:1.6,dash:1},{p:p0.a,c:"#ff5c97",w:2.4}],yt:ticks(lo,hi,4),yf:t=>"₹"+fmt(t),xt:[0,21,42,63],xlab:"trading days",title:"One path: P&L amber, Σ½ΓS²(r²−σᵢ²dt) white, expected teal"});
  const m=mean(Array.from(fin)),sd=Math.sqrt(vari(Array.from(fin))),so=Array.from(fin).sort((a,b)=>a-b),a=so[3],b=so[P-4],bars=histBars(Array.from(fin),a,b,30);
  const th=sgn*(Vr-V0);
  chart(c.svg(1),{L:12,xr:[a,b],yr:[0,Math.max(...bars.map(q=>q.y))*1.15],bars,marks:[{x:th,c:"#ffffff",t:"theory",end:th>(a+b)/2?1:0},{x:m,c:"#ff5c97",t:"average",dy:16,end:m>(a+b)/2?1:0}],xt:ticks(a,b,4),xf:t=>"₹"+fmt(t),xlab:"final P&L",title:"Final hedged P&L over 300 paths"});
@@ -91,7 +91,7 @@ init(root){const st={bs_i_s:"inf"};return wire(root,c=>{
  chart(c.svg(0),{L:44,xr:[0,top],yr:[0,ymax],lines:[{p:cur,c:"#9fb4ea",w:2.4},{p:[[0,Cm],[top,Cm]],c:"#ffffff",w:1.2,dash:1}].concat(tang),dots:nw.filter(v=>v<=top).slice(0,8).map((v,i)=>[v,m7call(S,K,T,r,v),i?"#ff5c97":"#f6c768",4,1]),marks:[{x:iv,c:"#ff5c97",t:"σ*",end:iv>top*.8?1:0}],xt:ticks(0,top,4),xf:t=>pct(t,0),yt:ticks(0,ymax,3),yf:t=>"₹"+fmt(t),xlab:"volatility",title:"Call price vs σ, Newton steps in amber"});
  const err=(v)=>Math.log10(Math.max(Math.abs(v-iv),1e-16));
  const ln=nw.map((v,i)=>[i,err(v)]),lb=bis.slice(0,40).map((v,i)=>[i+1,err(v)]);
- chart(c.svg(1),{L:44,xr:[0,40],yr:[-16,1],lines:[{p:lb,c:"#6f8fe0",w:2},{p:ln,c:"#ff5c97",w:2.6}],yt:[-15,-10,-5,0],yf:t=>"1e"+t,xt:[0,10,20,30,40],xlab:"iteration",title:"Error in σ: Newton pink, bisection blue"});
+ chart(c.svg(1),{L:44,xr:[0,40],yr:[-16,1],lines:[{p:lb,c:"#6f8fe0",w:2},{p:ln,c:"#ff5c97",w:2.6}],yt:[-15,-10,-5,0],yf:t=>"1e"+t,xt:[0,10,20,30,40],xlab:"iteration",title:"Error in σ: Newton amber, bisection teal"});
  const nIt=nw.findIndex(v=>Math.abs(v-iv)<1e-8),G=m7greeks(S,K,T,r,iv);
  c.stats(stat("Implied volatility",pct(iv,2),"bisection to 1e−12",1)+stat("Newton iterations to 1e−8",fail?"left the domain":nIt<0?"not in 30":String(nIt),"start "+pct(nw[0],1))+stat("Brenner–Subrahmanyam",pct(bsEst,2),"√(2π/T)·C/S, for ATM only")+stat("Vega at σ*","₹"+f1(G.vega/100,4)+" per point","₹0.01 of price error = "+f1(0.01/G.vega*100,2)+" vol pts"));
  c.note("Newton converges quadratically from the inflection point of C(σ). From a bad start on a far out-of-the-money option the first step can jump below zero, which is why production solvers keep a bisection bracket.");
@@ -107,7 +107,7 @@ init(root){const st={bs_e_m:"dig",seed:9};return wire(root,c=>{
   const dig=S=>Phi(m7d1(S,K,T,r,s)-s*Math.sqrt(T)),ddel=S=>phi(m7d1(S,K,T,r,s)-s*Math.sqrt(T))/(S*s*Math.sqrt(T));
   const spr=S=>(m7call(S,K-h,T,r,s)-m7call(S,K+h,T,r,s))/(2*h),sdel=S=>(Phi(m7d1(S,K-h,T,r,s))-Phi(m7d1(S,K+h,T,r,s)))/(2*h);
   const xs=Array.from({length:241},(_,i)=>70+i*60/240);
-  chart(c.svg(0),{L:40,xr:[70,130],yr:[0,1.05],lines:[{p:[[70,0],[K,0],[K,1],[130,1]],c:"#7d8fbf",w:1.2,dash:1},{p:xs.map(x=>[x,spr(x)]),c:"#ffffff",w:1.8,dash:1},{p:xs.map(x=>[x,dig(x)]),c:"#ff5c97",w:2.6}],yt:[0,.5,1],xt:[70,85,100,115,130],xf:t=>"₹"+t,xlab:"spot",title:"Value: digital pink, call spread white, payoff dashed"});
+  chart(c.svg(0),{L:40,xr:[70,130],yr:[0,1.05],lines:[{p:[[70,0],[K,0],[K,1],[130,1]],c:"#7d8fbf",w:1.2,dash:1},{p:xs.map(x=>[x,spr(x)]),c:"#ffffff",w:1.8,dash:1},{p:xs.map(x=>[x,dig(x)]),c:"#ff5c97",w:2.6}],yt:[0,.5,1],xt:[70,85,100,115,130],xf:t=>"₹"+t,xlab:"spot",title:"Value: digital amber, call spread white, payoff dashed"});
   const dd=xs.map(x=>[x,ddel(x)]),sd=xs.map(x=>[x,sdel(x)]),ym=Math.max(...dd.map(q=>q[1]),...sd.map(q=>q[1]))*1.1;
   chart(c.svg(1),{L:44,xr:[70,130],yr:[0,ym],lines:[{p:sd,c:"#ffffff",w:1.8,dash:1},{p:dd,c:"#ff5c97",w:2.6}],yt:ticks(0,ym,3),xt:[70,85,100,115,130],xf:t=>"₹"+t,xlab:"spot",title:"Delta: shares needed per ₹1 of digital"});
   const M=20000;let hit=0;for(let i=0;i<M;i++)if(S0*Math.exp(-s*s/2*T+s*Math.sqrt(T)*nz())>K)hit++;
@@ -120,10 +120,10 @@ init(root){const st={bs_e_m:"dig",seed:9};return wire(root,c=>{
    for(let k=0;k<steps;k++){const xn=x-s*s/2*dt+s*Math.sqrt(dt)*nz();if(!hit){if(xn<=lh)hit=true;else if(U()<Math.exp(-2*(x-lh)*(xn-lh)/(s*s*dt)))hit=true}x=xn;if(pts&&(k%Math.max(1,Math.round(steps/60))===0||k===steps-1))pts.push([(k+1)*dt*365,Math.exp(x)])}
    const pay=Math.max(Math.exp(x)-K,0);if(hit){sumI+=pay;hits++}else sumO+=pay;if(pts)show.push({pts,hit})}
   const all=show.flatMap(o=>o.pts.map(q=>q[1])),lo=Math.min(...all,H)*0.97,hi=Math.max(...all,K)*1.03;
-  chart(c.svg(0),{L:44,xr:[0,days],yr:[lo,hi],lines:show.map(o=>({p:o.pts,c:o.hit?"#6f8fe0":"#ff5c97",w:1.2,o:o.hit?.6:.85})).concat([{p:[[0,H],[days,H]],c:"#f6c768",w:2},{p:[[0,K],[days,K]],c:"#ffffff",w:1.2,dash:1}]),yt:ticks(lo,hi,4),yf:t=>"₹"+Math.round(t),xt:[0,days],xf:t=>t?days+" d":"today",title:"40 paths: knocked out in blue, barrier amber"});
+  chart(c.svg(0),{L:44,xr:[0,days],yr:[lo,hi],lines:show.map(o=>({p:o.pts,c:o.hit?"#6f8fe0":"#ff5c97",w:1.2,o:o.hit?.6:.85})).concat([{p:[[0,H],[days,H]],c:"#f6c768",w:2},{p:[[0,K],[days,K]],c:"#ffffff",w:1.2,dash:1}]),yt:ticks(lo,hi,4),yf:t=>"₹"+Math.round(t),xt:[0,days],xf:t=>t?days+" d":"today",title:"40 paths: knocked out in teal, barrier amber"});
   const xs=Array.from({length:161},(_,i)=>H+0.01+(150-H)*i/160),van=xs.map(x=>[x,m7call(x,K,T,r,s)]),di=xs.map(x=>[x,m7di(x,K,H,T,r,s)]),dO=xs.map((x,i)=>[x,van[i][1]-di[i][1]]);
   const ym=Math.max(...van.map(q=>q[1]))*1.05;
-  chart(c.svg(1),{L:40,xr:[H,150],yr:[0,ym],lines:[{p:van,c:"#ffffff",w:1.6,dash:1},{p:di,c:"#6f8fe0",w:2},{p:dO,c:"#ff5c97",w:2.6}],marks:[{x:H,c:"#f6c768",t:"H"}],yt:ticks(0,ym,3),yf:t=>"₹"+fmt(t),xt:ticks(H,150,3),xf:t=>"₹"+Math.round(t),xlab:"spot",title:"Value: out pink, in blue, vanilla white"});
+  chart(c.svg(1),{L:40,xr:[H,150],yr:[0,ym],lines:[{p:van,c:"#ffffff",w:1.6,dash:1},{p:di,c:"#6f8fe0",w:2},{p:dO,c:"#ff5c97",w:2.6}],marks:[{x:H,c:"#f6c768",t:"H"}],yt:ticks(0,ym,3),yf:t=>"₹"+fmt(t),xt:ticks(H,150,3),xf:t=>"₹"+Math.round(t),xlab:"spot",title:"Value: out amber, in teal, vanilla white"});
   const DI=m7di(S0,K,H,T,r,s),V=m7call(S0,K,T,r,s);
   c.stats(stat("Down-and-out call","₹"+f1(V-DI,3),"Monte Carlo ₹"+f1(sumO/P,3),1)+stat("Down-and-in call","₹"+f1(DI,3),"Monte Carlo ₹"+f1(sumI/P,3))+stat("In + out","₹"+f1(V,3),"= vanilla: in–out parity")+stat("Chance of touching H",pct(m7hit(S0,H,T,r,s)),"Monte Carlo "+pct(hits/P)));
   c.note("Continuous barrier, simulated in steps of at least a day plus the Brownian-bridge chance of a touch between steps. Move H up to the strike and the out option's value collapses towards the forward.");

@@ -94,7 +94,7 @@ mathsR:R`<p><b>At-the-money rules</b> (\(K=F\), \(r=q=0\), \(x=\sigma\sqrt\tau\)
 <p><b>Where the peaks are.</b> Setting \(\partial\Gamma/\partial S=0\) gives \(d_1=-\sigma\sqrt\tau\), so gamma peaks at \(S^*=Ke^{-(r-q+\frac32\sigma^2)\tau}\), a little below the strike. Vega peaks where \(d_1=\sigma\sqrt\tau\), at \(S=Ke^{-(r-q-\frac12\sigma^2)\tau}\), a little above. Both move to the strike as \(\tau\to0\). ATM gamma grows like \(1/\sqrt\tau\); ATM vega shrinks like \(\sqrt\tau\).</p>
 <p><b>The P&amp;L expansion.</b> \(dV\approx\Delta\,dS+\tfrac12\Gamma\,dS^2+\mathcal V\,d\sigma+\Theta\,dt+\) cross terms. The two that matter next are vanna \(\partial^2V/\partial S\partial\sigma\) and volga \(\partial^2V/\partial\sigma^2\).</p>`,
 sim:"bs_greeks",
-simIntro:"Pick a Greek. Left: it against spot for your expiry (pink), four times longer (blue) and a quarter as long (white). Right: it against days to expiry at spot 90, 100 and 110. Strike ₹100, call option.",
+simIntro:"Pick a Greek. Left: it against spot for your expiry (amber), four times longer (teal) and a quarter as long (white). Right: it against days to expiry at spot 90, 100 and 110. Strike ₹100, call option.",
 cells:{bs2a:["1. Greeks by finite differences","Closed-form delta, gamma, vega, theta and rho for a call and a put with dividends, each checked against a central finite difference of the price."],
 bs2b:["2. Rules of thumb and the gamma–theta link","How good are 0.4σ√T·S and the other at-the-money rules? Then the exact identities θ = −½σ²S²Γ and vega = σTS²Γ, and the daily breakeven move."],
 bs2c:["3. Where gamma and vega live","Grid-search the spot where gamma and vega peak and compare with the closed forms; watch ATM gamma grow like 1/√T; tabulate cash gamma against a day's theta."]},

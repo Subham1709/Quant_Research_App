@@ -98,7 +98,7 @@ mathsR:R`<p><b>Stale prices.</b> Suppose a stock's price updates only on days it
 <div class="math">$$\mathrm{SR}_{\text{annual}}=\sqrt{252}\;\frac{\rho\sqrt{2/\pi}}{\sqrt{1-2\rho^2/\pi}}.$$</div>
 <p>That's 2.9 for \(w=20\) and 21 for \(w=1\), on data with no edge at all. The hit rate is \(\tfrac12+\arcsin(\rho)/\pi\), the orthant probability from Probability lesson 4.</p>`,
 sim:"py_look",
-simIntro:"The returns are pure noise with 1% daily volatility. The strategy trades the sign of a w-day rolling mean. Choose when the signal is computed relative to the return it earns. On the right, the pink curve is the exact Sharpe a one-day leak produces, the blue band is what no edge looks like, and the white dot is this run.",
+simIntro:"The returns are pure noise with 1% daily volatility. The strategy trades the sign of a w-day rolling mean. Choose when the signal is computed relative to the return it earns. On the right, the amber curve is the exact Sharpe a one-day leak produces, the teal band is what no edge looks like, and the white dot is this run.",
 cells:{py2a:["1. Returns, resampling and rolling windows","Prices to log and simple returns, monthly returns two ways, and the sampling noise in a 20-day and an EWMA volatility, checked against the formulas."],
 py2b:["2. Calendars, alignment and stale prices","Two markets that close at different times, and an illiquid stock whose price is forward-filled. Watch correlation and beta shrink, then recover them with lags and weekly data."],
 py2c:["3. Survivorship and look-ahead, measured","2,000 driftless stocks where the losers get delisted, then a noise strategy with three kinds of timing. Every number has a closed-form answer to check against."]},
@@ -135,11 +135,11 @@ dia:R`<svg viewBox="0 0 360 225" role="img" aria-label="Backtest pipeline from d
 <text x="316" y="32">earn w(t)·r(t+1)</text><text x="316" y="48">minus</text><text x="316" y="63">c·|w(t) − w(t−1)|</text></g>
 <path d="M76 42H94M166 42H184M256 42H274" stroke="currentColor" marker-end="url(#arpy3)"/>
 <text x="265" y="86" text-anchor="middle" fill="#e0115f">shift(1)</text>
-<text x="6" y="110">walk-forward: fit on the past (blue), trade the next block (pink)</text>
+<text x="6" y="110">walk-forward: fit on the past (amber), trade the next block (teal)</text>
 <g fill="#5b7fe0" fill-opacity=".7"><rect x="20" y="120" width="120" height="13"/><rect x="60" y="139" width="120" height="13"/><rect x="100" y="158" width="120" height="13"/><rect x="140" y="177" width="120" height="13"/><rect x="180" y="196" width="120" height="13"/></g>
 <g fill="#e0115f" fill-opacity=".8"><rect x="141" y="120" width="39" height="13"/><rect x="181" y="139" width="39" height="13"/><rect x="221" y="158" width="39" height="13"/><rect x="261" y="177" width="39" height="13"/><rect x="301" y="196" width="39" height="13"/></g>
 <line x1="20" y1="218" x2="345" y2="218" stroke="currentColor" stroke-opacity=".5" marker-end="url(#arpy3)"/><text x="345" y="214" text-anchor="end" font-size="10.5">time</text></g></svg>
-<p class="small">The lag sits between the target and the P&amp;L. Stitch the pink blocks together and you have an honest out-of-sample record of the whole procedure, parameter choice included.</p>`,
+<p class="small">The lag sits between the target and the P&amp;L. Stitch the teal blocks together and you have an honest out-of-sample record of the whole procedure, parameter choice included.</p>`,
 mathsL:R`<p><b>Accounting.</b> With positions \(\mathbf w_t\) chosen at the close of \(t\), returns \(\mathbf r_{t+1}\) and a cost \(c\) per unit traded,</p>
 <div class="math">$$\Pi_{t+1}=\mathbf w_t^\top\mathbf r_{t+1}-c\,\lVert\mathbf w_t-\mathbf w_{t-1}\rVert_1.$$</div>
 <p>Average daily turnover is \(\tau=\mathbb E\lVert\Delta\mathbf w_t\rVert_1\), the yearly cost drag is \(252\,c\,\tau\), and the breakeven cost is \(c^*=\mathbb E[\mathbf w_t^\top\mathbf r_{t+1}]/\tau\).</p>
@@ -154,7 +154,7 @@ mathsR:R`<p><b>Trading slower.</b> Smooth the position, \(w_t=\lambda w_{t-1}+(1
 <p><b>Selection bias.</b> The best of \(K\) independent zero-edge backtests over \(T\) years has expected Sharpe about \(\sqrt{2\ln K}/\sqrt T\) (Probability lesson 6). Correlated variants act like fewer trials, but the bias doesn't vanish. Walk-forward measures the whole procedure out of sample; Statistics lesson 3 deflates the in-sample number.</p>
 <p><b>The error bar on any backtest.</b> \(\operatorname{SE}(\widehat{\mathrm{SR}})\approx\sqrt{(1+\mathrm{SR}^2/2)/T}\) with \(T\) in years (Probability lesson 8). Ten years can't tell a Sharpe of 0.5 from zero at the 5% level: the t-statistic is about 1.5.</p>`,
 sim:"py_cost",
-simIntro:"A signal predicts tomorrow's return with an edge of 5 bp a day on 1% daily volatility; its persistence is set by the half-life. Costs are charged on every change of position. Smooth the position to trade less. The right chart shows the exact gross (blue) and net (pink) Sharpe as smoothing increases, with this run's simulated values as dots.",
+simIntro:"A signal predicts tomorrow's return with an edge of 5 bp a day on 1% daily volatility; its persistence is set by the half-life. Costs are charged on every change of position. Smooth the position to trade less. The right chart shows the exact gross (teal) and net (amber) Sharpe as smoothing increases, with this run's simulated values as dots.",
 cells:{py3a:["1. A vectorised backtest with costs","Signal, shift, P&L, turnover and costs in a few lines, run on 100 years of a planted AR(1) edge. Turnover, gross and net Sharpe and the breakeven cost all have formulas to check."],
 py3b:["2. Picking the best lookback, honestly","Fifty momentum lookbacks on pure noise. The best in-sample Sharpe looks real; the next ten years and a yearly walk-forward show what it was worth."],
 py3c:["3. Bug hunt with a future-perturbation test","Five versions of one strategy on noise, four of them broken. The test changes every return from day k on and checks that no position up to day k moves. It catches leaks too small to see in the Sharpe."]},

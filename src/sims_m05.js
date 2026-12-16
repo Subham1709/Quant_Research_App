@@ -31,7 +31,7 @@ init(root){const st={seed:3};return wire(root,c=>{
  const nz=gauss(rngF(st.seed)),pts=[];for(let i=0;i<60;i++){const x=S0*Math.exp((0.12-sg*sg/2)*T+sg*Math.sqrt(T)*nz());pts.push(x)}
  const lo=Math.max(1,Ff*Math.exp(-2.2*sg*Math.sqrt(T))),hi=Ff*Math.exp(2.2*sg*Math.sqrt(T));
  const yl=Math.max(lock*1.5,(hi-Fm)*1.05,(Fm-lo)*1.05);
- chart(c.svg(0),{L:46,xr:[lo,hi],yr:[-yl,yl],lines:[{p:[[lo,0],[hi,0]],c:"#7d8fbf",w:1,dash:1},{p:[[lo,lo-Fm],[hi,hi-Fm]],c:"#ff5c97",w:2.5},{p:[[lo,lock],[hi,lock]],c:"#6f8fe0",w:2.5}],dots:pts.filter(x=>x>lo&&x<hi).map(x=>[x,lock,"#ffffff",3,.9]),marks:[{x:Ff,c:"#ffffff",t:"fair F",end:1},{x:Fm,c:"#ff5c97",t:"quoted",dy:16}],xt:ticks(lo,hi,4),yt:ticks(-yl,yl,4),xlab:"spot at delivery S_T",title:"Naked long forward (pink) vs hedged arbitrage (blue)"});
+ chart(c.svg(0),{L:46,xr:[lo,hi],yr:[-yl,yl],lines:[{p:[[lo,0],[hi,0]],c:"#7d8fbf",w:1,dash:1},{p:[[lo,lo-Fm],[hi,hi-Fm]],c:"#ff5c97",w:2.5},{p:[[lo,lock],[hi,lock]],c:"#6f8fe0",w:2.5}],dots:pts.filter(x=>x>lo&&x<hi).map(x=>[x,lock,"#ffffff",3,.9]),marks:[{x:Ff,c:"#ffffff",t:"fair F",end:1},{x:Fm,c:"#ff5c97",t:"quoted",dy:16}],xt:ticks(lo,hi,4),yt:ticks(-yl,yl,4),xlab:"spot at delivery S_T",title:"Naked long forward (amber) vs hedged arbitrage (teal)"});
  /* futures price = E^Q[S_T] with Ho–Lee rates fitted to the flat curve; control variate on the stock shock */
  const P=4000,n=40,dt=T/n,R=rngF(st.seed+17),g=gauss(R);let sx=0,sy=0,sxx=0,syy=0,sxy=0;
  const sq=Math.sqrt(dt),cr=Math.sqrt(1-rho*rho);for(let k=0;k<P;k++){let rr=r,L=0,W=0,W2=0;for(let i=0;i<n;i++){const z1=g(),z2=rho*z1+cr*g();L+=(rr-q-sg*sg/2)*dt+sg*sq*z1;W+=z1;W2+=sq*z2;const t=(i+1)*dt;rr=r+sr*sr*t*t/2+sr*W2}
@@ -55,7 +55,7 @@ init(root){const st={na_p_s:"bf"};return wire(root,c=>{
  const pay=x=>legs.reduce((a,[n,t,k])=>a+n*(t==="s"?x:t==="c"?cl(x,k):pu(x,k)),0),val=x=>legs.reduce((a,[n,t,k])=>a+n*(t==="s"?x:naBS(x,Math.max(k,1e-6),r,0,s,T,t==="c")),0);
  const cost=val(S0),xs=Array.from({length:121},(_,i)=>40+i);
  const pp=xs.map(x=>[x,pay(x)]),vp=xs.map(x=>[x,val(x)]),all=pp.concat(vp).map(z=>z[1]),ylo=Math.min(0,...all),yhi=Math.max(...all)*1.08+0.5;
- chart(c.svg(0),{L:44,xr:[40,160],yr:[ylo,yhi],lines:[{p:[[40,0],[160,0]],c:"#7d8fbf",w:1,dash:1},{p:vp,c:"#6f8fe0",w:2},{p:pp,c:"#ff5c97",w:2.5}],marks:[{x:S0,c:"#ffffff",t:"spot"}],xt:[40,70,100,130,160],yt:ticks(ylo,yhi,4),xlab:"stock price",title:"Payoff at expiry (pink), value today (blue)"});
+ chart(c.svg(0),{L:44,xr:[40,160],yr:[ylo,yhi],lines:[{p:[[40,0],[160,0]],c:"#7d8fbf",w:1,dash:1},{p:vp,c:"#6f8fe0",w:2},{p:pp,c:"#ff5c97",w:2.5}],marks:[{x:S0,c:"#ffffff",t:"spot"}],xt:[40,70,100,130,160],yt:ticks(ylo,yhi,4),xlab:"stock price",title:"Payoff at expiry (amber), value today (teal)"});
  /* Breeden–Litzenberger: butterflies of width w on a strike grid */
  const mu=Math.log(S0)+(r-s*s/2)*T,v=s*Math.sqrt(T),dens=x=>Math.exp(-((Math.log(x)-mu)**2)/(2*v*v))/(x*v*Math.sqrt(2*Math.PI));
  const lo=Math.max(w,S0*Math.exp(-3.2*v)),hi=S0*Math.exp(3.2*v),bars=[];let mass=0;
@@ -77,9 +77,9 @@ init(root){const st={na_t_o:"p"};return wire(root,c=>{
  const cur=naCRR(S0,K,r,s,T,n,call,n<=40);if(eu[eu.length-1][0]!==n){eu.push([n,cur.eu]);am.push([n,cur.am])}
  const ys=eu.concat(am).map(z=>z[1]).concat([bs]),tail=eu.slice(Math.floor(eu.length/5)).concat(am.slice(Math.floor(am.length/5))).map(z=>z[1]).concat([bs]);
  let ylo=Math.min(...tail),yhi=Math.max(...tail);const pad=Math.max((yhi-ylo)*0.25,0.05);ylo-=pad;yhi+=pad;
- chart(c.svg(0),{L:46,xr:[1,Math.max(n,2)],yr:[ylo,yhi],lines:[{p:[[1,bs],[Math.max(n,2),bs]],c:"#ffffff",w:1.5,dash:1},{p:eu,c:"#6f8fe0",w:2},{p:am,c:"#ff5c97",w:2}],xt:ticks(1,Math.max(n,2),4).filter(t=>t>=1),yt:ticks(ylo,yhi,4),xlab:"steps",title:"European (blue), American (pink), Black–Scholes (dashed)"});
+ chart(c.svg(0),{L:46,xr:[1,Math.max(n,2)],yr:[ylo,yhi],lines:[{p:[[1,bs],[Math.max(n,2),bs]],c:"#ffffff",w:1.5,dash:1},{p:eu,c:"#6f8fe0",w:2},{p:am,c:"#ff5c97",w:2}],xt:ticks(1,Math.max(n,2),4).filter(t=>t>=1),yt:ticks(ylo,yhi,4),xlab:"steps",title:"European (teal), American (amber), Black–Scholes (dashed)"});
  const sl=S0*Math.exp(-3*s),sh=S0*Math.exp(3*s);
- if(cur.nodes){chart(c.svg(1),{L:46,xr:[0,T],yr:[sl,sh],lines:[{p:[[0,K],[T,K]],c:"#7d8fbf",w:1,dash:1}],dots:cur.nodes.filter(z=>z[1]>=sl&&z[1]<=sh).map(z=>[z[0],z[1],z[2]?"#ff5c97":"#9fb4ea",n>20?2.4:3.6,z[2]?1:.7]),xt:[0,.25,.5,.75,1],yt:ticks(sl,sh,4),xlab:"time (years)",title:"Tree nodes: pink = exercise the American now"})}
+ if(cur.nodes){chart(c.svg(1),{L:46,xr:[0,T],yr:[sl,sh],lines:[{p:[[0,K],[T,K]],c:"#7d8fbf",w:1,dash:1}],dots:cur.nodes.filter(z=>z[1]>=sl&&z[1]<=sh).map(z=>[z[0],z[1],z[2]?"#ff5c97":"#9fb4ea",n>20?2.4:3.6,z[2]?1:.7]),xt:[0,.25,.5,.75,1],yt:ticks(sl,sh,4),xlab:"time (years)",title:"Tree nodes: amber = exercise the American now"})}
  else{const b=cur.bnd.filter(z=>z[1]>=sl&&z[1]<=sh);chart(c.svg(1),{L:46,xr:[0,T],yr:[sl,sh],lines:[{p:[[0,K],[T,K]],c:"#7d8fbf",w:1,dash:1}].concat(b.length?[{p:b,c:"#ff5c97",w:2.5}]:[]),xt:[0,.25,.5,.75,1],yt:ticks(sl,sh,4),xlab:"time (years)",title:b.length?"Early-exercise boundary of the American "+(call?"call":"put"):"No early exercise: American = European"})}
  const d1=(Math.log(S0/K)+(r+s*s/2)*T)/(s*Math.sqrt(T)),bd=call?Phi(d1):Phi(d1)-1;
  c.stats(stat("European tree − Black–Scholes",(cur.eu-bs>=0?"+":"")+f1(cur.eu-bs,4),"n × error "+f1(n*(cur.eu-bs),2),1)+stat("Black–Scholes",f1(bs,4))+stat("American − European",f1(cur.am-cur.eu,4),call?"zero for a call with no dividends":"early-exercise premium")+stat("Tree delta at the root",f1(cur.delta,3),"N(d1)"+(call?"":" − 1")+" = "+f1(bd,3))+stat("Risk-neutral p",f1(cur.p,4),"(e^(rΔt) − d)/(u − d)"));
@@ -113,5 +113,5 @@ init(root){const st={na_f_mk:"c"};return wire(root,c=>{
   arb="buy the "+["up","middle","down"][k]+"-state claim";arbSub=th?"bond "+f1(th[0],2)+", stock "+f1(th[1],3)+", call "+f1(th[2],3)+": costs "+f1(psi[k],3)+", pays 1 or 0":"";}}
  else arbSub="stock alone: d < 1 + r < u holds";
  c.stats(stat("Arbitrage-free?",ok?"yes":"no",ok?(withC?"one risk-neutral measure: complete":"a whole segment of measures: incomplete"):"a state price is ≤ 0",1)+stat("State prices ψ (up, mid, down)",psi?psi.map(v=>f1(v,3)).join(", "):"not unique","price = Σ ψ × payoff")+stat("Arbitrage trade",arb,arbSub)+stat("Put 90 price range",f1(rng[0][0],2)+" to "+f1(rng[0][1],2),one?"pinned at "+f1(one[0],3)+" once the call trades":"open interval: any price inside is fair"));
- c.note("With only the stock, every point on the thick blue segment is a valid risk-neutral measure, so other claims have a price range. Adding the call picks one point; if that point leaves the triangle, some state has a non-positive price and its Arrow security is an arbitrage.");
+ c.note("With only the stock, every point on the thick teal segment is a valid risk-neutral measure, so other claims have a price range. Adding the call picks one point; if that point leaves the triangle, some state has a non-positive price and its Arrow security is an arbitrage.");
 },st)}};

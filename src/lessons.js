@@ -15,7 +15,7 @@ dia:R`<svg viewBox="0 0 360 230" role="img" aria-label="Unit square split into s
 <g font-family="Red Hat Text,sans-serif" font-size="12.5" fill="currentColor">
 <text x="50" y="14" text-anchor="middle">sick (prior)</text><text x="210" y="14" text-anchor="middle">healthy</text>
 <text x="50" y="112" text-anchor="middle" fill="#fff">true +</text><text x="210" y="174" text-anchor="middle" fill="#fff">false +</text>
-<text x="20" y="214">P(sick | +) = pink area ÷ (pink + blue)</text></g></svg>
+<text x="20" y="214">P(sick | +) = teal area ÷ (teal + amber)</text></g></svg>
 <p class="small">Widths are the prior, heights are the test's hit rates. Drag the sliders below to see how the posterior depends on the base rate.</p>`,
 mathsL:R`<p><b>Counting.</b> Choosing \(k\) from \(n\): with order and repeats \(n^k\); with order, no repeats \(n!/(n-k)!\); without order \(\binom nk\). Putting \(k\) identical balls into \(n\) boxes ("stars and bars") gives \(\binom{n+k-1}{k}\).</p>
 <p><b>Inclusion–exclusion.</b> For unions, add singles, subtract pairs, add triples:</p>
@@ -29,7 +29,7 @@ mathsR:R`<p><b>Total probability and Bayes.</b> If \(B_1,\dots,B_k\) split the w
 <p>Each new independent piece of evidence multiplies the odds by its likelihood ratio, so in log-odds the evidence simply adds. That one line is the core of logistic regression and naive Bayes.</p>
 <p><b>Independence.</b> \(A,B\) independent means \(P(AB)=P(A)P(B)\). Conditional independence given \(C\) is a different property, and neither implies the other.</p>`,
 sim:"bayes",
-simIntro:"Set the base rate and the test's accuracy. The square is the whole population; the posterior is the share of the coloured area that is pink.",
+simIntro:"Set the base rate and the test's accuracy. The square is the whole population; the posterior is the share of the coloured area that is teal.",
 cells:{p1a:["1. Birthdays and Monty Hall","Check two famous answers by simulation: 23 people give a better-than-even chance of a shared birthday, and switching doors wins two-thirds of the time."],
 p1b:["2. Bayes, one flip at a time","Is a coin fair or biased towards heads? Each flip multiplies the odds by a likelihood ratio, so the log-odds just add up. Notice how slowly a weak edge reveals itself, and how the belief swings."]},
 logicL:R`<p><b>Base rates in research.</b> Most ideas a quant tests don't work, so the prior that a new signal is real is low. A backtest that "passes at 5%" is a positive test for a rare condition. Run the Bayes calculation and most passing signals are false. Module 3 makes this exact with multiple-testing corrections.</p>
@@ -180,7 +180,7 @@ mathsR:R`<p><b>Conditioning a normal.</b> For a bivariate normal,</p>
 <p><b>Uncorrelated isn't independent.</b> Let \(X\sim N(0,1)\) and \(Y=SX\) with an independent random sign \(S\). Then \(Y\) is normal and \(\operatorname{Cov}(X,Y)=0\), but \(|Y|=|X|\). The pair isn't jointly normal, which is the only case where zero correlation means independence.</p>
 <p><b>Orthant probability.</b> For a standard bivariate normal, \(P(X>0,Y>0)=\tfrac14+\tfrac{\arcsin\rho}{2\pi}\).</p>`,
 sim:"corr",
-simIntro:"1,000 draws from a bivariate normal. Move ρ and the conditioning point. The pink band shows Y for draws with X near that point; its centre follows the regression line.",
+simIntro:"1,000 draws from a bivariate normal. Move ρ and the conditioning point. The amber band shows Y for draws with X near that point; its centre follows the regression line.",
 cells:{p4a:["1. Correlated returns with Cholesky","Build three correlated assets from independent normals, check the sample correlations and the portfolio volatility, then test whether a correlation matrix is even possible."],
 p4b:["2. Conditioning is regression","Simulate a bivariate normal and check that the conditional mean and variance, and the OLS slope, match the formulas."]},
 logicL:R`<p><b>PCA is the eigen-decomposition of \(\Sigma\).</b> On yield curves, three components (level, slope, curvature) explain almost all the movement. On equities, the first component is the market. Module 2 builds this, and Module 16 turns it into factor models.</p>

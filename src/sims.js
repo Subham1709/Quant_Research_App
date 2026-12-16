@@ -89,7 +89,7 @@ init(root){const st={m:"p",seed:3};return wire(root,c=>{
  const m=mean(cnt),v=vari(cnt),mx=Math.max(...cnt,Math.ceil(lam*2.5));
  const bars=histBars(cnt,-0.5,mx+0.5,mx+1).map(b=>({...b,y:b.y/secs}));
  const pmf=[];let pk=Math.exp(-lam);for(let k=0;k<=mx;k++){pmf.push([k,pk]);pk*=lam/(k+1)}
- chart(c.svg(0),{L:40,xr:[-0.5,mx+0.5],yr:[0,Math.max(...bars.map(b=>b.y),...pmf.map(q=>q[1]))*1.15],bars,dots:pmf.map(q=>[q[0],q[1],"#ff5c97",4,1]),xt:ticks(0,mx,5),xlab:"trades in a second",title:"Counts per second vs Poisson (pink dots)"});
+ chart(c.svg(0),{L:40,xr:[-0.5,mx+0.5],yr:[0,Math.max(...bars.map(b=>b.y),...pmf.map(q=>q[1]))*1.15],bars,dots:pmf.map(q=>[q[0],q[1],"#ff5c97",4,1]),xt:ticks(0,mx,5),xlab:"trades in a second",title:"Counts per second vs Poisson (amber dots)"});
  const gaps=times.slice(1).map((x,i)=>x-times[i]),g=histBars(gaps,0,4/lam,30,true);
  chart(c.svg(1),{L:40,xr:[0,4/lam],yr:[0,lam*1.25],bars:g,lines:[{p:Array.from({length:60},(_,i)=>{const x=i*4/lam/59;return[x,lam*Math.exp(-lam*x)]}),c:"#ff5c97"}],xt:ticks(0,4/lam,4),xlab:"seconds between trades",title:"Gaps vs exponential density"});
  c.stats(stat("Mean trades per second",f1(m,2),"",1)+stat("Variance",f1(v,2),"Poisson: equal to the mean")+stat("Variance ÷ mean",f1(v/m,2),"above 1 means clustering")+stat("Seconds with no trade",pct(cnt.filter(x=>!x).length/secs),"Poisson e^−λ = "+pct(Math.exp(-lam))));
@@ -169,7 +169,7 @@ init(root){const st={dist:"e",seed:6};return wire(root,c=>{
  const so=zs.slice().sort((a,b)=>a-b),qq=[];for(let i=1;i<40;i++){const p=i/40;qq.push([invPhi(p),so[Math.floor(p*reps)]])}
  chart(c.svg(1),{L:30,xr:[-2.5,2.5],yr:[-4,4],lines:[{p:[[-2.5,-2.5],[2.5,2.5]],c:"#ff5c97",w:1.5,dash:1}],dots:qq.map(q=>[q[0],q[1],"#fff",3.5,.9]),xt:[-2,0,2],yt:[-4,-2,0,2,4],xlab:"normal quantile",title:"Q–Q plot: on the line means normal"});
  c.stats(stat("Skewness",f1(sk,2),"normal: 0",1)+stat("Excess kurtosis",f1(ku,2),"normal: 0")+stat("P(|z| > 2)",pct(tail),"normal: 4.6%")+stat("Draws averaged",n));
- c.note(st.dist==="c"?"The Cauchy has no mean, so the average of n draws is exactly as wild as one draw. No n fixes it: the CLT needs finite variance.":st.dist==="b"?"A rare event needs a big n before its average looks normal. Skewed data converge slowly, which matters for option P&L and default counts.":"Push n up and the histogram settles on the pink curve. Skewed and fat-tailed inputs take longer.");
+ c.note(st.dist==="c"?"The Cauchy has no mean, so the average of n draws is exactly as wild as one draw. No n fixes it: the CLT needs finite variance.":st.dist==="b"?"A rare event needs a big n before its average looks normal. Skewed data converge slowly, which matters for option P&L and default counts.":"Push n up and the histogram settles on the amber curve. Skewed and fat-tailed inputs take longer.");
 },st)}};
 
 /* Kelly betting (lesson 10) */

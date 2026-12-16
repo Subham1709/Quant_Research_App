@@ -14,10 +14,10 @@ init(root){const st={seed:11};return wire(root,c=>{
  let tau=-1;for(let i=0;i<=N;i++)if(w[i]>=a){tau=i;break}
  const pts=[],ref=[];for(let i=0;i<=N;i+=4){pts.push([i/N,w[i]]);if(tau>=0&&i>=tau)ref.push([i/N,2*a-w[i]])}
  const lo=Math.min(-2,...pts.map(q=>q[1]),...ref.map(q=>q[1])),hi=Math.max(a+0.3,...pts.map(q=>q[1]),...ref.map(q=>q[1]));
- chart(c.svg(0),{L:34,xr:[0,1],yr:[lo,hi],lines:[{p:[[0,a],[1,a]],c:"#ffffff",w:1.2,dash:1},{p:pts,c:"#9fb4ea",w:1.6}].concat(ref.length?[{p:ref,c:"#ff5c97",w:1.6,o:.9}]:[]),yt:ticks(lo,hi,4),xt:[0,.5,1],xlab:"time",title:tau>=0?"Path (blue) and its mirror image after it hits a (pink)":"This path never reaches a: press New draw"});
+ chart(c.svg(0),{L:34,xr:[0,1],yr:[lo,hi],lines:[{p:[[0,a],[1,a]],c:"#ffffff",w:1.2,dash:1},{p:pts,c:"#9fb4ea",w:1.6}].concat(ref.length?[{p:ref,c:"#ff5c97",w:1.6,o:.9}]:[]),yt:ticks(lo,hi,4),xt:[0,.5,1],xlab:"time",title:tau>=0?"Path (teal) and its mirror image after it hits a (amber)":"This path never reaches a: press New draw"});
  /* quadratic and total variation of the same fine path on coarser grids */
  const qv=[],tv=[],th=[];for(let j=2;j<=12;j++){const m=2**j,st2=N/m;let q=0,t=0;for(let i=0;i<m;i++){const d=w[(i+1)*st2]-w[i*st2];q+=d*d;t+=Math.abs(d)}qv.push([j,Math.log10(q)]);tv.push([j,Math.log10(t)]);th.push([j,Math.log10(Math.sqrt(2*m/Math.PI))])}
- chart(c.svg(1),{L:40,xr:[2,12],yr:[-1,2],lines:[{p:[[2,0],[12,0]],c:"#ffffff",w:1,dash:1},{p:th,c:"#9fb4ea",w:1,dash:1},{p:tv,c:"#9fb4ea",w:2.4},{p:qv,c:"#ff5c97",w:2.6}],yt:[-1,0,1,2],yf:t=>fmt(10**t),xt:[2,4,6,8,10,12],xf:t=>"2"+["²","³","⁴","⁵","⁶","⁷","⁸","⁹","¹⁰","¹¹","¹²"][t-2],xlab:"steps n",title:"Pink: Σ(ΔW)². Blue: Σ|ΔW| (dashed: √(2n/π))"});
+ chart(c.svg(1),{L:40,xr:[2,12],yr:[-1,2],lines:[{p:[[2,0],[12,0]],c:"#ffffff",w:1,dash:1},{p:th,c:"#9fb4ea",w:1,dash:1},{p:tv,c:"#9fb4ea",w:2.4},{p:qv,c:"#ff5c97",w:2.6}],yt:[-1,0,1,2],yf:t=>fmt(10**t),xt:[2,4,6,8,10,12],xf:t=>"2"+["²","³","⁴","⁵","⁶","⁷","⁸","⁹","¹⁰","¹¹","¹²"][t-2],xlab:"steps n",title:"Amber: Σ(ΔW)². Teal: Σ|ΔW| (dashed: √(2n/π))"});
  /* running maximum over [0,1], monitored at n dates, 1,500 paths; the Brownian-bridge formula adds the chance of a crossing between dates */
  const P=1500,s=Math.sqrt(1/n),dt=1/n;let hit=0,hitb=0,both=0;
  for(let p=0;p<P;p++){let x=0,m=0,stay=1;for(let i=0;i<n;i++){const y=x+s*nz();if(y>m)m=y;stay*=(x<a&&y<a)?1-Math.exp(-2*(a-x)*(a-y)/dt):0;x=y}if(m>=a)hit++;hitb+=1-stay;if(x<=0)both+=1-stay}
@@ -39,7 +39,7 @@ init(root){const st={seed:21};return wire(root,c=>{
   if(pts)paths.push(pts);if(done){taus.push(t);if(done>0)up++;sumX+=x}else open++}
  const pTh=Math.abs(mu)<1e-9?b/(a+b):(1-Math.exp(2*mu*b))/(Math.exp(-2*mu*a)-Math.exp(2*mu*b)),eTh=Math.abs(mu)<1e-9?a*b:(pTh*a-(1-pTh)*b)/mu;
  const tm=mean(taus),tx=Math.min(Math.max(...taus),Math.max(4*eTh,1));
- chart(c.svg(0),{L:34,xr:[0,tx],yr:[-b-0.15,a+0.15],lines:[{p:[[0,a],[tx,a]],c:"#ff5c97",w:2},{p:[[0,-b],[tx,-b]],c:"#9fb4ea",w:2}].concat(paths.map(p=>({p:p.filter(q=>q[0]<=tx),c:p[p.length-1][1]>=a?"#ffb3cc":"#9fb4ea",w:1.1,o:.7}))),yt:[-b,0,a],xt:ticks(0,tx,4),xlab:"time",title:"30 paths, stopped at a (pink) or −b (blue)"});
+ chart(c.svg(0),{L:34,xr:[0,tx],yr:[-b-0.15,a+0.15],lines:[{p:[[0,a],[tx,a]],c:"#ff5c97",w:2},{p:[[0,-b],[tx,-b]],c:"#9fb4ea",w:2}].concat(paths.map(p=>({p:p.filter(q=>q[0]<=tx),c:p[p.length-1][1]>=a?"#ffb3cc":"#9fb4ea",w:1.1,o:.7}))),yt:[-b,0,a],xt:ticks(0,tx,4),xlab:"time",title:"30 paths, stopped at a (amber) or −b (teal)"});
  const hb=histBars(taus,0,tx,36,true);
  chart(c.svg(1),{L:12,xr:[0,tx],yr:[0,Math.max(...hb.map(q=>q.y))*1.15],bars:hb,marks:[{x:tm,c:"#ffffff",t:"mean",end:1},{x:eTh,c:"#ff5c97",t:"theory"}],xt:ticks(0,tx,4),xlab:"exit time τ",title:"Distribution of the exit time"});
  c.stats(stat("P(hit a before −b)",pct(up/P),"theory "+pct(pTh),1)+stat("E[τ]",f1(tm,3),"theory "+f1(eTh,3))+stat("E[X at exit]",f1(sumX/P,3),"Wald: μ E[τ] = "+f1(mu*eTh,3))+stat("Still inside at t = 60",String(open),"of "+P+" paths"));
@@ -53,14 +53,14 @@ init(root){const st={sc_i_r:"l",seed:31};return wire(root,c=>{
  const R=rngF(st.seed),nz=gauss(R),N=4096,w=sc_path(nz,N,T),WT=w[N];
  const L=[],M=[],Rt=[];let qvn=0;for(let j=2;j<=12;j++){const m=2**j,s2=N/m;let l=0,r=0,q=0;for(let i=0;i<m;i++){const x=w[i*s2],y=w[(i+1)*s2],d=y-x;l+=x*d;r+=y*d;q+=d*d}L.push([j,l]);Rt.push([j,r]);M.push([j,(l+r)/2]);if(j===k)qvn=q}
  const tg=[(WT*WT-T)/2,WT*WT/2,(WT*WT+T)/2],all=L.concat(Rt).map(q=>q[1]).concat(tg),lo=Math.min(...all)-.1,hi=Math.max(...all)+.1;
- chart(c.svg(0),{L:40,xr:[2,12],yr:[lo,hi],lines:tg.map((v,i)=>({p:[[2,v],[12,v]],c:["#ff5c97","#ffffff","#9fb4ea"][i],w:1,dash:1})).concat([{p:Rt,c:"#9fb4ea",w:2.2},{p:M,c:"#ffffff",w:2.2},{p:L,c:"#ff5c97",w:2.6}]),marks:[{x:k,c:"#7d8fbf",t:"n = "+n}],yt:ticks(lo,hi,4),xt:[2,4,6,8,10,12],xf:t=>"2^"+t,xlab:"steps n",title:"One path: left (pink), average (white), right (blue)"});
+ chart(c.svg(0),{L:40,xr:[2,12],yr:[lo,hi],lines:tg.map((v,i)=>({p:[[2,v],[12,v]],c:["#ff5c97","#ffffff","#9fb4ea"][i],w:1,dash:1})).concat([{p:Rt,c:"#9fb4ea",w:2.2},{p:M,c:"#ffffff",w:2.2},{p:L,c:"#ff5c97",w:2.6}]),marks:[{x:k,c:"#7d8fbf",t:"n = "+n}],yt:ticks(lo,hi,4),xt:[2,4,6,8,10,12],xf:t=>"2^"+t,xlab:"steps n",title:"One path: left (amber), average (white), right (teal)"});
  /* across paths, at min(n, 512) steps */
  const P=1500,m=Math.min(n,512),sd=Math.sqrt(T/m),I=[];
  for(let p=0;p<P;p++){let x=0,s=0;for(let i=0;i<m;i++){const d=sd*nz(),y=x+d;s+=(rule==="l"?x:rule==="r"?y:(x+y)/2)*d;x=y}I.push(s)}
  const shift=rule==="l"?-T/2:rule==="r"?T/2:0,x0=shift-0.05,x1=shift+2.6*T,hb=histBars(I,x0,x1,40,true);
  const dens=[];for(let i=1;i<=80;i++){const y=x0+(x1-x0)*i/80,u=(y-shift)/(T/2);if(u>0.02)dens.push([y,Math.exp(-u/2)/Math.sqrt(2*Math.PI*u)/(T/2)])}
  const ym=Math.max(...hb.map(q=>q.y))*1.2;
- chart(c.svg(1),{L:12,xr:[x0,x1],yr:[0,ym],bars:hb,lines:[{p:dens,c:"#ff5c97",w:2.2}],marks:[{x:0,c:"#ffffff",t:"0"}],xt:ticks(x0,x1,4),xlab:"value of the sum",title:"1,500 paths, "+m+" steps; pink: exact law"});
+ chart(c.svg(1),{L:12,xr:[x0,x1],yr:[0,ym],bars:hb,lines:[{p:dens,c:"#ff5c97",w:2.2}],marks:[{x:0,c:"#ffffff",t:"0"}],xt:ticks(x0,x1,4),xlab:"value of the sum",title:"1,500 paths, "+m+" steps; amber: exact law"});
  const mTh=rule==="l"?0:rule==="m"?T/2:T;
  c.stats(stat("Mean over paths",f1(mean(I),3),"theory "+f1(mTh,2)+(rule==="l"?": a martingale starts and stays at 0":": not a martingale"),1)+stat("Variance over paths",f1(vari(I),3),"theory T²/2 = "+f1(T*T/2,3))+stat("Right minus left, this path",f1(Rt[k-2][1]-L[k-2][1],3),"= Σ(ΔW)² → T = "+f1(T,2))+stat("Limit on this path",f1(tg[rule==="l"?0:rule==="m"?1:2],3),rule==="l"?"(W_T² − T)/2":rule==="m"?"W_T²/2":"(W_T² + T)/2"));
  c.note("Ordinary calculus would say ∫W dW = W_T²/2 whatever point you use. Here the choice matters, because the left and right sums differ by the quadratic variation, which does not shrink.");
@@ -77,7 +77,7 @@ init(root){const st={seed:41};return wire(root,c=>{
    eE[j]+=Math.abs(e-ex)/P;eM[j]+=Math.abs(m-ex)/P;if(pe)top={pe,pm}});
   if(p===0){const pts=[[0,1]];let x=0;for(let i=0;i<F;i++){x+=dW[i];if((i+1)%4===0)pts.push([(i+1)*T/F,Math.exp((mu-sg*sg/2)*(i+1)*T/F+sg*x)])}top.ex=pts}}
  const all=top.ex.concat(top.pe,top.pm).map(q=>q[1]),lo=Math.min(...all)*0.95,hi=Math.max(...all)*1.05;
- chart(c.svg(0),{L:40,xr:[0,T],yr:[lo,hi],lines:[{p:top.ex,c:"#ffffff",w:1.6},{p:top.pe,c:"#9fb4ea",w:2.2},{p:top.pm,c:"#ff5c97",w:2.2}],dots:top.pe.map(q=>[q[0],q[1],"#9fb4ea",3,1]).concat(top.pm.map(q=>[q[0],q[1],"#ff5c97",3,1])),yt:ticks(lo,hi,4),xt:[0,.5,1],xlab:"time",title:"Exact (white), Euler (blue), Milstein (pink), "+nTop+" steps"});
+ chart(c.svg(0),{L:40,xr:[0,T],yr:[lo,hi],lines:[{p:top.ex,c:"#ffffff",w:1.6},{p:top.pe,c:"#9fb4ea",w:2.2},{p:top.pm,c:"#ff5c97",w:2.2}],dots:top.pe.map(q=>[q[0],q[1],"#9fb4ea",3,1]).concat(top.pm.map(q=>[q[0],q[1],"#ff5c97",3,1])),yt:ticks(lo,hi,4),xt:[0,.5,1],xlab:"time",title:"Exact (white), Euler (teal), Milstein (amber), "+nTop+" steps"});
  const lx=levels.map(k=>Math.log10(T/2**k)),le=eE.map(Math.log10),lm=eM.map(Math.log10);
  const slope=(xs,ys)=>{const mx=mean(xs),my=mean(ys);let a=0,b=0;xs.forEach((x,i)=>{a+=(x-mx)*(ys[i]-my);b+=(x-mx)**2});return a/b};
  const sE=slope(lx,le),sM=slope(lx,lm),y0=Math.min(...lm)-0.3,y1=Math.max(...le)+0.3,x0=lx[lx.length-1],x1=lx[0];
@@ -101,9 +101,9 @@ init(root){const st={seed:51};return wire(root,c=>{
  for(let p=0;p<P;p++){if(S[p]>=lo&&S[p]<hi){const i=Math.floor((S[p]-lo)/wdt);hp[i]+=1/(P*wdt);hq[i]+=Z[p]/(P*wdt)}}
  const qd=[];for(let i=0;i<=80;i++){const s=lo+(hi-lo)*i/80,z=(Math.log(s/S0)-(r-sg*sg/2)*T)/(sg*Math.sqrt(T));qd.push([s,phi(z)/(s*sg*Math.sqrt(T))])}
  const ym=Math.max(...hp,...qd.map(q=>q[1]))*1.15;
- chart(c.svg(0),{L:12,xr:[lo,hi],yr:[0,ym],bars:hp.map((y,i)=>({a:lo+i*wdt,b:lo+(i+1)*wdt,y})),lines:[{p:hq.map((y,i)=>[lo+(i+.5)*wdt,y]),c:"#ff5c97",w:2.4},{p:qd,c:"#ffffff",w:1.2,dash:1}],marks:[{x:K,c:"#ffb3cc",t:"K"}],xt:ticks(lo,hi,4),xf:t=>"₹"+Math.round(t),xlab:"S_T",title:"Bars: real world. Pink: same paths reweighted. Dashed: risk-neutral"});
+ chart(c.svg(0),{L:12,xr:[lo,hi],yr:[0,ym],bars:hp.map((y,i)=>({a:lo+i*wdt,b:lo+(i+1)*wdt,y})),lines:[{p:hq.map((y,i)=>[lo+(i+.5)*wdt,y]),c:"#ff5c97",w:2.4},{p:qd,c:"#ffffff",w:1.2,dash:1}],marks:[{x:K,c:"#ffb3cc",t:"K"}],xt:ticks(lo,hi,4),xf:t=>"₹"+Math.round(t),xlab:"S_T",title:"Bars: real world. Amber: same paths reweighted. Dashed: risk-neutral"});
  const all=naive.concat(wtd).map(q=>q[1]).concat([bs]),y0=Math.min(...all)*0.9,y1=Math.max(...all)*1.08;
- chart(c.svg(1),{L:40,xr:[0,P],yr:[y0,y1],lines:[{p:[[0,bs],[P,bs]],c:"#ffffff",w:1.2,dash:1},{p:naive,c:"#9fb4ea",w:2},{p:wtd,c:"#ff5c97",w:2.4}],yt:ticks(y0,y1,4),xt:[0,5000,10000],xlab:"paths used",title:"Call price estimate: plain (blue), reweighted (pink)"});
+ chart(c.svg(1),{L:40,xr:[0,P],yr:[y0,y1],lines:[{p:[[0,bs],[P,bs]],c:"#ffffff",w:1.2,dash:1},{p:naive,c:"#9fb4ea",w:2},{p:wtd,c:"#ff5c97",w:2.4}],yt:ticks(y0,y1,4),xt:[0,5000,10000],xlab:"paths used",title:"Call price estimate: plain (teal), reweighted (amber)"});
  const ess=sz*sz/sz2;
  c.stats(stat("Market price of risk θ",f1(th,3),"(μ − r)/σ",0)+stat("Reweighted price",f1(sw/P,2),"Black–Scholes "+f1(bs,2),1)+stat("Plain real-world average",f1(sn/P,2),"prices in the risk premium")+stat("Average weight E[Z]",f1(sz/P,3),"theory 1")+stat("Effective sample size",Math.round(ess).toLocaleString("en"),"theory "+Math.round(P*Math.exp(-th*th*T)).toLocaleString("en")+" = n e^(−θ²T)"));
  c.note(ess<P/10?"With θ = "+f1(th,2)+" the weights are degenerate: a few paths carry almost all the weight, so the reweighted estimate is noisy. That is the cost e^(θ²T) of changing measure.":"No path is moved: each real-world path is given the weight Z = exp(−θW_T − θ²T/2). The weighted paths have drift r and the same volatility, so their average payoff is the Black–Scholes price.");
@@ -124,7 +124,7 @@ init(root){const st={sc_f_g:"c",seed:61};return wire(root,c=>{
  const R=rngF(st.seed),nz=gauss(R),Pm=600,mcx=[-1.5,-1,-0.5,0,0.5,1,1.5].map(f=>f*sg*Math.sqrt(tau)),mc=[];let se0=0;
  mcx.forEach(x=>{let s=0,s2=0;for(let p=0;p<Pm;p++){const v=Math.exp(-r*tau)*g(x+mu*tau+sg*Math.sqrt(tau)*nz());s+=v;s2+=v*v}const m=s/Pm;mc.push([x,m]);if(x===0)se0=Math.sqrt(Math.max(0,s2/Pm-m*m)/Pm)});
  const xa=xs[win[0]],xb=xs[win[win.length-1]],ex=win.map(i=>[xs[i],exact(xs[i],tau)]),pde=win.map(i=>[xs[i],u[i]]),yv=ex.map(q=>q[1]).concat(mc.map(q=>q[1])),yhi=Math.max(...yv)*1.1+.02;
- chart(c.svg(0),{L:40,xr:[xa,xb],yr:[0,yhi],lines:[{p:win.map(i=>[xs[i],g(xs[i])]),c:"#7d8fbf",w:1,dash:1},{p:ex,c:"#ffffff",w:2},{p:pde,c:"#ff5c97",w:2,dash:1}],dots:mc.map(q=>[q[0],q[1],"#9fb4ea",4.5,1]),yt:ticks(0,yhi,4),xt:ticks(xa,xb,4),xlab:"x today (K = 0)",title:"u(x): formula (white), PDE grid (pink), Monte Carlo (dots)"});
+ chart(c.svg(0),{L:40,xr:[xa,xb],yr:[0,yhi],lines:[{p:win.map(i=>[xs[i],g(xs[i])]),c:"#7d8fbf",w:1,dash:1},{p:ex,c:"#ffffff",w:2},{p:pde,c:"#ff5c97",w:2,dash:1}],dots:mc.map(q=>[q[0],q[1],"#9fb4ea",4.5,1]),yt:ticks(0,yhi,4),xt:ticks(xa,xb,4),xlab:"x today (K = 0)",title:"u(x): formula (white), PDE grid (amber), Monte Carlo (dots)"});
  chart(c.svg(1),{L:40,xr:[xa,xb],yr:[0,yhi],lines:snaps.map(([t,v],j)=>({p:win.map(i=>[xs[i],v[i]]),c:["#7d8fbf","#9fb4ea","#ffb3cc","#ff5c97"][j],w:j===3?2.4:1.6})),yt:ticks(0,yhi,4),xt:ticks(xa,xb,4),xlab:"x",title:"Solving backwards: payoff, then τ/4, τ/2, τ"});
  const i0=Math.round(Lx/dx);let mx=0;win.forEach(i=>{mx=Math.max(mx,Math.abs(u[i]-exact(xs[i],tau)))});
  c.stats(stat("Formula at x = K",f1(exact(0,tau),4),dig?"e^(−rτ)Φ(μτ/(σ√τ))":"Bachelier with drift",1)+stat("PDE grid at x = K",f1(u[i0],4),M+" × "+steps+" grid")+stat("Monte Carlo at x = K",f1(mc[3][1],4),"± "+f1(se0,4)+" ("+Pm+" paths)")+stat("Largest PDE error in view",mx.toExponential(1),"step "+h.toExponential(1)+" kept under the stability limit"));

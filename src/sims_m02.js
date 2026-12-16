@@ -87,7 +87,7 @@ init(root){const st={seed:12};return wire(root,c=>{
  for(let k=0;k<3;k++){let vt=et.vecs[k];const ref=k===0?vt[n-1]:k===1?vt[n-1]:vt[4];if(ref<0)vt=vt.map(v=>-v);let ve=es.vecs[k];if(la_dot(ve,vt)<0)ve=ve.map(v=>-v);
   if(k===1)ang2=Math.acos(Math.min(1,Math.abs(la_dot(ve,vt))))*180/Math.PI;
   lines.push({p:xs.map(i=>[i,vt[i]]),c:col[k],w:1.2,o:.6,dash:1},{p:xs.map(i=>[i,ve[i]]),c:col[k],w:2.5})}
- chart(c.svg(0),{L:40,xr:[0,n-1],yr:[-0.7,0.7],lines:lines.concat([{p:[[0,0],[n-1,0]],c:"#7d8fbf",w:1}]),xt:[0,2,4,5,7,9],xf:i=>LA_MATS[i]+"y",yt:[-0.5,0,0.5],xlab:"maturity",title:"PC loadings: level (pink), slope (blue), curvature (white)"});
+ chart(c.svg(0),{L:40,xr:[0,n-1],yr:[-0.7,0.7],lines:lines.concat([{p:[[0,0],[n-1,0]],c:"#7d8fbf",w:1}]),xt:[0,2,4,5,7,9],xf:i=>LA_MATS[i]+"y",yt:[-0.5,0,0.5],xlab:"maturity",title:"PC loadings: level (amber), slope (teal), curvature (white)"});
  const K=6,bars=[];for(let k=0;k<K;k++)bars.push({a:k+0.6,b:k+1.4,y:es.vals[k]/tot,c:k<3?col[k]==="#ffffff"?"#c9d4f2":col[k]:"#6f8fe0"});
  chart(c.svg(1),{L:40,xr:[0.5,K+0.5],yr:[0,1],bars,dots:et.vals.slice(0,K).map((v,k)=>[k+1,v/tt,"#ffffff",4.5,1]),xt:[1,2,3,4,5,6],xf:k=>"PC"+k,yt:[0,.25,.5,.75,1],yf:t=>pct(t,0),title:"Share of variance: sample (bars), model (dots)"});
  const s3=(es.vals[0]+es.vals[1]+es.vals[2])/tot,t3=(et.vals[0]+et.vals[1]+et.vals[2])/tt;
@@ -116,7 +116,7 @@ init(root){const st={seed:13};return wire(root,c=>{
  chart(c.svg(0),{L:36,xr:[0,xmax],yr:[0,ym],bars:hb,lines:[{p:cur,c:"#ff5c97",w:2.5}],marks:[{x:lo,c:"#ffffff",t:"λ−",end:1},{x:hi,c:"#ffffff",t:"λ+"}],xt:ticks(0,xmax,4),yt:ticks(0,ym,3),xlab:"eigenvalue",title:"Sample eigenvalues"+(rho>0?" (market mode left out)":"")+" vs Marchenko–Pastur"});
  const fl=v=>Math.log10(Math.max(v,1e-3)),tru=Array.from({length:N},(_,i)=>[i+1,fl(i===0?top:s2)]);
  const ys=lam.map(fl).concat([fl(top),fl(s2)]),y0=Math.min(...ys)-0.1,y1=Math.max(...ys)+0.1,yt=ticks(y0,y1,4).filter(t=>Math.abs(t-Math.round(t))<1e-9||y1-y0<2);
- chart(c.svg(1),{L:44,xr:[1,N],yr:[y0,y1],lines:[{p:tru,c:"#6f8fe0",w:2.5},{p:lw.map((v,i)=>[i+1,fl(v)]),c:"#ff5c97",w:2}],dots:lam.map((v,i)=>[i+1,fl(v),"#ffffff",2.2,.85]),yt,yf:t=>fmt(10**t),xt:ticks(1,N,4).filter(x=>x>=1),xlab:"rank",title:"Sorted eigenvalues (log): true blue, sample white, LW pink"});
+ chart(c.svg(1),{L:44,xr:[1,N],yr:[y0,y1],lines:[{p:tru,c:"#6f8fe0",w:2.5},{p:lw.map((v,i)=>[i+1,fl(v)]),c:"#ff5c97",w:2}],dots:lam.map((v,i)=>[i+1,fl(v),"#ffffff",2.2,.85]),yt,yf:t=>fmt(10**t),xt:ticks(1,N,4).filter(x=>x>=1),xlab:"rank",title:"Sorted eigenvalues (log): true teal, sample white, LW amber"});
  const kS=lam[N-1]>1e-9?lam[0]/lam[N-1]:Infinity,kT=top/s2,kL=lw[0]/lw[N-1],above=lam.filter(v=>v>hi*1.02).length;
  c.stats(stat("Largest noise eigenvalue",f1(bulk[0],2),"MP edge λ+ = "+f1(hi,2),1)+stat("Smallest eigenvalue",f1(Math.max(0,lam[N-1]),3),q<1?"MP edge λ− = "+f1(lo,3):"N > T: "+(N-T)+" are exactly zero")+stat("Condition number",(isFinite(kS)?fmt(kS):"∞")+" sample","true "+fmt(kT)+", Ledoit–Wolf "+fmt(kL))+stat("Ledoit–Wolf intensity δ",f1(dl,3),"weight on the scaled identity")+stat("Eigenvalues above λ+",above,rho>0?"true signals: 1 (the market, "+f1(top,1)+")":"true signals: 0"));
  c.note("Every true eigenvalue in the bulk is "+f1(s2,2)+", yet the sample spreads them from λ− to λ+ purely from noise. Push N towards T and the spread, and the condition number, explode.");
@@ -140,7 +140,7 @@ init(root){const st={seed:14};return wire(root,c=>{
  const lines=[{p:front,c:"#ff5c97",w:2.5}];if(okT)lines.push({p:[[0,rf],[0.4,rf+srMax*0.4]],c:"#6f8fe0",w:1.5,dash:1});
  chart(c.svg(0),{L:40,xr:[0,0.4],yr:[0.04,0.17],dots:pts,lines,xt:[0,.1,.2,.3,.4],xf:t=>pct(t,0),yt:[.06,.1,.14],yf:t=>pct(t,0),xlab:"volatility",title:"Frontier, 1,500 random long-only mixes, assets"});
  const wl=LA_ASSETS.map((_,i)=>({p:[0.08,0.16].map(x=>[x,wAt(x)[i]]),c:LA_COL[i],w:2.5})),wy=[0.08,0.16].flatMap(x=>wAt(x)),ylo=Math.min(-0.2,...wy),yhi=Math.max(1,...wy);
- chart(c.svg(1),{L:40,xr:[0.08,0.16],yr:[ylo,yhi],lines:wl.concat([{p:[[0.08,0],[0.16,0]],c:"#7d8fbf",w:1}]),marks:[{x:m,c:"#ffffff",t:"m"}],xt:[.08,.1,.12,.14,.16],xf:t=>pct(t,0),yt:ticks(ylo,yhi,4),yf:t=>pct(t,0),xlab:"target return",title:"Weights: IT pink, Banks blue, FMCG white, Pharma light"});
+ chart(c.svg(1),{L:40,xr:[0.08,0.16],yr:[ylo,yhi],lines:wl.concat([{p:[[0.08,0],[0.16,0]],c:"#7d8fbf",w:1}]),marks:[{x:m,c:"#ffffff",t:"m"}],xt:[.08,.1,.12,.14,.16],xf:t=>pct(t,0),yt:ticks(ylo,yhi,4),yf:t=>pct(t,0),xlab:"target return",title:"Weights: IT amber, Banks teal, FMCG white, Pharma light"});
  c.stats(stat("Global minimum variance",pct(sg)+" vol","best random long-only "+pct(bestV),1)+stat("Volatility at target "+pct(m,1),pct(sm),"√((Am² − 2Bm + C)/D)")+stat("Shadow price γ of the return target",f1(gam,3),"d(½σ²)/dm by finite difference "+f1(fd,3))+stat("Maximum Sharpe ratio",okT?f1(srMax,3):"n/a",okT?"best random "+f1(bestS,3):"risk-free rate is above the GMV return")+stat("Weights at target",w.map(x=>Math.round(100*x)).join(" / ")+"%",w.some(x=>x<0)?"negative means short":"all long"));
  c.note("Every frontier portfolio solves Σw = λ1 + γμ, so the weights move in straight lines as you change the target. Random portfolios can't beat the frontier, and none beats the tangency portfolio's Sharpe ratio.");
 },st)}};
@@ -166,7 +166,7 @@ init(root){const st={la_g_m:"gd"};return wire(root,c=>{
  chart(c.svg(0),{L:30,xr:[-2.6,2.6],yr:[-2.6,2.6],lines:ell.concat([{p:shown,c:"#ff5c97",w:1.8}]),dots:shown.slice(0,80).map(p=>[p[0],p[1],"#ff5c97",2.6,1]).concat([[0,0,"#ffffff",4.5,1],[x0[0],x0[1],"#ffffff",3.5,1]]),xt:[-2,0,2],yt:[-2,0,2],title:"Path on the contours of ½x′Qx"});
  const last=err[err.length-1][0],xm=Math.max(20,Math.min(last,600)),eShow=err.filter(p=>p[0]<=xm),ylo=Math.max(-12.5,Math.min(...eShow.map(p=>p[1]))-0.5),yhi=Math.max(1,...eShow.map(p=>p[1]))+0.3;
  const tl=meth==="nt"?[]:[{p:[[0,0],[xm,xm*Math.log10(Math.max(rate,1e-16))]],c:"#6f8fe0",w:1.5,dash:1}];
- chart(c.svg(1),{L:40,xr:[0,xm],yr:[ylo,Math.min(yhi,8)],lines:tl.concat([{p:eShow,c:"#ff5c97",w:2.5}]),xt:ticks(0,xm,4),yt:ticks(ylo,Math.min(yhi,8),4).filter(t=>Number.isInteger(t)),yf:t=>"1e"+t,xlab:"iteration",title:"Error ‖x_k‖/‖x_0‖: simulated (pink), theory rate (blue)"});
+ chart(c.svg(1),{L:40,xr:[0,xm],yr:[ylo,Math.min(yhi,8)],lines:tl.concat([{p:eShow,c:"#ff5c97",w:2.5}]),xt:ticks(0,xm,4),yt:ticks(ylo,Math.min(yhi,8),4).filter(t=>Number.isInteger(t)),yf:t=>"1e"+t,xlab:"iteration",title:"Error ‖x_k‖/‖x_0‖: simulated (amber), theory rate (teal)"});
  const tail=err.slice(-Math.min(30,err.length-1)),meas=tail.length>2?10**((tail[tail.length-1][1]-tail[0][1])/(tail[tail.length-1][0]-tail[0][0])):0;
  const div=meth==="gd"&&s>=2;
  c.stats(stat("Steps to cut the error a million-fold",it===null?(div?"diverges":"> "+maxIt):it,meth==="nt"?"Newton: one step on a quadratic":"theory about "+(isFinite(thIt)?thIt:"∞"),1)+stat("Contraction per step",meth==="nt"?"exact":f1(meas,4),meth==="nt"?"x₁ = x₀ − Q⁻¹Qx₀ = 0":"theory "+f1(rate,4))+stat("Condition number κ = L/m",fmt(k),"eigenvalues 1 and "+fmt(k))+stat("Largest stable fixed step",f1(2/k,3),"η &lt; 2/L"));
