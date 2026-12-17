@@ -266,7 +266,7 @@ function lessonView(id){
  ${cells.length?`<section id="code"><h3>${l.sim?4:3}. Code</h3><p>Each cell runs real Python with NumPy in this page. The first run loads Python, which takes a few seconds. Edit anything and run it again. If Python won't load on your device, copy a cell into Colab.</p>${cells.map(([cid,[h,p]])=>cellHTML(cid,h,p)).join("")}</section>`:""}
  <section id="logic"><h3>The stats and ML logic</h3><div class="two"><div>${l.logicL}</div><div>${l.logicR}</div></div></section>
  <section id="practice"><h3>Practice</h3><p>Interview-style questions. Answer out loud before you open each one.</p>${l.qs.map(([q,a],k)=>`<details class="q"><summary>${k+1}. ${esc(q)}</summary><div class="a">${a}</div></details>`).join("")}</section>
- <section id="watch"><h3>Watch</h3>${vidList(l.vids)}</section>
+ <section id="watch"><h3>Watch</h3>${l.vids&&l.vids.length?vidList(l.vids):byId[l.mod]&&byId[l.mod].vids&&byId[l.mod].vids.length?`<p class="small">Videos picked for this lesson are on the way. Until then, these cover the whole module.</p>${vidList(byId[l.mod].vids)}`:`<p class="small">Videos for this lesson are on the way.</p>`}</section>
  <section id="read"><h3>Read</h3><ul class="ideas">${(l.read||[]).map(r=>`<li>${r}</li>`).join("")}</ul>
  <div class="row"><a class="btn" href="#tutor" data-ask="${id}">Ask the tutor about this lesson</a></div></section>
  <div class="pager">${prev?`<a class="btn" href="#${prev.id}">← ${esc(prev.title)}</a>`:`<a class="btn" href="#learn">← All lessons</a>`}${nxt?`<a class="btn pri" href="#${nxt.id}">${esc(nxt.title)} →</a>`:nextMod?`<a class="btn pri" href="#${nextMod.id}">Next module: ${esc(modShort(nextMod.mod))} →</a>`:`<a class="btn pri" href="#plan">Back to the plan →</a>`}</div>
