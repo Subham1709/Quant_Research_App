@@ -201,7 +201,7 @@ function drawDetail(){
 
 /* ---------- probability unit ---------- */
 function learnView(){
- const order=["m01",...ORDER].filter(id=>MODLES[id]);
+ const order=["m01",...ORDER,"m19","m20"].filter(id=>MODLES[id]);
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
  <div class="kicker">${ALLLES.length} lessons in ${order.length} modules · more added as your plan reaches them</div>
  <h1>Lessons</h1>
@@ -251,7 +251,7 @@ function overviewView(mid){
 }
 function lessonView(id){
  const l=LES[id],P=plan(),u=P.units.find(x=>x.id===id)||{tasks:LT.map(([k,label,fr])=>({id:id+":"+k,label,hours:l.hours*fr,done:S.done[id+":"+k]}))},sib=MODLES[l.mod],i=sib.indexOf(l),prev=sib[i-1],nxt=sib[i+1];
- const mods=["m01",...ORDER].filter(x=>MODLES[x]),nm=mods[mods.indexOf(l.mod)+1],nextMod=nm?MODLES[nm][0]:null;
+ const mods=["m01",...ORDER,"m19","m20"].filter(x=>MODLES[x]),nm=mods[mods.indexOf(l.mod)+1],nextMod=nm?MODLES[nm][0]:null;
  const cells=l.cells?Object.entries(l.cells):[];
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
  <div class="kicker"><a href="#ov-${l.mod}" style="color:inherit">${esc(modShort(l.mod))}</a> · Lesson ${l.n} of ${sib.length} · about ${l.hours} hours</div>
