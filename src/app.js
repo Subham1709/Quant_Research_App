@@ -16,9 +16,10 @@ const VIEW=$("view");
 
 /* ---------- state ---------- */
 const KEY="qf-state-v2";
-const DEF={settings:{start:"2026-12-17",wd:2.5,we:6,ivwd:30,ivwe:90,stretch:false,anchor:"",breaks:""},done:{},mods:{},updated:0};
+const DEF={settings:{start:"2027-01-05",wd:2.5,we:6,ivwd:30,ivwe:90,stretch:false,anchor:"",breaks:""},done:{},mods:{},updated:0};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S={...S,...o,settings:{...S.settings,...(o.settings||{})}}}else{const old=JSON.parse(localStorage.getItem("qf-progress")||"{}");if(old&&typeof old==="object")S.mods=old}}catch(e){}
+function mig(){const t=S.settings;if(t.start==="2026-12-17"){t.start="2027-01-05";if(t.anchor&&t.anchor<"2027-01-05")t.anchor=""}}mig();
 let chat=[];try{chat=JSON.parse(localStorage.getItem("qf-chat")||"[]")||[]}catch(e){}
 let db=null,docRef=null,dbTimer=0;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -29,7 +30,7 @@ function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify
  const id=await u.id();if(!id)return;db=d;const ref=d.doc(`data/users/${id}/state`);
  const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
  docRef=ref;
- if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},updated:o.updated};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
+ if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
 }catch(e){}})();
 
 /* ---------- dates ---------- */
@@ -54,7 +55,7 @@ function units(){
 function plan(){
  const br=breaks(),U=units(),tasks=[];
  U.forEach(u=>(u.kind==="lesson"?LT:MT).forEach(([k,label,fr])=>tasks.push({id:u.id+":"+k,unit:u,label,hours:+(u.hours*fr).toFixed(2)})));
- const st=S.settings,start=D(st.start||"2026-12-17"),anchor=Math.max(start,st.anchor?D(st.anchor):start);
+ const st=S.settings,start=D(st.start||"2027-01-05"),anchor=Math.max(start,st.anchor?D(st.anchor):start);
  let d=anchor,left=cap(d,br)[0],guard=0;
  for(const t of tasks){
   if(S.done[t.id]){t.done=S.done[t.id];continue}
@@ -80,7 +81,7 @@ let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
  const h=location.hash.slice(1).split("/")[0];shell(h);
- if(LES[h])lessonView(h);else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
+ if(LES[h])lessonView(h);else if(h.startsWith("ov-")&&byId[h.slice(3)])overviewView(h.slice(3));else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
  renderMath(VIEW);
 }
 function renderMath(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false})}catch(e){}}}
@@ -176,11 +177,11 @@ function drawDetail(){
  const pre=m.pre.length?m.pre.map(p=>`<button class="chip" data-id="${p}">${num(p)} · ${esc(byId[p].name)}</button>`).join(""):'<span class="small">None. Start here.</span>';
  const next=M.filter(x=>x.pre.includes(m.id)),st=S.mods[m.id]||"";
  const vids=MODLES[m.id]?"":m.vids.length?`<div class="lab">Watch</div>${vidList(m.vids)}`:`<div class="lab">Watch</div><p class="small">Videos come with this module's full lesson.</p>`;
- const sched=MODLES[m.id]?`<div class="lab">The lessons</div><ul class="tasks">${MODLES[m.id].map(l=>`<li class="${lessonDone(l.id)?"isdone":""}"><span class="tx"><a href="#${l.id}">${l.n}. ${esc(l.title)}</a><span class="meta">${l.hours} h${lessonDone(l.id)?" · done":""}</span></span></li>`).join("")}</ul><a class="btn pri go" href="#${MODLES[m.id][0].id}">Start lesson 1</a>`
+ const sched=MODLES[m.id]?`<div class="lab">The lessons</div><ul class="tasks">${MODLES[m.id].map(l=>`<li class="${lessonDone(l.id)?"isdone":""}"><span class="tx"><a href="#${l.id}">${l.n}. ${esc(l.title)}</a><span class="meta">${l.hours} h${lessonDone(l.id)?" · done":""}</span></span></li>`).join("")}</ul><a class="btn pri go" href="#${MODLES[m.id][0].id}">Start lesson 1</a> <a class="btn go" href="#ov-${m.id}">Module overview</a>`
  :u?`<div class="lab">Your tasks (${m.hours} h)</div><ul class="tasks">${u.tasks.map(t=>taskLi(t,false)).join("")}</ul>`
- :m.t===5?`<p class="small">Runs every week alongside the main track. See the interview tasks on the Plan tab.</p>`:m.stretch?`<p class="small">A stretch module. Switch stretch modules on in the Plan settings to schedule it.</p>`:"";
+ :m.t===5?`<p class="small"><a href="#ov-${m.id}">Module overview and resources</a>. Runs every week alongside the main track. See the interview tasks on the Plan tab.</p>`:m.stretch?`<p class="small">A stretch module. Switch stretch modules on in the Plan settings to schedule it.</p>`:"";
  $("detail").innerHTML=`<div>
- <div class="kicker">Module ${num(m.id)} · ${esc(TIERS[m.t][0])}</div><h2>${esc(m.name)}</h2>
+ <div class="kicker">Module ${num(m.id)} · ${esc(TIERS[m.t][0])}</div><h2>${esc(m.name)}</h2><p class="small"><a href="#ov-${m.id}">Module overview, resources and notebook</a></p>
  <p class="why">${esc(m.why)}</p>
  <div class="lab">Needs first</div><div class="chips">${pre}</div>
  <div class="lab">Key ideas</div><ul class="ideas">${m.ideas.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
@@ -206,18 +207,54 @@ function learnView(){
  <h1>Lessons</h1>
  <p class="lede">Each lesson has intuition, maths, a live demo, runnable Python, the stats and ML link, interview questions with answers, videos and reading. They're listed in the order your plan takes them.</p></div></header>
  <main class="band"><div class="wrap">
- ${order.map(mid=>{const ls=MODLES[mid];return`<h2 style="margin-top:22px">${mid==="m01"?"Module 1":"Module "+num(mid)} · ${esc(modShort(mid))} <span class="small">${ls.reduce((a,l)=>a+l.hours,0)} h</span></h2>
+ ${order.map(mid=>{const ls=MODLES[mid];return`<h2 style="margin-top:22px">${mid==="m01"?"Module 1":"Module "+num(mid)} · ${esc(modShort(mid))} <span class="small">${ls.reduce((a,l)=>a+l.hours,0)} h · <a href="#ov-${mid}">Module overview, resources and notebook</a></span></h2>
  <div class="units">${ls.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">LESSON ${l.n} · ${l.hours} H${lessonDone(l.id)?" · DONE":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>`}).join("")}
  <h2 style="margin-top:28px">How to use a lesson</h2>
  <ol class="qs"><li>Start with the core video, marked in the Watch list. Add the others if a topic still feels shaky.</li><li>Read the intuition, then the maths, with a notebook. Re-derive each displayed result yourself.</li><li>Play with the demo until the numbers stop surprising you.</li><li>Run the code, then change it: new parameters, new questions.</li><li>Do the practice questions out loud, as if in an interview, before opening the answers.</li><li>Tick each task as you finish it. Your plan moves with you.</li></ol>
  </div></main>`;
+}
+async function saveFile(name,data,mime,say){
+ if(self.claude?.use){const dl=await claude.use("downloads").catch(()=>null);if(dl){try{await dl.save({filename:name,data});say("Saved "+name+".")}catch(e){say("The download was cancelled.")}return}say("Downloads aren't available here.");return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say("Saved "+name+".")}
+const plainTxt=h=>String(h||"").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");
+function notebook(mid){const m=byId[mid],ls=MODLES[mid]||[],md=t=>({cell_type:"markdown",metadata:{},source:t}),code=t=>({cell_type:"code",execution_count:null,metadata:{},outputs:[],source:t});
+ const cells=[md(`# Module ${num(mid)}: ${m.name}\n\nThe runnable code from every lesson in this module, from your quant finance study app. Each cell needs only NumPy, pandas and the Python standard library. Run the cells, then change them: new parameters, new questions.`),code("import numpy as np\nimport pandas as pd\nprint(np.__version__, pd.__version__)")];
+ ls.forEach(l=>{cells.push(md(`## Lesson ${l.n}: ${l.title}\n\n${plainTxt(l.goal)}`));Object.entries(l.cells||{}).forEach(([cid,[h,intro]])=>{if(!PYCELLS[cid])return;cells.push(md(`### ${h}\n\n${plainTxt(intro)}`),code(PYCELLS[cid]))})});
+ if(m.project)cells.push(md(`## Module project\n\n${m.project}\n\nWrite your solution in the cells below.`),code("# Your project code here\n"));
+ return JSON.stringify({nbformat:4,nbformat_minor:5,metadata:{kernelspec:{name:"python3",display_name:"Python 3",language:"python"},language_info:{name:"python"}},cells},null,1)}
+const REPO="https://github.com/Subham1709/Quant_Research_App";
+function overviewView(mid){
+ const m=byId[mid],A=(typeof ABOUT==="object"&&ABOUT[mid])||null,ls=MODLES[mid],P=plan(),u=P.units.filter(x=>x.mod===mid||x.id===mid);
+ const ncells=ls?ls.reduce((a,l)=>a+Object.keys(l.cells||{}).filter(c=>PYCELLS[c]).length,0):0;
+ const hrs=ls?ls.reduce((a,l)=>a+l.hours,0):m.hours;
+ const due=u.length?u.flatMap(x=>x.tasks).reduce((a,t)=>t.due>a?t.due:a,""):"";
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
+ <div class="kicker"><a href="#learn" style="color:inherit">Lessons</a> · Module ${num(mid)} overview · ${hrs?hrs+" hours":"weekly track"}${ls?` · ${ls.length} lessons`:""}${due?` · plan finishes it by ${nice(due)}`:""}</div>
+ <h1>${esc(m.name)}</h1><p class="lede">${esc(m.why)}</p></div></header>
+ <main class="band"><div class="wrap lesson">
+ <section><h3>Why it matters in quant finance</h3>${A?A.why:`<p>${esc(m.why)}</p>`}</section>
+ ${A&&A.uses?`<section><h3>Where you'll use it</h3><ul class="qs">${A.uses.map(([w,h])=>`<li><b>${esc(w)}:</b> ${h}</li>`).join("")}</ul></section>`:""}
+ <section><h3>What interviewers test</h3>${A&&A.interview?A.interview:""}<ul class="qs">${m.qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></section>
+ <section><h3>${ls?"The lessons":"What it covers"}</h3>${ls?`<div class="units">${ls.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">LESSON ${l.n} · ${l.hours} H${lessonDone(l.id)?" · DONE":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>`:`<ul class="qs">${m.ideas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="small">Full lessons for this module are on the way.</p>`}
+ <p><b>Module project:</b> ${esc(m.project)}</p></section>
+ <section><h3>Code notebook</h3>${ls&&ncells?`<p>All ${ncells} Python cells from this module in one Jupyter notebook, in lesson order, with the module project at the end. Run it in Google Colab, Jupyter or VS Code.</p>
+ <div class="row"><button class="btn pri" id="nb-dl">Download notebook</button><a class="btn" href="https://colab.research.google.com/github/Subham1709/Quant_Research_App/blob/main/notebooks/${mid}.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn" href="${REPO}/blob/main/notebooks/${mid}.ipynb" target="_blank" rel="noopener">View on GitHub</a><span class="small" id="nb-msg"></span></div>`:`<p class="small">The notebook comes with this module's lessons.</p>`}
+ ${A&&A.notebooks?`<p class="small" style="margin-top:10px">More notebooks to code along with:</p><ul class="vids">${A.notebooks.map(([t,url,note])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a><span>${esc(note)}</span></li>`).join("")}</ul>`:""}</section>
+ <section><h3>Study resources</h3>
+ ${A&&A.books?`<div class="lab">Books</div><ul class="qs">${A.books.map(([t,n])=>`<li><b>${esc(t)}</b>. ${esc(n)}</li>`).join("")}</ul>`:""}
+ ${A&&A.links?`<div class="lab">Courses, notes and papers</div><ul class="vids">${A.links.map(([t,url,note])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a><span>${esc(note)}</span></li>`).join("")}</ul>`:""}
+ ${m.vids&&m.vids.length?`<div class="lab">Videos for the whole module</div>${vidList(m.vids)}`:""}
+ <p class="small">Taught in: ${esc(m.taught||"")}</p></section>
+ ${ls?`<a class="btn pri go" href="#${ls[0].id}">Start lesson 1</a>`:""}
+ </div></main>`;
+ const b=$("nb-dl");if(b)b.onclick=()=>saveFile(`${mid}_${m.name.replace(/[^A-Za-z0-9]+/g,"_")}.ipynb`,notebook(mid),"application/x-ipynb+json",t=>$("nb-msg").textContent=t);
 }
 function lessonView(id){
  const l=LES[id],P=plan(),u=P.units.find(x=>x.id===id)||{tasks:LT.map(([k,label,fr])=>({id:id+":"+k,label,hours:l.hours*fr,done:S.done[id+":"+k]}))},sib=MODLES[l.mod],i=sib.indexOf(l),prev=sib[i-1],nxt=sib[i+1];
  const mods=["m01",...ORDER].filter(x=>MODLES[x]),nm=mods[mods.indexOf(l.mod)+1],nextMod=nm?MODLES[nm][0]:null;
  const cells=l.cells?Object.entries(l.cells):[];
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
- <div class="kicker"><a href="#${l.mod}" style="color:inherit">${esc(modShort(l.mod))}</a> · Lesson ${l.n} of ${sib.length} · about ${l.hours} hours</div>
+ <div class="kicker"><a href="#ov-${l.mod}" style="color:inherit">${esc(modShort(l.mod))}</a> · Lesson ${l.n} of ${sib.length} · about ${l.hours} hours</div>
  <h1>${esc(l.title)}</h1><p class="lede">${esc(l.hook)}</p><p><b style="color:#fff">Goal:</b> ${esc(l.goal)}</p>
  <div class="ltasks">${u.tasks.map(t=>`<label><input type="checkbox" data-task="${t.id}" ${t.done?"checked":""}>${esc(t.label)} <span class="small" style="color:var(--bandsoft)">${t.done?"done":t.due?"due "+nice(t.due):"not on your plan"}</span></label>`).join("")}</div>
  </div></header>
