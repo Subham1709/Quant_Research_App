@@ -565,6 +565,24 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
 .route .mk,.route .win{top:40px}
 .route .mk em,.route .win em{top:-40px}
 #pr-new{max-width:120px}
+
+/* phone layout */
+.tabs .scroll{scrollbar-width:none}.tabs .scroll::-webkit-scrollbar{display:none}
+.rleg{display:none;margin:10px 0 0;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.rleg .k{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.rleg .k.gv{border-left:2px dotted var(--sky);width:0;height:14px}
+.rleg .k.win{background:color-mix(in srgb,var(--pink) 30%,transparent);border:1px solid var(--pink)}
+.rleg .k.tg{border-left:2px dashed var(--ink);width:0;height:14px}
+@media(max-width:640px){
+ .route{padding-top:26px}.route .ax{top:0}.route .mk,.route .win{top:18px}
+ .route .mk em,.route .win em{display:none}
+ .route .ax span:first-child{display:none}
+ .rleg{display:flex}
+}
+@media(max-width:640px){
+ .tabs .brand{font-size:0!important;gap:0;margin-right:6px}
+ .tabs .scroll>a:not(.brand){padding:0 9px;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -10456,7 +10474,7 @@ function routeHTML(P,td){
  const today=D(td)>=t0&&D(td)<=t1?`<div class="mk" style="--p:${(D(td)-t0)/W}"><em>Today</em></div>`:"";
  return`<figure class="route" aria-label="Your route: each module's dates from start to finish"><div class="ax">${months.filter(([p,l,f])=>f||p>7).map(([p,l,f])=>`<span class="${f?"first":""}" style="left:${p.toFixed(2)}%">${l}</span>`).join("")}</div>
  <div class="rows">${mods.map(m=>{const l=pos(m.from),w=Math.max(0.8,pos(m.due)-l);return`<a class="rr" href="${m.mod==="sprint"?"#practice":"#"+m.mod}" title="${esc(m.name)}: ${nice(m.from)} to ${nice(m.due)}, ${Math.round(m.h)} h"><span class="rl">${esc(m.name)}</span><span class="rt"><i class="${m.stretch?"stretch":""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"><b style="width:${m.h?(100*m.d/m.h).toFixed(0):0}%"></b></i></span></a>`}).join("")}</div>
- ${today}<div class="win" style="--p:${(D("2027-04-15")-t0)/W};--w:${(D("2027-04-29")-D("2027-04-15"))/W}"><em>Apply</em></div><div class="mk gv" style="--p:${(D("2027-03-15")-t0)/W}"><em>Graviton</em></div><div class="mk tg" style="--p:${(D("2027-06-15")-t0)/W}"><em>15 Jun target</em></div></figure>`}
+ ${today}<div class="win" style="--p:${(D("2027-04-15")-t0)/W};--w:${(D("2027-04-29")-D("2027-04-15"))/W}"><em>Apply</em></div><div class="mk gv" style="--p:${(D("2027-03-15")-t0)/W}"><em>Graviton</em></div><div class="mk tg" style="--p:${(D("2027-06-15")-t0)/W}"><em>15 Jun target</em></div></figure><p class="rleg small"><span class="k gv"></span>Graviton, 15 Mar <span class="k win"></span>Apply window, 15 to 29 Apr <span class="k tg"></span>Target, 15 Jun</p>`}
 /* ---------- roadmap ---------- */
 const RM_MFE=[
  ["Level 1","Foundations",["m01","m04","m03","m02"],["Solve probability brainteasers on expectation, conditioning and Markov chains against the clock","Write clean NumPy and pandas code to load, clean and simulate market data","Estimate a strategy's mean return with a confidence interval and test it properly","Explain PCA and least squares through eigenvectors and projections"]],
