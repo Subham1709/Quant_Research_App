@@ -6,8 +6,8 @@ const OWN="qf-owner";
 let F=null,AU=null,FS=null,unsub=null;
 const acEl=document.createElement("aside");acEl.className="acct-pop";acEl.hidden=true;acEl.setAttribute("aria-label","Account");document.body.appendChild(acEl);
 let mode="in",msg="",err="",gate=false;
-const welEl=document.createElement("div");welEl.className="welcome";welEl.hidden=true;welEl.innerHTML=`<div class="wl-in"><div class="wl-brand"><i aria-hidden="true"></i>Quant from the ground up</div>
- <h1>Learn quant finance the way interviews test it.</h1>
+const welEl=document.createElement("div");welEl.className="welcome";welEl.hidden=true;welEl.innerHTML=`<div class="wl-in"><div class="wl-brand"><b class="wm">quant<em>.</em></b><small>From the ground up</small></div>
+ <p class="wl-eye">Probability · Stochastic calculus · Derivatives · ML</p><h1>Learn quant finance <em>the way interviews test it.</em></h1>
  <p>A Master's-level course with a study plan that moves with you, from probability to market microstructure.</p>
  <ul class="wl-feats"><li><b>100+ lessons</b><span>Maths, live demos and Python you can run</span></li><li><b>Daily practice</b><span>Spaced review, timed mocks, mental maths</span></li><li><b>Your own plan</b><span>Dated tasks, a roadmap and streaks</span></li></ul></div>`;document.body.appendChild(welEl);
 function setGate(on){gate=on;welEl.hidden=!on;document.body.classList.toggle("gated",on);acEl.classList.toggle("gate",on);if(on){acEl.hidden=false;render()}else if(acEl.classList.contains("was-gate")){acEl.hidden=true}acEl.classList.toggle("was-gate",on)}
@@ -18,7 +18,7 @@ function render(){const u=AUTH.user;
  <p class="ac-note">${AUTH.busy?"Syncing your progress…":"Your progress saves to your account and follows you to any device."}</p>
  <button class="btn" type="button" data-a="out">Sign out</button>`;return}
  const up=mode==="up";
- acEl.innerHTML=`${gate?`<div class="ac-brand"><span class="ac-logo"></span>Quant from the ground up</div>`:""}<b class="ac-h">${up?"Create your account":gate?"Sign in to start studying":"Sign in"}</b>
+ acEl.innerHTML=`${gate?`<div class="ac-brand"><b class="wm">quant<em>.</em></b></div>`:""}<b class="ac-h">${up?"Create your account":gate?"Sign in to start studying":"Sign in"}</b>
  <p class="ac-note">Your plan, ticks and reviews save to your account, so you can pick up on any device.</p>
  <button class="btn ac-g" type="button" data-a="google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
  <div class="ac-or"><span>or use email</span></div>

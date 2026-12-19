@@ -28,9 +28,9 @@ const VIEW=$("view");
 const TKEY="qf-theme";
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(TKEY,t)}catch(e){}}
 applyTheme((()=>{try{return localStorage.getItem(TKEY)}catch(e){return null}})()||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
-const PALS=[["graphite","Graphite","#14171c","#7cc4ff","#ff8a3d"],["ocean","Ocean","#0a2540","#8fd3ff","#ff5c8a"],["emerald","Emerald","#052e2b","#6ee7c8","#ffcf5c"],["royal","Royal","#1a1650","#a8b4ff","#ff7ac6"],["sunset","Sunset","#2d0f2a","#ffb38a","#ffd166"],];
+const PALS=[["volt","Volt","#08090a","#c3f53c","#ecede8"],["graphite","Graphite","#08090a","#ecede8","#6c6e69"],["ocean","Ice","#08090a","#8ab4ff","#ecede8"],["emerald","Mint","#08090a","#5eead4","#ecede8"],["royal","Iris","#08090a","#b6a6ff","#ecede8"],["sunset","Ember","#08090a","#ff8a4c","#ecede8"],];
 function applyPal(p){document.documentElement.dataset.pal=p;try{localStorage.setItem("qf-pal",p)}catch(e){}}
-applyPal((()=>{try{return localStorage.getItem("qf-pal")}catch(e){return null}})()||"graphite");
+applyPal((()=>{try{if(!localStorage.getItem("qf-v7")){localStorage.setItem("qf-v7","1");return "volt"}return localStorage.getItem("qf-pal")}catch(e){return null}})()||"volt");
 const ICO={search:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',pal:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15" cy="7.8" r="1.4" fill="currentColor"/></svg>',sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
 
 Object.assign(ICO,{
@@ -118,10 +118,10 @@ const NAV=[["plan","Today","home"],["learn","Learn","book"],["practice","Practic
 function acctBtn(){return AUTH.on?`<button class="ibtn acct${AUTH.user?" in":""}" data-act="acct" type="button" aria-label="${AUTH.user?"Your account":"Sign in"}">${AUTH.user&&AUTH.user.photoURL?`<img src="${esc(AUTH.user.photoURL)}" alt="" referrerpolicy="no-referrer">`:AUTH.user?`<span class="ini">${esc((AUTH.user.displayName||AUTH.user.email||"?").trim()[0].toUpperCase())}</span>`:ICO.user}</button>`:""}
 function toolBtns(){const dk=document.documentElement.dataset.theme==="dark";return`<button class="ibtn" data-act="search" type="button" aria-label="Search (Ctrl K)">${ICO.search}</button><button class="ibtn" data-act="timer" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span class="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" data-act="pal" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" data-act="theme" type="button" aria-label="${dk?"Switch to day mode":"Switch to night mode"}">${dk?ICO.sun:ICO.moon}</button>`}
 function shell(h){const cur=tabFor(h),title=h&&LES[h]?modShort(LES[h].mod):(NAV.find(n=>n[0]===cur)||["","Today"])[1];
- $("tabs").innerHTML=`<aside class="side" aria-label="Main"><a class="brand" href="#plan"><i aria-hidden="true"></i><span>Quant<small>from the ground up</small></span></a>
+ $("tabs").innerHTML=`<aside class="side" aria-label="Main"><a class="brand" href="#plan"><b class="wm">quant<em>.</em></b><small>From the ground up</small></a>
  <div class="side-nav">${NAV.map(([k,t,ic])=>`<a href="#${k}" aria-current="${cur===k?"page":"false"}">${ICO[ic]}<span>${t}</span></a>`).join("")}</div>
  <div class="side-foot"><div class="side-tools">${toolBtns()}</div>${acctBtn()?`<div class="side-acct">${acctBtn()}<span>${AUTH.user?esc((AUTH.user.displayName||AUTH.user.email||"").split(/[ @]/)[0]):"Sign in"}</span></div>`:""}</div></aside>
- <header class="topbar"><a class="brand mini" href="#plan" aria-label="Today"><i aria-hidden="true"></i></a><b class="tb-title">${esc(title)}</b><span class="tb-tools"><button class="ibtn" data-act="search" type="button" aria-label="Search">${ICO.search}</button><button class="ibtn" data-act="timer" type="button" aria-label="Study timer">${ICO.clock}<span class="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button>${acctBtn()}</span></header>
+ <header class="topbar"><a class="brand mini" href="#plan" aria-label="Today"><b class="wm">q<em>.</em></b></a><b class="tb-title">${esc(title)}</b><span class="tb-tools"><button class="ibtn" data-act="search" type="button" aria-label="Search">${ICO.search}</button><button class="ibtn" data-act="timer" type="button" aria-label="Study timer">${ICO.clock}<span class="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button>${acctBtn()}</span></header>
  <nav class="bnav" aria-label="Main">${NAV.slice(0,4).map(([k,t,ic])=>`<a href="#${k}" aria-current="${cur===k?"page":"false"}">${ICO[ic]}<span>${t}</span></a>`).join("")}<button type="button" data-act="more" aria-current="${cur==="map"||cur==="tutor"?"page":"false"}">${ICO.dots}<span>More</span></button></nav>`}
 let cleanup=[];
 function route(){
@@ -134,9 +134,11 @@ function route(){
  const sub=location.hash.split("/")[1];if(sub&&!LES[h]&&$(sub)){const el=$(sub);if(el.tagName==="DETAILS")el.open=true;setTimeout(()=>el.scrollIntoView({block:"start"}),60)}
 }
 const RM=matchMedia("(prefers-reduced-motion: reduce)");
+function splitWords(el){if(!el||el.dataset.split)return;let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))f.appendChild(document.createTextNode(p));else{const w=document.createElement("span");w.className="w";w.style.setProperty("--w",i++);w.textContent=p;f.appendChild(w)}});c.replaceWith(f)}else if(c.nodeType===1&&!c.classList.contains("katex"))walk(c)})};walk(el);el.dataset.split="1"}
 function afterRender(){
  let i=0;VIEW.querySelectorAll("main .wrap > *, header .wrap > *").forEach(el=>{if(i<14)el.style.setProperty("--i",i++)});
  if(RM.matches)return;
+ splitWords(VIEW.querySelector("h1"));
  VIEW.querySelectorAll("[data-count]").forEach(b=>{const to=+b.dataset.count;if(!(to>1))return;const t0=performance.now(),dur=700;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(step)};b.textContent="0";requestAnimationFrame(step)});
  VIEW.querySelectorAll(".ring-fg").forEach(c=>{const off=c.getAttribute("stroke-dashoffset");c.style.strokeDashoffset=c.style.getPropertyValue("--c");requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition="stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)";c.style.strokeDashoffset=off}))});
 }
@@ -222,7 +224,7 @@ function roadmapView(){
  const allL=rmLevels().flatMap(l=>l[2]).flatMap(mid=>MODLES[mid]||[]),doneL=allL.filter(l=>lessonDone(l.id)).length,allG=rmLevels().reduce((a,l)=>a+l[3].length,0),doneG=Object.values(G).filter(Boolean).length;
  const lvSpan=mods=>{let f=null,e=null;mods.forEach(mid=>{const s=modSpan(P,mid);if(s.f&&(!f||s.f<f))f=s.f;if(s.e&&(!e||s.e>e))e=s.e});return f?`${nice(f).slice(4)} to ${nice(e).slice(4)}`:"switch on stretch modules to schedule"};
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
- <h1>Your quant roadmap</h1>
+ <h1>Your quant <em>roadmap.</em></h1>
  <p class="lede">The whole route on one map: four levels and a stretch, each with the modules to learn and what you should be able to do at the end. Click any lesson to open it, and tick the goals as you reach them.</p>
  <div class="cards"><div>Lessons done<b>${doneL} of ${allL.length}</b></div><div>Goals reached<b>${doneG} of ${allG}</b></div><div>Every week<b>Interview track</b>puzzles and DSA alongside</div></div></div></header>
  <main class="band rm-band"><div class="wrap">
@@ -282,7 +284,7 @@ let PR={mode:"home",i:0,show:false,list:[],mock:null,mm:null};
 function practiceView(){
  const Q=srsQueue(),rd=readiness(),mmBest=Math.max(0,...(S.mm||[]).filter(x=>x.dur===480).map(x=>x.score)),todayDone=Object.values(S.srs||{}).filter(r=>r.last===todayISO()).length;
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
- <h1>${Q.due.length+Q.fresh.length?`${Q.due.length+Q.fresh.length} cards to review today`:"Practice"}</h1>
+ <h1>${Q.due.length+Q.fresh.length?`${Q.due.length+Q.fresh.length} cards <em>to review today.</em>`:"Practice, <em>a little every day.</em>"}</h1>
  <p class="lede">Interviews test recall under pressure. Review a few cards every day, run a timed mock each week, and drill mental maths until it is automatic.</p>
  <div class="cards"><div>Due today<b>${Q.due.length}</b>${Q.fresh.length} new to learn</div><div>Reviewed today<b>${todayDone}</b>cards</div><div>In your deck<b>${Q.deckN}</b>of ${CARDS.length} questions</div><div>Mental maths best<b>${mmBest||"none yet"}</b>8-minute drill</div></div></div></header>
  <main class="band"><div class="wrap" id="pr-main"></div></main>`;
@@ -394,7 +396,7 @@ function planView(){
  const hr=new Date().getHours(),fn=AUTH.user&&(AUTH.user.displayName||"").trim().split(" ")[0],due=srsDueCount(),fs=focusStats(),rs=rhythmStreak(td);
  VIEW.innerHTML=`<header class="pg"><div class="wrap">
  <p class="eyebrow">${new Date(D(td)).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}</p>
- <h1>${hr<5?"Up late":hr<12?"Good morning":hr<17?"Good afternoon":"Good evening"}${fn?", "+esc(fn):""}</h1>
+ <h1>${hr<5?"Up late":hr<12?"Good morning":hr<17?"Good afternoon":"Good evening"}${fn?`, <em>${esc(fn)}.</em>`:""}</h1>
  <p class="sub">${late.length?`${late.length} task${late.length>1?"s":""} behind. Catch up and the plan holds.`:route&&prepEnd?(prepEnd<="2027-05-01"?`On course to peak for your Apr 15 to 29 application window`:`Your interview prep runs past the April window`):D(coreEnd)<=D("2027-06-15")?`On course to finish the core by ${niceY(coreEnd)}`:`The core runs past your 15 June target`}</p>
  <div class="stats">
  <a class="stat" href="#plan/rhythm"><span class="st-ic fire">${ICO.flame}</span><b data-count="${rs}">${rs}</b><span>day streak</span></a>
@@ -463,7 +465,7 @@ const lessonDone=id=>LT.every(([k])=>S.done[id+":"+k]);
 function mapView(id){
  if(id)curMod=id;
  VIEW.innerHTML=`<header class="band top" id="map"><div class="wrap">
- <h1>Quant finance, from the ground up</h1>
+ <h1>Quant finance, <em>from the ground up.</em></h1>
  <p class="lede">A Master's-level route through financial engineering and mathematical finance, plus the interview track that quant firms test: puzzles, DSA, ML and economics. Every lesson explains each idea three ways, as maths, as code and as a picture, then adds the stats and ML logic behind it. The order follows the course lists of Baruch MFE, CMU MSCF and Berkeley MFE.</p>
  <div class="cards"><div>Modules<b>21</b>from probability to research</div><div>Lessons<b>${ALLLES.length}</b>with maths, code and demos</div><div>Finished<b>${M.filter(m=>modStatus(m.id)==="done").length}</b>modules done</div></div>
  <div class="tiers" id="tiers"></div><div class="detail" id="detail" aria-live="polite"></div></div></header>`;
@@ -508,7 +510,7 @@ function learnView(){
  const order=allOrder().filter(id=>MODLES[id]);
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
  <div class="kicker">${ALLLES.length} lessons in ${order.length} modules · more added as your plan reaches them</div>
- <h1>Lessons</h1>
+ <h1>Every lesson, <em>in order.</em></h1>
  <p class="lede">Each lesson has intuition, maths, a live demo, runnable Python, the stats and ML link, interview questions with answers, videos and reading. They're listed in the order your plan takes them.</p></div></header>
  <main class="band"><div class="wrap">
  ${order.map(mid=>{const ls=MODLES[mid];return`<h2 style="margin-top:22px">${mid==="m01"?"Module 1":"Module "+num(mid)} · ${esc(modShort(mid))} <span class="small">${ls.reduce((a,l)=>a+l.hours,0)} h · <a href="#ov-${mid}">Module overview, resources and notebook</a></span></h2>
@@ -673,7 +675,7 @@ function md(t){
  const parts=String(t).split(/```[a-zA-Z0-9]*\n?/);
  return parts.map((p,i)=>i%2?`<pre><code>${esc(p.replace(/\n$/,""))}</code></pre>`:esc(p).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")).join("")}
 function tutorView(){
- VIEW.innerHTML=`<header class="band top slim"><div class="wrap"><div class="kicker">AI tutor</div><h1>Ask about any lesson</h1>
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap"><div class="kicker">AI tutor</div><h1>Ask about <em>any lesson.</em></h1>
  <p class="lede">Explanations, quizzes and mock interviews on the curriculum. It's Claude, briefed on this course and the lesson you pick, not a separately trained model, so check anything important against the lesson or a book.</p></div></header>
  <main class="band"><div class="wrap tutor"><div>
  <div class="log" id="log" aria-live="polite"></div>
@@ -787,3 +789,4 @@ function act(a,btn){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&(b.closest("#tabs")||b.closest(".more"))){e.preventDefault();act(b.dataset.act,b);return}
  if(e.target.closest(".more [data-close]"))closeSheets()});
 route();
+const sprog=document.createElement("div");sprog.id="sprog";sprog.setAttribute("aria-hidden","true");document.body.appendChild(sprog);let spT=0;const spSet=()=>{spT=0;const h=document.documentElement.scrollHeight-innerHeight;sprog.style.transform=`scaleX(${h>40?Math.min(1,scrollY/h):0})`};addEventListener("scroll",()=>{if(!spT)spT=requestAnimationFrame(spSet)},{passive:true});addEventListener("hashchange",()=>setTimeout(spSet,60));

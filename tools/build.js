@@ -11,7 +11,7 @@ const CMAP={"#e0115f":"#0f766e","#5b7fe0":"#d97706","#ff5c97":"#f6c768","#ffb3cc
 const recolor=t=>t.replace(/#[0-9a-fA-F]{6}\b/g,c=>CMAP[c.toLowerCase()]||c);
 const CMAP2={"#f6c768":"#ff8a3d","#9cc9c4":"#7cc4ff","#ff9e7a":"#8be0a4","#0f766e":"#1d6fd8","#d97706":"#e8692a","#fbe3a8":"#ffd2b3","#4fb3a9":"#5aa9ff","#c6e3df":"#cfe8ff","#3a5394":"#2c5a86","#2e4f56":"#2c5a86"};
 const recolor2=t=>t.replace(/#[0-9a-fA-F]{6}\b/g,c=>CMAP2[c.toLowerCase()]||c);
-const fonts=t=>t.replace(/Red Hat Display|Red Hat Text/g,"Hanken Grotesk").replace(/Red Hat Mono/g,"JetBrains Mono");
+const fonts=t=>t.replace(/Red Hat Display|Red Hat Text/g,"Inter").replace(/"Hanken Grotesk"/g,"Inter").replace(/Red Hat Mono/g,"JetBrains Mono");
 const page=k=>fonts(recolor2(recolor(pageRaw(k))));
 const pageRaw=k=>`<!DOCTYPE html>
 <html lang="en">
@@ -20,13 +20,13 @@ const pageRaw=k=>`<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quant finance curriculum</title>${k==="pub"?`
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14171c">
+<meta name="theme-color" content="#08090a">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script src="auth-config.js"></script>`:""}
 <meta name="claude:search" content="A self-study app for Master's-level quantitative finance and quant interviews. It has a dated study plan with tasks and deadlines that re-plans itself, a clickable map of 21 modules from probability to market microstructure, a full 10-lesson probability unit with live demos, runnable Python, practice questions and video links, and an AI tutor for explanations, quizzes and mock interviews.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>${css}</style>
 </head>
