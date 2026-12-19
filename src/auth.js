@@ -30,7 +30,7 @@ function render(){const u=AUTH.user;
 function open(){if(gate)return;acEl.hidden=!acEl.hidden;if(!acEl.hidden){err="";msg="";render();const f=acEl.querySelector("input,button");if(f)f.focus()}}
 AUTH.open=open;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!acEl.hidden&&!gate){acEl.hidden=true}});
-document.addEventListener("click",e=>{if(!gate&&!acEl.hidden&&!acEl.contains(e.target)&&!e.target.closest("#acct-open"))acEl.hidden=true});
+document.addEventListener("click",e=>{if(!gate&&!acEl.hidden&&!acEl.contains(e.target)&&!e.target.closest('[data-act="acct"]'))acEl.hidden=true});
 async function load(){if(F)return F;
  const imp=self.__qfImport||(u=>import(u));const [app,auth,fs]=await Promise.all([imp(G+"firebase-app.js"),imp(G+"firebase-auth.js"),imp(G+"firebase-firestore.js")]);
  const a=app.initializeApp(CFG);F={app,auth,fs,A:auth.getAuth(a),D:fs.initializeFirestore(a,{ignoreUndefinedProperties:true})};return F}

@@ -33,6 +33,15 @@ function applyPal(p){document.documentElement.dataset.pal=p;try{localStorage.set
 applyPal((()=>{try{return localStorage.getItem("qf-pal")}catch(e){return null}})()||"graphite");
 const ICO={search:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',pal:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15" cy="7.8" r="1.4" fill="currentColor"/></svg>',sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
 
+Object.assign(ICO,{
+home:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+book:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.7 1.5 1.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+cards:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="6.5" width="13" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7.5 3.5h10a3 3 0 0 1 3 3v11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="m8 13.5 2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+route:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="6" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="18" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.4 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>',
+grid:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>',
+chat:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>',
+dots:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></svg>',
+flame:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3c.6 3.2 4.8 5.2 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.3 1.2-3.7 2.3-4.8.3 1.7 1.1 2.6 2 2.9C11.6 8.8 11 6 12 3z" fill="currentColor"/></svg>'});
 /* ---------- state ---------- */
 const KEY="qf-state-v2";
 const DEF={settings:{start:"2027-01-05",wd:2.5,we:6,ivwd:30,ivwe:90,stretch:false,anchor:"",breaks:"",order:"route"},done:{},mods:{},updated:0};
@@ -103,9 +112,17 @@ const PZ=["counting and combinatorics","conditional probability and Bayes","expe
 function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interview week ${w+1}: ${DSA[w%DSA.length]} from the NeetCode 150 list, 6 puzzles on ${PZ[w%PZ.length]}, and 20 minutes of mental maths a day (Practice tab)`}}
 
 /* ---------- shell ---------- */
-const TABS=[["plan","Plan"],["roadmap","Roadmap"],["learn","Lessons"],["practice","Practice"],["map","Map"],["tutor","Tutor"]];
+const TABS=[["plan","Today"],["learn","Learn"],["practice","Practice"],["roadmap","Roadmap"],["map","Map"],["tutor","Tutor"]];
 function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";if(h==="roadmap")return"roadmap";if(h==="practice")return"practice";return"map"}
-function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools">${AUTH.on?`<button class="ibtn acct${AUTH.user?" in":""}" id="acct-open" type="button" aria-label="${AUTH.user?"Your account":"Sign in"}">${AUTH.user&&AUTH.user.photoURL?`<img src="${esc(AUTH.user.photoURL)}" alt="" referrerpolicy="no-referrer">`:AUTH.user?`<span class="ini">${esc((AUTH.user.displayName||AUTH.user.email||"?").trim()[0].toUpperCase())}</span>`:ICO.user}</button>`:""}<button class="ibtn" id="sr-open" type="button" aria-label="Search (Ctrl K)">${ICO.search}</button><button class="ibtn" id="pal-open" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
+const NAV=[["plan","Today","home"],["learn","Learn","book"],["practice","Practice","cards"],["roadmap","Roadmap","route"],["map","Map","grid"],["tutor","Tutor","chat"]];
+function acctBtn(){return AUTH.on?`<button class="ibtn acct${AUTH.user?" in":""}" data-act="acct" type="button" aria-label="${AUTH.user?"Your account":"Sign in"}">${AUTH.user&&AUTH.user.photoURL?`<img src="${esc(AUTH.user.photoURL)}" alt="" referrerpolicy="no-referrer">`:AUTH.user?`<span class="ini">${esc((AUTH.user.displayName||AUTH.user.email||"?").trim()[0].toUpperCase())}</span>`:ICO.user}</button>`:""}
+function toolBtns(){const dk=document.documentElement.dataset.theme==="dark";return`<button class="ibtn" data-act="search" type="button" aria-label="Search (Ctrl K)">${ICO.search}</button><button class="ibtn" data-act="timer" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span class="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" data-act="pal" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" data-act="theme" type="button" aria-label="${dk?"Switch to day mode":"Switch to night mode"}">${dk?ICO.sun:ICO.moon}</button>`}
+function shell(h){const cur=tabFor(h),title=h&&LES[h]?modShort(LES[h].mod):(NAV.find(n=>n[0]===cur)||["","Today"])[1];
+ $("tabs").innerHTML=`<aside class="side" aria-label="Main"><a class="brand" href="#plan"><i aria-hidden="true"></i><span>Quant<small>from the ground up</small></span></a>
+ <div class="side-nav">${NAV.map(([k,t,ic])=>`<a href="#${k}" aria-current="${cur===k?"page":"false"}">${ICO[ic]}<span>${t}</span></a>`).join("")}</div>
+ <div class="side-foot"><div class="side-tools">${toolBtns()}</div>${acctBtn()?`<div class="side-acct">${acctBtn()}<span>${AUTH.user?esc((AUTH.user.displayName||AUTH.user.email||"").split(/[ @]/)[0]):"Sign in"}</span></div>`:""}</div></aside>
+ <header class="topbar"><a class="brand mini" href="#plan" aria-label="Today"><i aria-hidden="true"></i></a><b class="tb-title">${esc(title)}</b><span class="tb-tools"><button class="ibtn" data-act="search" type="button" aria-label="Search">${ICO.search}</button><button class="ibtn" data-act="timer" type="button" aria-label="Study timer">${ICO.clock}<span class="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button>${acctBtn()}</span></header>
+ <nav class="bnav" aria-label="Main">${NAV.slice(0,4).map(([k,t,ic])=>`<a href="#${k}" aria-current="${cur===k?"page":"false"}">${ICO[ic]}<span>${t}</span></a>`).join("")}<button type="button" data-act="more" aria-current="${cur==="map"||cur==="tutor"?"page":"false"}">${ICO.dots}<span>More</span></button></nav>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
@@ -113,9 +130,19 @@ function route(){
  if(LES[h])lessonView(h);else if(h.startsWith("ov-")&&byId[h.slice(3)])overviewView(h.slice(3));else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="roadmap")roadmapView();else if(h==="practice")practiceView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
  renderMath(VIEW);
  VIEW.classList.remove("enter");void VIEW.offsetWidth;VIEW.classList.add("enter");
+ afterRender();
+ const sub=location.hash.split("/")[1];if(sub&&!LES[h]&&$(sub)){const el=$(sub);if(el.tagName==="DETAILS")el.open=true;setTimeout(()=>el.scrollIntoView({block:"start"}),60)}
 }
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+function afterRender(){
+ let i=0;VIEW.querySelectorAll("main .wrap > *, header .wrap > *").forEach(el=>{if(i<14)el.style.setProperty("--i",i++)});
+ if(RM.matches)return;
+ VIEW.querySelectorAll("[data-count]").forEach(b=>{const to=+b.dataset.count;if(!(to>1))return;const t0=performance.now(),dur=700;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(step)};b.textContent="0";requestAnimationFrame(step)});
+ VIEW.querySelectorAll(".ring-fg").forEach(c=>{const off=c.getAttribute("stroke-dashoffset");c.style.strokeDashoffset=c.style.getPropertyValue("--c");requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transition="stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)";c.style.strokeDashoffset=off}))});
+}
+function navigate(){const go=()=>{route();if(!location.hash.includes("/"))scrollTo(0,0)};if(document.startViewTransition&&!RM.matches){document.startViewTransition(go)}else go()}
 function renderMath(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false})}catch(e){}}}
-addEventListener("hashchange",()=>{route();if(!location.hash.includes("/"))scrollTo(0,0)});
+addEventListener("hashchange",navigate);
 
 /* ---------- task list rendering ---------- */
 const lateCls=t=>!t.done&&t.due<todayISO()?" late":"";
@@ -127,7 +154,14 @@ function toggleTask(id,on){if(on)S.done[id]=todayISO();else delete S.done[id];sa
 VIEW.addEventListener("change",e=>{const c=e.target.closest("[data-ms]");if(!c)return;S.ms=S.ms||{};if(c.checked)S.ms[c.dataset.ms]=todayISO();else delete S.ms[c.dataset.ms];save();const y=scrollY;route();scrollTo(0,y)});
 VIEW.addEventListener("click",e=>{const a=e.target.closest("[data-msall]");if(a&&$("msbox")){$("msbox").innerHTML=msHTML(todayISO());a.remove()}});
 VIEW.addEventListener("click",e=>{const b=e.target.closest("#add-rev");if(!b)return;const id=location.hash.slice(1).split("/")[0];if(!LES[id])return;S.deckL=S.deckL||{};S.deckL[id]=1;save();b.textContent="In your review deck";b.disabled=true});
-VIEW.addEventListener("change",e=>{const c=e.target.closest("[data-task]");if(c){toggleTask(c.dataset.task,c.checked);const y=scrollY;route();scrollTo(0,y)}});
+VIEW.addEventListener("change",e=>{const c=e.target.closest("[data-task]");if(!c)return;toggleTask(c.dataset.task,c.checked);
+ const li=c.closest("li,label");if(c.checked){if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}if(!RM.matches)burst(c)}
+ if(li)li.classList.add(c.checked?"ticked":"unticked");
+ clearTimeout(tickT);tickT=setTimeout(()=>{const y=scrollY;route();scrollTo(0,y)},RM.matches?0:520)});
+let tickT=0;
+function burst(el){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=["var(--acc)","var(--pink)","var(--mint)","var(--sky)"];
+ for(let k=0;k<10;k++){const d=document.createElement("i");d.className="spark";const a=k/10*Math.PI*2+Math.random()*.4,dist=22+Math.random()*16;
+  d.style.cssText=`left:${cx}px;top:${cy}px;background:${cols[k%4]};--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),700)}}
 
 /* ---------- route chart ---------- */
 function routeHTML(P,td){
@@ -339,6 +373,9 @@ srEl.addEventListener("click",e=>{const a=e.target.closest("a");if(a){const q=a.
 srEl.addEventListener("keydown",e=>{if(e.key==="Escape")srClose();if(e.key==="Enter"){const a=$("sr-res").querySelector("a");if(a){a.click();location.hash=a.getAttribute("href")}}});
 addEventListener("keydown",e=>{if((e.key==="k"&&(e.ctrlKey||e.metaKey))||(e.key==="/"&&!e.target.matches("input,textarea,select"))){e.preventDefault();srOpen()}});
 /* ---------- plan view ---------- */
+function srsDueCount(){try{const q=srsQueue();return q.due.length+q.fresh.length}catch(e){return 0}}
+function rhythmStreak(td){const a=activity();let i=a[td]>0?0:1,n=0;while(a[iso(D(td)-i*DAY)]>0){n++;i++}return n}
+function ringSVG(f){const r=22,c=2*Math.PI*r,p=Math.max(0,Math.min(1,f));return`<svg class="ring" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle class="ring-fg" cx="28" cy="28" r="${r}" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-p)).toFixed(1)}" style="--c:${c.toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">${Math.round(p*100)}%</text></svg>`}
 function planView(){
  const P=plan(),td=todayISO(),open=P.tasks.filter(t=>!t.done),core=P.units.filter(u=>!u.stretch);
  const totalH=P.tasks.reduce((a,t)=>a+t.hours,0),doneH=P.tasks.filter(t=>t.done).reduce((a,t)=>a+t.hours,0);
@@ -346,9 +383,23 @@ function planView(){
  const route=S.settings.order!=="mfe",spU=P.units.filter(u=>u.kind==="sprint"),prepEnd=(P.units.find(u=>u.id==="sp4")||{}).due,seasonEnd=(P.units.find(u=>u.id==="sp5")||{}).due,coreEnd=(route?P.units.filter(u=>!u.stretch&&!u.depth):core).map(u=>u.due).filter(Boolean).sort().pop()||td,ivNow=P.iv.find(w=>w.from<=td&&w.due>=td)||P.iv.find(w=>w.from>td);
  const lateIv=P.iv.filter(w=>!w.done&&w.due<td);
  const st=S.settings,weekly=(5*(st.wd-st.ivwd/60)+2*(st.we-st.ivwe/60));
- VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
- <h1>${late.length?`${late.length} task${late.length>1?"s":""} behind. Catch up and the plan holds.`:route&&prepEnd?(prepEnd<="2027-05-01"?`On course to peak for your Apr 15 to 29 application window`:`Your interview prep runs past the April window`):D(coreEnd)<=D("2027-06-15")?`On course to finish the core by ${niceY(coreEnd)}`:`The core runs past your 15 June target`}</h1>
- <p class="lede">${td<st.start?`Your plan starts on ${niceY(st.start)}. `:""}Every lesson is split into dated tasks that fit your weekly hours. Tick them off as you go; if you fall behind, the dates move.</p>
+ const hr=new Date().getHours(),fn=AUTH.user&&(AUTH.user.displayName||"").trim().split(" ")[0],due=srsDueCount(),fs=focusStats(),rs=rhythmStreak(td);
+ VIEW.innerHTML=`<header class="pg"><div class="wrap">
+ <p class="eyebrow">${new Date(D(td)).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}</p>
+ <h1>${hr<5?"Up late":hr<12?"Good morning":hr<17?"Good afternoon":"Good evening"}${fn?", "+esc(fn):""}</h1>
+ <p class="sub">${late.length?`${late.length} task${late.length>1?"s":""} behind. Catch up and the plan holds.`:route&&prepEnd?(prepEnd<="2027-05-01"?`On course to peak for your Apr 15 to 29 application window`:`Your interview prep runs past the April window`):D(coreEnd)<=D("2027-06-15")?`On course to finish the core by ${niceY(coreEnd)}`:`The core runs past your 15 June target`}</p>
+ <div class="stats">
+ <a class="stat" href="#plan/rhythm"><span class="st-ic fire">${ICO.flame}</span><b data-count="${rs}">${rs}</b><span>day streak</span></a>
+ <a class="stat" href="#practice"><span class="st-ic">${ICO.cards}</span><b data-count="${due}">${due}</b><span>cards due</span></a>
+ <a class="stat" href="#plan/whole"><span class="st-ic">${ICO.route}</span><b data-count="${Math.max(0,Math.round((D("2027-06-15")-D(td))/DAY))}">${Math.max(0,Math.round((D("2027-06-15")-D(td))/DAY))}</b><span>days to 15 Jun</span></a>
+ <div class="stat ring-st">${ringSVG(totalH?doneH/totalH:0)}<span>${Math.round(doneH)} of ${Math.round(totalH)} h done</span></div>
+ </div></div></header>
+ <main class="band"><div class="wrap">
+ ${contHTML()}
+ ${late.length||lateIv.length?`<h2>Overdue</h2><ul class="tasks">${late.map(t=>taskLi(t)).join("")}${lateIv.map(w=>ivLi(w)).join("")}</ul>`:""}
+ <h2>Today, ${nice(td)}</h2>
+ <ul class="tasks">${todayT.length?todayT.map(t=>taskLi(t)).join(""):`<li class="empty">${td<st.start?"Your plan starts on "+niceY(st.start)+".":"Nothing scheduled today. A rest day, or get ahead on the next task."}</li>`}${ivNow?ivLi(ivNow):""}</ul>
+ <section class="panel-sec" id="whole-route"><div class="sec-head"><h2>Your route to June</h2><span class="small">${route?"Interview prep peaks by "+nice(prepEnd||td):"Theory-first order"}</span></div>
  ${routeHTML(P,td)}
  <div class="cards">
  <div>Days to your target<b>${Math.max(0,Math.round((D("2027-06-15")-D(td))/DAY))}</b>${route&&prepEnd?"interview prep peaks by "+nice(prepEnd)+"; depth modules continue after offers":D(coreEnd)<=D("2027-06-15")?Math.round((D("2027-06-15")-D(coreEnd))/DAY)+" days of slack after the core":"add hours or drop a module"}</div>
@@ -356,18 +407,13 @@ function planView(){
  <div>Pace<b class="${late.length?"bad":"good"}">${late.length?late.length+" behind":"On pace"}</b>${late.length?"about "+fmtH(late.reduce((a,t)=>a+t.hours,0))+" to catch up":"nothing overdue"}</div>
  <div>Main track<b>${weekly.toFixed(1)} h a week</b>plus ${Math.round((5*st.ivwd+2*st.ivwe)/60*10)/10} h of interview practice</div>
  <div>Focused this week<b>${fmtMin(focusStats().week)}</b>${focusStats().today?fmtMin(focusStats().today)+" today":"start the timer to log time"}${focusStats().streak>1?" · "+focusStats().streak+"-day streak":""}</div>
- </div></div></header>
- <main class="band"><div class="wrap">
- ${contHTML()}
- ${late.length||lateIv.length?`<h2>Overdue</h2><ul class="tasks">${late.map(t=>taskLi(t)).join("")}${lateIv.map(w=>ivLi(w)).join("")}</ul>`:""}
- <h2>Today, ${nice(td)}</h2>
- <ul class="tasks">${todayT.length?todayT.map(t=>taskLi(t)).join(""):`<li class="empty">${td<st.start?"Your plan starts on "+niceY(st.start)+".":"Nothing scheduled today. A rest day, or get ahead on the next task."}</li>`}${ivNow?ivLi(ivNow):""}</ul>
- <h2>Your route to an offer</h2>
- <p class="small">Career milestones from your route strategy: build proof of skill and contacts now, then apply in one window when your skill peaks. <button type="button" class="linkbtn" data-msall>Show all ${MS.length}</button></p>
+ </section>
+ <h2>Milestones</h2>
+ <p class="small">From your route strategy: build proof of skill and contacts now, then apply in one window when your skill peaks. <button type="button" class="linkbtn" data-msall>Show all ${MS.length}</button></p>
  <div id="msbox">${msHTML(td,4)}</div>
  ${rhythmHTML(td)}
  ${week.length?`<h3>Coming up this week</h3><ul class="tasks">${week.map(t=>taskLi(t)).join("")}</ul>`:""}
- <h2 style="margin-top:28px">The whole route</h2>
+ <h2 style="margin-top:28px" id="whole">The whole route</h2>
  <p class="small">Interview-first order: probability, puzzles and mental maths, statistics, Python, coding and ML come first because every quant interview tests them, then the sprint and interview season. The deeper theory follows once offers are in. Stretch modules stay off the plan unless you switch them on below.</p>
  <div class="scroll"><table class="tl"><tr><th>Unit</th><th>Hours</th><th>Dates</th><th>Progress</th></tr>
  ${P.units.map(u=>{const pc=u.hours?100*u.doneH/u.hours:0,cur=u.from&&u.from<=td&&u.due>=td;return`<tr class="${cur?"cur":""}"><td><a href="${u.href}">${esc(u.name)}</a>${u.stretch?' <span class="small">(stretch)</span>':u.depth?' <span class="small">(after offers)</span>':""}</td><td>${u.hours}</td><td>${u.due?nice(u.from)+" to "+nice(u.due):"Done"}</td><td style="min-width:110px">${Math.round(pc)}%<div class="pbar"><i style="width:${pc.toFixed(0)}%"></i></div></td></tr>`}).join("")}
@@ -375,7 +421,7 @@ function planView(){
  <h3>Interview track, every week</h3>
  <ul class="tasks">${P.iv.filter(w=>w.due>=td||!w.done).slice(0,4).map(w=>ivLi(w)).join("")}</ul>
  <p class="small">The DSA topics follow the NeetCode 150 sections in order and repeat. Puzzle themes rotate through the probability lessons, market making and mental maths.</p>
- <h2 style="margin-top:28px">Settings</h2>
+ <details class="fold" id="settings"><summary><h2>Plan settings</h2></summary>
  <div class="form">
  <label>Plan start date<input type="date" id="s-start" value="${esc(st.start)}"></label>
  <label>Hours on a weekday<input type="number" id="s-wd" min="0.5" max="12" step="0.5" value="${st.wd}"></label>
@@ -388,7 +434,7 @@ function planView(){
  <label class="small" for="s-breaks">Days off, one per line, like 2026-12-24 to 2026-12-27. These days get no study time.</label>
  <div class="form" style="grid-template-columns:1fr"><textarea id="s-breaks" rows="3">${esc(st.breaks)}</textarea></div>
  <div class="row"><button class="btn pri" id="s-save">Save settings</button><button class="btn" id="s-replan">Re-plan from today</button><button class="btn" id="s-export">Export progress</button><label class="btn" style="display:inline-flex;align-items:center">Import progress<input type="file" id="s-import" accept="application/json" hidden></label><span class="small" id="s-msg"></span></div>
- <p class="small">Re-plan keeps everything you've ticked and spreads what's left from today. Export saves your ticks as a file you can import on another device or on your own hosted copy.</p>
+ <p class="small">Re-plan keeps everything you've ticked and spreads what's left from today. Export saves your ticks as a file you can import on another device or on your own hosted copy.</p></details>
  </div></main>`;
  const msg=t=>$("s-msg").textContent=t;
  $("s-save").onclick=()=>{const g=i=>$(i).value;const wd=+g("s-wd"),we=+g("s-we"),a=+g("s-ivwd"),b=+g("s-ivwe");
@@ -505,7 +551,7 @@ function lessonView(id){
  const cells=l.cells?Object.entries(l.cells):[];
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
  <div class="kicker"><a href="#ov-${l.mod}" style="color:inherit">${esc(modShort(l.mod))}</a> · Lesson ${l.n} of ${sib.length} · about ${l.hours} hours</div>
- <h1>${esc(l.title)}</h1><p class="lede">${esc(l.hook)}</p><p><b style="color:#fff">Goal:</b> ${esc(l.goal)}</p>
+ <h1>${esc(l.title)}</h1><p class="lede">${esc(l.hook)}</p><p><b>Goal:</b> ${esc(l.goal)}</p>
  <div class="ltasks">${u.tasks.map(t=>`<label><input type="checkbox" data-task="${t.id}" ${t.done?"checked":""}>${esc(t.label)} <span class="small" style="color:var(--bandsoft)">${t.done?"done":t.due?"due "+nice(t.due):"not on your plan"}</span></label>`).join("")}</div>
  </div></header>
  <nav class="nav" aria-label="Lesson sections"><div class="scroll">${[["intuition","Intuition"],["maths","Maths"],l.sim?["see","See it"]:null,cells.length?["code","Code"]:null,["logic","Stats and ML"],["practice","Practice"],["watch","Watch"],["read","Read"],["check","Check yourself"]].filter(Boolean).map(([k,t])=>`<a href="#${id}/${k}" data-jump="${k}">${t}</a>`).join("")}</div></nav>
@@ -570,7 +616,7 @@ function rhythmHTML(td){const a=activity(),W=18,end=D(td),start=end-((W-1)*7+new
   cells+=`<i class="l${lv}" title="${nice(d)}: ${v?Math.round(v)+" activity points":"no study logged"}" style="grid-row:${new Date(t).getUTCDay()+1}"></i>`}
  let i=a[td]>0?0:1,streak=0;while(a[iso(end-i*DAY)]>0){streak++;i++}
  let best=0,run=0;Object.keys(a).sort().forEach((d,j,arr)=>{run=j&&D(d)-D(arr[j-1])===DAY?run+1:1;if(a[d]>0)best=Math.max(best,run)});
- return`<h2 style="margin-top:28px">Your study rhythm</h2><div class="rhythm"><div class="rh-stats"><div><b>${streak}</b>day streak</div><div><b>${best}</b>best streak</div><div><b>${days}</b>active days in ${W} weeks</div></div>
+ return`<h2 style="margin-top:28px" id="rhythm">Your study rhythm</h2><div class="rhythm"><div class="rh-stats"><div><b>${streak}</b>day streak</div><div><b>${best}</b>best streak</div><div><b>${days}</b>active days in ${W} weeks</div></div>
  <div class="rh-grid" aria-label="Study activity over the last ${W} weeks">${cells}</div><p class="small">Each square is a day. Ticked tasks, timer minutes, reviews, mocks and drills all count. A short session keeps the streak alive.</p></div>`}
 /* ---------- Python cells ---------- */
 function cellHTML(id,h,p){const c=PYCELLS[id]||"";return`<div class="cell"><header><h3>${esc(h)}</h3><p>${esc(p)}</p></header>
@@ -699,26 +745,37 @@ function tmTick(silent){
  const left=tmLeft(),tot=TM.len*60e3,arc=$("tm-arc"),C=2*Math.PI*68;
  if(arc){arc.style.strokeDasharray=C.toFixed(1);arc.style.strokeDashoffset=(C*(1-left/tot)).toFixed(1)}
  const t=$("tm-time");if(t)t.textContent=mmss(left);
- const mini=$("tmr-mini");if(mini)mini.textContent=TM.end?mmss(left):"";
+ document.querySelectorAll(".tmr-mini").forEach(m=>m.textContent=TM.end?mmss(left):"");
  document.title=TM.end?`${mmss(left)} ${TM.mode==="focus"?"focus":"break"} · Quant finance curriculum`:"Quant finance curriculum";
 }
 setInterval(()=>tmTick(),1000);
 tmEl.addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)return;const a=b.dataset.tm;TM.msg="";
- if(a==="close"){tmEl.hidden=true;const o=$("tmr-open");if(o){o.setAttribute("aria-expanded","false");o.focus()}return}
+ if(a==="close"){tmEl.hidden=true;document.body.classList.remove("sheet-open");return}
  if(a==="go"){if(TM.end){TM.left=tmLeft();TM.end=0}else{const h=location.hash.slice(1).split("/")[0];TM.what=LES[h]?LES[h].title:TM.what;TM.end=Date.now()+TM.left}}
  if(a==="plus"){TM.len+=5;if(TM.end)TM.end+=5*60e3;else TM.left+=5*60e3}
  if(a==="reset"){const m=tmElapsedFocus();if(m>=1){focusLog(m);TM.msg=Math.floor(m)+" minutes logged."}TM.left=TM.len*60e3;TM.end=0}
  if(a==="mode"){const md=TMODES.find(x=>x[0]===b.dataset.k);const m=tmElapsedFocus();if(m>=1){focusLog(m);TM.msg=Math.floor(m)+" minutes logged."}Object.assign(TM,{len:md[2],mode:md[3],left:md[2]*60e3,end:0})}
  tmSave();tmRender()});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!tmEl.hidden){tmEl.hidden=true;const o=$("tmr-open");if(o)o.setAttribute("aria-expanded","false")}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!tmEl.hidden){tmEl.hidden=true;closeSheets()}});
 const palEl=document.createElement("aside");palEl.className="pal";palEl.hidden=true;palEl.setAttribute("aria-label","Colour palette");document.body.appendChild(palEl);
 function palRender(){const cur=document.documentElement.dataset.pal;palEl.innerHTML=`<b>Colour palette</b>${PALS.map(([k,n,a,b,c])=>`<button type="button" data-pal="${k}" aria-pressed="${cur===k}"><span class="sw" style="background:${a}"><i style="background:${b}"></i><u style="background:${c}"></u></span>${n}</button>`).join("")}`}
 palEl.addEventListener("click",e=>{const b=e.target.closest("[data-pal]");if(!b)return;applyPal(b.dataset.pal);palRender()});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!palEl.hidden){palEl.hidden=true;const o=$("pal-open");if(o)o.setAttribute("aria-expanded","false")}});
-$("tabs").addEventListener("click",e=>{
- if(e.target.closest("#acct-open")){palEl.hidden=true;tmEl.hidden=true;if(AUTH.open)AUTH.open();return}
- if(e.target.closest("#theme-tg")){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);document.dispatchEvent(new Event("themechange"))}
- if(e.target.closest("#sr-open")){srOpen();return}
- if(e.target.closest("#pal-open")){palEl.hidden=!palEl.hidden;if(!palEl.hidden){tmEl.hidden=true;palRender()}e.target.closest("#pal-open").setAttribute("aria-expanded",String(!palEl.hidden))}
- if(e.target.closest("#tmr-open")){palEl.hidden=true;tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!palEl.hidden){palEl.hidden=true;closeSheets()}});
+function closeSheets(){document.body.classList.remove("sheet-open");moreEl.hidden=true}
+const moreEl=document.createElement("div");moreEl.className="more";moreEl.hidden=true;moreEl.setAttribute("role","dialog");moreEl.setAttribute("aria-label","More");document.body.appendChild(moreEl);
+function moreRender(){const dk=document.documentElement.dataset.theme==="dark";moreEl.innerHTML=`<div class="sheet-grab" aria-hidden="true"></div><div class="more-grid">
+ <a href="#map" data-close>${ICO.grid}<span>Course map</span></a><a href="#tutor" data-close>${ICO.chat}<span>Tutor</span></a>
+ <button type="button" data-act="timer">${ICO.clock}<span>Study timer</span></button><button type="button" data-act="pal">${ICO.pal}<span>Colours</span></button>
+ <button type="button" data-act="theme">${dk?ICO.sun:ICO.moon}<span>${dk?"Day mode":"Night mode"}</span></button><a href="#plan/settings" data-close>${ICO.home}<span>Plan settings</span></a></div>`}
+const scrim=document.createElement("div");scrim.className="scrim";document.body.appendChild(scrim);
+scrim.addEventListener("click",()=>{moreEl.hidden=true;palEl.hidden=true;tmEl.hidden=true;document.body.classList.remove("sheet-open")});
+function act(a,btn){
+ if(a==="theme"){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);if(!moreEl.hidden)moreRender();document.dispatchEvent(new Event("themechange"));return}
+ if(a==="search"){closeSheets();srOpen();return}
+ if(a==="more"){const open=moreEl.hidden;palEl.hidden=true;tmEl.hidden=true;moreEl.hidden=!open;if(open){moreRender();document.body.classList.add("sheet-open")}else closeSheets();return}
+ if(a==="pal"){moreEl.hidden=true;tmEl.hidden=true;palEl.hidden=!palEl.hidden;if(!palEl.hidden){palRender();document.body.classList.add("sheet-open")}else document.body.classList.remove("sheet-open");return}
+ if(a==="timer"){moreEl.hidden=true;palEl.hidden=true;tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden){tmRender();document.body.classList.add("sheet-open")}else document.body.classList.remove("sheet-open");return}
+ if(a==="acct"){moreEl.hidden=true;palEl.hidden=true;tmEl.hidden=true;document.body.classList.remove("sheet-open");if(AUTH.open)AUTH.open();return}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&(b.closest("#tabs")||b.closest(".more"))){e.preventDefault();act(b.dataset.act,b);return}
+ if(e.target.closest(".more [data-close]"))closeSheets()});
 route();

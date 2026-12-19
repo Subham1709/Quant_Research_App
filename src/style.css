@@ -568,3 +568,166 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
  .tabs .brand{font-size:0!important;gap:0;margin-right:6px}
  .tabs .scroll>a:not(.brand){padding:0 9px;font-size:14px}
 }
+
+/* ===================== v6: app shell, calmer pages, motion ===================== */
+:root{--sideW:236px;--hdr:0px;--bnH:64px;--ease2:cubic-bezier(.22,1,.36,1)}
+#tabs.tabs{position:static!important;background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+.brand i{display:block;width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--sky),var(--pink),var(--sky));box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);flex:none}
+.brand::before{display:none!important}
+/* sidebar (desktop) */
+.side{position:fixed;inset:0 auto 0 0;width:var(--sideW);z-index:40;display:flex;flex-direction:column;gap:6px;padding:18px 14px;background:var(--panel);border-right:1px solid var(--line);view-transition-name:side}
+.side .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px;text-decoration:none;color:var(--ink)!important}
+.side .brand span{font:700 17px/1.1 "Hanken Grotesk",sans-serif;letter-spacing:-.02em;display:flex;flex-direction:column}
+.side .brand small{font:500 12px "Hanken Grotesk",sans-serif;color:var(--soft);letter-spacing:0;margin-top:3px}
+.side-nav{display:flex;flex-direction:column;gap:2px}
+.side-nav a{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:10px;color:var(--soft);text-decoration:none;font:500 15px "Hanken Grotesk",sans-serif;position:relative;transition:background .18s,color .18s}
+.side-nav a:hover{background:var(--bg2);color:var(--ink)}
+.side-nav a[aria-current=page]{color:var(--ink);background:color-mix(in srgb,var(--acc) 13%,transparent);font-weight:600}
+.side-nav a[aria-current=page]::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+.side-nav a[aria-current=page] svg{color:var(--acc)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.side-tools{display:flex;gap:2px;justify-content:space-between}
+.side-acct{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);padding:2px 4px}
+.side-acct .ibtn{padding:0;width:38px;height:38px;border-radius:50%}
+/* top bar + bottom nav (phone, tablet) */
+.topbar,.bnav{display:none}
+.topbar{position:sticky;top:0;z-index:40;height:54px;align-items:center;gap:10px;padding:0 max(12px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line);view-transition-name:topbar}
+.topbar .brand{display:flex}
+.tb-title{font:650 17px "Hanken Grotesk",sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-tools{margin-left:auto;display:flex;gap:2px;align-items:center}
+.tb-tools .ibtn{padding:0 8px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:45;grid-template-columns:repeat(5,1fr);height:calc(var(--bnH) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line);view-transition-name:bnav}
+.bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--soft);text-decoration:none;font:600 11px "Hanken Grotesk",sans-serif;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bnav svg{width:44px;height:28px;padding:3px 11px;border-radius:14px;transition:background .25s var(--ease2),color .2s,transform .25s var(--ease2);box-sizing:border-box}
+.bnav [aria-current=page]{color:var(--ink)}
+.bnav [aria-current=page] svg{background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--acc)}
+.bnav a:active svg,.bnav button:active svg{transform:scale(.88)}
+.tmr-mini:empty{display:none}.tmr-mini{color:var(--hi);font:600 13px "JetBrains Mono",monospace}
+@media(min-width:1000px){
+ body{padding-left:var(--sideW)}
+ .nav{top:0!important}
+ html{scroll-padding-top:64px}
+ .pal,.tmr,.acct-pop:not(.gate){top:16px!important}
+ .scrim{display:none}
+}
+@media(max-width:999.98px){
+ .side{display:none}
+ .topbar{display:flex}
+ .bnav{display:grid}
+ :root{--hdr:54px}
+ body{padding-bottom:calc(var(--bnH) + env(safe-area-inset-bottom))}
+ .nav{top:54px!important}
+ html{scroll-padding-top:112px}
+ .sr{padding-top:12px}
+ /* popovers become bottom sheets */
+ .pal,.tmr,.acct-pop:not(.gate),.more{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;max-height:82vh;overflow:auto;border-radius:22px 22px 0 0!important;padding:10px 18px calc(18px + env(safe-area-inset-bottom))!important;z-index:70!important;animation:sheetUp .34s var(--ease2) both!important;box-shadow:0 -12px 40px rgba(0,0,0,.35)!important;transform:none!important}
+ .pal::before,.tmr::before,.acct-pop:not(.gate)::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:2px auto 12px}
+ body.sheet-open .scrim{opacity:1;pointer-events:auto}
+}
+.scrim{position:fixed;inset:0;z-index:65;background:rgba(5,8,12,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+.more{display:block;background:var(--panel);border:1px solid var(--line)}
+.more[hidden]{display:none}
+.sheet-grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:2px auto 14px}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.more-grid a,.more-grid button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:600 13px "Hanken Grotesk",sans-serif;cursor:pointer;transition:transform .15s}
+.more-grid a:active,.more-grid button:active{transform:scale(.96)}
+.more-grid svg{color:var(--acc)}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+
+/* calmer page headers: no hero glow, theme-aware */
+h1{font-size:clamp(28px,3.6vw,40px);font-weight:650;letter-spacing:-.03em;line-height:1.12}
+h2{font-size:clamp(20px,2.2vw,24px);font-weight:650;letter-spacing:-.02em}
+.top{background:none!important;color:var(--ink)!important;overflow:visible}
+.top.slim,.top{padding-block:clamp(22px,3.5vw,40px) clamp(8px,1.5vw,16px)!important}
+.top h1{color:var(--ink)!important}
+.top p,.top .lede{color:var(--soft)!important;font-size:16.5px;max-width:64ch}
+.top b,.top strong{color:var(--ink)}
+.top .kicker{color:var(--acc)!important;font-weight:600}
+.top .cards div{background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--soft)!important;box-shadow:var(--shadow)}
+.top .cards b{color:var(--ink)!important}
+.top .ltasks label{background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+.top .ltasks .small{color:var(--soft)!important}
+.top a{color:var(--blue)}
+main.band{padding-top:8px}
+/* home */
+.pg{padding:clamp(22px,3.5vw,40px) 0 6px}
+.pg .eyebrow{margin:0 0 6px;color:var(--soft);font:600 13px "Hanken Grotesk",sans-serif;letter-spacing:.02em}
+.pg h1{margin:0}
+.pg .sub{margin:8px 0 0;color:var(--soft);font-size:16px;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 6px}
+.stat{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .2s var(--ease2),box-shadow .2s,border-color .2s}
+a.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow2);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.stat .st-ic{grid-row:span 2;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.stat .st-ic svg{width:20px;height:20px}
+.stat .st-ic.fire{background:color-mix(in srgb,var(--pink) 16%,transparent);color:var(--pink)}
+.stat b{font:700 24px/1 "Hanken Grotesk",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span:not(.st-ic){font-size:13px;color:var(--soft)}
+.stat.ring-st{grid-template-columns:auto 1fr;grid-template-rows:auto}
+.stat.ring-st .ring{grid-row:auto;color:var(--ink)}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:12px}.stat b{font-size:21px}}
+.panel-sec{margin:26px 0 8px;padding:18px clamp(14px,2vw,22px);border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.panel-sec .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel-sec .sec-head h2{margin:0}
+.panel-sec .route{margin-top:14px}
+.panel-sec .cards{margin-top:14px}
+.panel-sec .cards div{background:var(--bg2)!important;box-shadow:none!important}
+details.fold{margin:30px 0 10px;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:0 18px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h2{margin:0;font-size:19px}
+details.fold>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);transition:transform .25s var(--ease2);margin-right:4px}
+details.fold[open]>summary::after{transform:rotate(-135deg)}
+details.fold[open]{padding-bottom:16px}
+
+/* motion */
+@keyframes rise6{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.enter>main,#view.enter>header>.wrap{animation:none}
+#view.enter header .wrap>*,#view.enter main .wrap>*{animation:rise6 .5s var(--ease2) both;animation-delay:calc(var(--i,0) * 32ms)}
+::view-transition-old(root){animation:vtOut .16s ease both}
+::view-transition-new(root){animation:vtIn .3s var(--ease2) both}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(6px)}}
+.btn,.chip,.ibtn{transition:transform .15s var(--ease2),background .2s,color .2s,border-color .2s,box-shadow .2s}
+.btn:active,.chip:active,.ibtn:active{transform:scale(.96)}
+.tasks li,.ms li{transition:background .3s,opacity .3s}
+.tasks li.ticked{background:color-mix(in srgb,var(--mint) 12%,transparent)!important}
+.tasks li.ticked .tx{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--soft) 70%,transparent);opacity:.7;transition:opacity .4s}
+.ticked input[type=checkbox]{animation:tickPop .42s var(--ease2)}
+@keyframes tickPop{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:200;transform:translate(-50%,-50%);animation:spark .65s var(--ease2) forwards}
+@keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+/* custom checkboxes */
+.tasks input[type=checkbox],.ltasks input[type=checkbox],#msbox input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;flex:none;margin:1px 0 0;border-radius:7px;border:2px solid color-mix(in srgb,var(--soft) 55%,transparent);background:transparent center/14px no-repeat;cursor:pointer;transition:background-color .2s,border-color .2s,transform .15s;display:inline-grid;place-content:center}
+.tasks input[type=checkbox]:hover,.ltasks input[type=checkbox]:hover,#msbox input[type=checkbox]:hover{border-color:var(--acc)}
+.tasks input[type=checkbox]:checked,.ltasks input[type=checkbox]:checked,#msbox input[type=checkbox]:checked{background-color:var(--acc);border-color:var(--acc);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+:root[data-theme=dark] .tasks input[type=checkbox]:checked,:root[data-theme=dark] .ltasks input[type=checkbox]:checked,:root[data-theme=dark] #msbox input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' fill='none' stroke='%230b0f14' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.tasks input[type=checkbox]:focus-visible,.ltasks input[type=checkbox]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){#view.enter header .wrap>*,#view.enter main .wrap>*,.ticked input,.spark,.pal,.tmr,.more,.acct-pop{animation:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* phone pass */
+@media(max-width:720px){
+ body{font-size:15.5px}
+ .wrap{padding-inline:16px!important}
+ h2{margin-top:1.3em}
+ .top p,.top .lede{font-size:15.5px}
+ .lesson section{padding-block:10px 22px}
+ .two{grid-template-columns:1fr!important;gap:8px!important}
+ .katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;-webkit-overflow-scrolling:touch}
+ .katex{font-size:1.05em}
+ .cell textarea{font-size:12.5px}
+ .out{font-size:12.5px}
+ .nav .scroll{gap:2px;scrollbar-width:none}.nav .scroll::-webkit-scrollbar{display:none}
+ .nav a{padding:0 10px!important;font-size:14px}
+ .ltasks{display:grid!important;grid-template-columns:1fr;gap:8px}
+ .ltasks label{width:100%;box-sizing:border-box}
+ .tasks li{padding:12px 14px}
+ .pager{flex-direction:column;gap:10px}.pager .btn{width:100%;justify-content:center;text-align:center}
+ .rm-view{height:68vh!important}
+ .tl{font-size:13.5px}
+ .row{flex-wrap:wrap}
+ .cards{grid-template-columns:1fr 1fr!important;gap:10px!important}
+ .cards div{padding:12px!important}
+ .cards b{font-size:19px!important}
+ .panel-sec{padding:14px;border-radius:16px}
+ footer.band{padding-bottom:20px}
+}
