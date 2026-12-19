@@ -901,3 +901,27 @@ pre{border-radius:14px!important;border:1px solid var(--line)!important;backgrou
  .welcome h1{font-size:34px!important}
 }
 @media (prefers-reduced-motion: reduce){.w{animation:none!important}}
+/* v7 polish */
+.pg .stats{border-top:0!important}
+.pg .stats>.stat.ring-st{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:var(--rad)!important;padding:18px!important}
+.stats b{font-family:var(--fd)!important;font-weight:600!important;letter-spacing:-.035em!important}
+.cont-go{background:var(--panel)!important;border:1px solid var(--line2)!important;border-radius:var(--rad)!important;padding:20px 56px 20px 22px!important;transition:border-color .25s,transform .25s var(--ease2)}
+.cont-go>.small:first-child{display:block;font:500 10.5px var(--fm)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)!important;margin-bottom:6px}
+.cont-go b{font:600 22px/1.2 var(--fd)!important;letter-spacing:-.03em}
+.cont-go:hover{border-color:var(--acc)!important;transform:translateY(-2px)}
+.cont-go i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--btnink)!important;font-size:18px!important}
+.cont-rev{border-radius:var(--rad)!important;background:var(--panel)!important}
+.lesson section>h3,#view section>h3{font:600 clamp(24px,2.6vw,32px)/1.15 var(--fd)!important;letter-spacing:-.035em!important;margin:8px 0 18px!important;color:var(--ink)!important}
+.sn{display:block;font:500 11.5px/1 var(--fm);letter-spacing:.14em;color:var(--acc);margin-bottom:12px}
+.sn::before{content:"";display:inline-block;vertical-align:middle;width:28px;height:1px;background:currentColor;margin:-2px 12px 0 0}
+.units a{border-radius:18px!important;border:1px solid var(--line)!important;background:var(--panel)!important;transition:border-color .25s,transform .25s var(--ease2)!important}
+.units a:hover{border-color:var(--line2)!important;transform:translateY(-3px)}
+.units a .n{font:500 10.5px/1.4 var(--fm)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)!important}
+.units a b{font:600 18px/1.25 var(--fd)!important;letter-spacing:-.025em}
+.units a.done{opacity:.72}
+.units a.done .n{color:var(--mint)!important}
+#view h2 .small{font:500 11px var(--fm)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)!important;margin-left:8px;vertical-align:middle}
+#view h2 .small a{color:var(--acc)!important}
+.nav a{font-family:var(--fb)!important}
+.nav a[aria-current=true],.nav a.on{color:var(--ink)!important}
+.life>div,.life-c,.lifes>div{border-radius:18px!important}

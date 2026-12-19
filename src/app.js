@@ -137,6 +137,7 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)");
 function splitWords(el){if(!el||el.dataset.split)return;let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))f.appendChild(document.createTextNode(p));else{const w=document.createElement("span");w.className="w";w.style.setProperty("--w",i++);w.textContent=p;f.appendChild(w)}});c.replaceWith(f)}else if(c.nodeType===1&&!c.classList.contains("katex"))walk(c)})};walk(el);el.dataset.split="1"}
 function afterRender(){
  let i=0;VIEW.querySelectorAll("main .wrap > *, header .wrap > *").forEach(el=>{if(i<14)el.style.setProperty("--i",i++)});
+ VIEW.querySelectorAll(".lesson section>h3,#view section>h3").forEach(h=>{if(h.querySelector(".sn"))return;const m=h.firstChild&&h.firstChild.nodeType===3&&h.firstChild.textContent.match(/^(\d+)\.\s*/);if(m){h.firstChild.textContent=h.firstChild.textContent.slice(m[0].length);const sn=document.createElement("span");sn.className="sn";sn.textContent=String(m[1]).padStart(2,"0")+" /";h.prepend(sn)}});
  if(RM.matches)return;
  splitWords(VIEW.querySelector("h1"));
  VIEW.querySelectorAll("[data-count]").forEach(b=>{const to=+b.dataset.count;if(!(to>1))return;const t0=performance.now(),dur=700;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(step)};b.textContent="0";requestAnimationFrame(step)});
