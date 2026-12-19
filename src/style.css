@@ -761,3 +761,21 @@ details.fold[open]{padding-bottom:16px}
 .pr-act .btn small{display:block;font-size:11.5px;opacity:.7;font-weight:500}
 @media(max-width:720px){.pr-act{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}.pr-act .btn{padding:8px 4px;min-height:52px;flex-direction:column}.pr-act .btn.pri:only-child{grid-column:1/-1}.flash{padding:20px}}
 @media(max-width:900px){.nav{position:sticky!important;z-index:30}}
+
+/* welcome screen behind the sign-in card */
+.welcome{position:fixed;inset:0;z-index:98;overflow:auto;background:radial-gradient(1200px 600px at 10% 0%,color-mix(in srgb,var(--sky) 16%,transparent),transparent 60%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--pink) 12%,transparent),transparent 60%),var(--bg)}
+.welcome[hidden]{display:none}
+body.gated::before{display:none}
+.wl-in{max-width:520px;padding:clamp(28px,8vh,96px) 0 0 clamp(24px,7vw,110px);animation:rise6 .6s var(--ease2) both}
+.wl-brand{display:flex;align-items:center;gap:10px;font:650 16px "Hanken Grotesk",sans-serif;margin-bottom:clamp(28px,7vh,70px)}
+.wl-brand i{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 210deg,var(--sky),var(--pink),var(--sky))}
+.welcome h1{font-size:clamp(30px,4vw,48px);line-height:1.08;margin:0 0 14px}
+.welcome p{color:var(--soft);font-size:17px;margin:0 0 28px}
+.wl-feats{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.wl-feats li{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid var(--line)}
+.wl-feats li::before{content:"";grid-row:span 2;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 18%,transparent)}
+.wl-feats b{font-size:15px}.wl-feats span{color:var(--soft);font-size:14px}
+@media(min-width:1000px){body.gated .acct-pop.gate{left:auto!important;right:clamp(32px,8vw,140px)!important;transform:translateY(-50%)!important;top:50%!important;box-shadow:0 30px 80px rgba(0,0,0,.35)}body.gated .acct-pop.gate .ac-brand{display:none}}
+@media(max-width:999.98px){.wl-in{padding:22px 20px 0}.wl-brand{margin-bottom:18px}.welcome h1{font-size:26px}.welcome p,.wl-feats{display:none}
+ body.gated .acct-pop.gate{top:auto!important;bottom:0!important;left:0!important;right:0!important;transform:none!important;width:auto!important;border-radius:22px 22px 0 0!important;max-height:78vh;padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
+ body.gated .acct-pop.gate .ac-brand{display:none}}

@@ -776,6 +776,24 @@ details.fold[open]{padding-bottom:16px}
 .pr-act .btn small{display:block;font-size:11.5px;opacity:.7;font-weight:500}
 @media(max-width:720px){.pr-act{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}.pr-act .btn{padding:8px 4px;min-height:52px;flex-direction:column}.pr-act .btn.pri:only-child{grid-column:1/-1}.flash{padding:20px}}
 @media(max-width:900px){.nav{position:sticky!important;z-index:30}}
+
+/* welcome screen behind the sign-in card */
+.welcome{position:fixed;inset:0;z-index:98;overflow:auto;background:radial-gradient(1200px 600px at 10% 0%,color-mix(in srgb,var(--sky) 16%,transparent),transparent 60%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--pink) 12%,transparent),transparent 60%),var(--bg)}
+.welcome[hidden]{display:none}
+body.gated::before{display:none}
+.wl-in{max-width:520px;padding:clamp(28px,8vh,96px) 0 0 clamp(24px,7vw,110px);animation:rise6 .6s var(--ease2) both}
+.wl-brand{display:flex;align-items:center;gap:10px;font:650 16px "Hanken Grotesk",sans-serif;margin-bottom:clamp(28px,7vh,70px)}
+.wl-brand i{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 210deg,var(--sky),var(--pink),var(--sky))}
+.welcome h1{font-size:clamp(30px,4vw,48px);line-height:1.08;margin:0 0 14px}
+.welcome p{color:var(--soft);font-size:17px;margin:0 0 28px}
+.wl-feats{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.wl-feats li{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid var(--line)}
+.wl-feats li::before{content:"";grid-row:span 2;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 18%,transparent)}
+.wl-feats b{font-size:15px}.wl-feats span{color:var(--soft);font-size:14px}
+@media(min-width:1000px){body.gated .acct-pop.gate{left:auto!important;right:clamp(32px,8vw,140px)!important;transform:translateY(-50%)!important;top:50%!important;box-shadow:0 30px 80px rgba(0,0,0,.35)}body.gated .acct-pop.gate .ac-brand{display:none}}
+@media(max-width:999.98px){.wl-in{padding:22px 20px 0}.wl-brand{margin-bottom:18px}.welcome h1{font-size:26px}.welcome p,.wl-feats{display:none}
+ body.gated .acct-pop.gate{top:auto!important;bottom:0!important;left:0!important;right:0!important;transform:none!important;width:auto!important;border-radius:22px 22px 0 0!important;max-height:78vh;padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
+ body.gated .acct-pop.gate .ac-brand{display:none}}
 </style>
 </head>
 <body>
@@ -11323,7 +11341,11 @@ const OWN="qf-owner";
 let F=null,AU=null,FS=null,unsub=null;
 const acEl=document.createElement("aside");acEl.className="acct-pop";acEl.hidden=true;acEl.setAttribute("aria-label","Account");document.body.appendChild(acEl);
 let mode="in",msg="",err="",gate=false;
-function setGate(on){gate=on;document.body.classList.toggle("gated",on);acEl.classList.toggle("gate",on);if(on){acEl.hidden=false;render()}else if(acEl.classList.contains("was-gate")){acEl.hidden=true}acEl.classList.toggle("was-gate",on)}
+const welEl=document.createElement("div");welEl.className="welcome";welEl.hidden=true;welEl.innerHTML=`<div class="wl-in"><div class="wl-brand"><i aria-hidden="true"></i>Quant from the ground up</div>
+ <h1>Learn quant finance the way interviews test it.</h1>
+ <p>A Master's-level course with a study plan that moves with you, from probability to market microstructure.</p>
+ <ul class="wl-feats"><li><b>110 lessons</b><span>Maths, live demos and Python you can run</span></li><li><b>Daily practice</b><span>Spaced review, timed mocks, mental maths</span></li><li><b>Your own plan</b><span>Dated tasks, a roadmap and streaks</span></li></ul></div>`;document.body.appendChild(welEl);
+function setGate(on){gate=on;welEl.hidden=!on;document.body.classList.toggle("gated",on);acEl.classList.toggle("gate",on);if(on){acEl.hidden=false;render()}else if(acEl.classList.contains("was-gate")){acEl.hidden=true}acEl.classList.toggle("was-gate",on)}
 const errText=c=>({"auth/invalid-credential":"That email and password don't match. Check them, or reset your password.","auth/wrong-password":"That password doesn't match this email.","auth/user-not-found":"No account uses that email yet. Create one below.","auth/email-already-in-use":"That email already has an account. Sign in instead.","auth/weak-password":"Use at least 6 characters for the password.","auth/invalid-email":"That email address doesn't look right.","auth/popup-closed-by-user":"The Google window closed before sign-in finished.","auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site, then try again.","auth/too-many-requests":"Too many tries. Wait a minute, then try again.","auth/network-request-failed":"No connection. Check your internet and try again.","auth/unauthorized-domain":"Sign-in isn't allowed on this web address yet."}[c]||"Sign-in didn't work. Please try again.");
 const remembered=()=>{try{return localStorage.getItem("qf-remember")!=="0"}catch(e){return true}};
 function render(){const u=AUTH.user;
