@@ -40,15 +40,19 @@ try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S={...S,
 function mig(){const t=S.settings;if(t.start==="2026-12-17"){t.start="2027-01-05";if(t.anchor&&t.anchor<"2027-01-05")t.anchor=""}}mig();
 let chat=[];try{chat=JSON.parse(localStorage.getItem("qf-chat")||"[]")||[]}catch(e){}
 let db=null,docRef=null,dbTimer=0;
+const AUTH={on:false,user:null,open:null,busy:false};
+ICO.user='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20.5c1.4-3.6 4.4-5.5 8-5.5s6.6 1.9 8 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function applyRemote(o,force){if(!o||(!force&&(o.updated||0)<=(S.updated||0)))return false;S={settings:{...DEF.settings,...(o.settings||{})},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(force?{}:S.focus||{}),...(o.focus||{})},rmg:{...(force?{}:S.rmg||{}),...(o.rmg||{})},ms:{...(force?{}:S.ms||{}),...(o.ms||{})},srs:{...(force?{}:S.srs||{}),...(o.srs||{})},deck:o.deck||(force?[]:S.deck)||[],deckL:{...(force?{}:S.deckL||{}),...(o.deckL||{})},mocks:o.mocks||(force?[]:S.mocks)||[],mm:o.mm||(force?[]:S.mm)||[],updated:o.updated||0};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof route==="function")route();return true}
+function stateOut(){return{settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},rmg:S.rmg||{},ms:S.ms||{},srs:S.srs||{},deck:S.deck||[],deckL:S.deckL||{},mocks:S.mocks||[],mm:S.mm||[],updated:S.updated}}
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},rmg:S.rmg||{},ms:S.ms||{},srs:S.srs||{},deck:S.deck||[],deckL:S.deckL||{},mocks:S.mocks||[],mm:S.mm||[],updated:S.updated}).catch(()=>{})},800)}}
+ if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set(stateOut()).catch(()=>{})},800)}}
 (async()=>{try{
  if(!self.claude?.use)return;
  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;
  const id=await u.id();if(!id)return;db=d;const ref=d.doc(`data/users/${id}/state`);
  const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
  docRef=ref;
- if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(S.focus||{}),...(o.focus||{})},rmg:{...(S.rmg||{}),...(o.rmg||{})},ms:{...(S.ms||{}),...(o.ms||{})},srs:{...(S.srs||{}),...(o.srs||{})},deck:o.deck||S.deck||[],deckL:{...(S.deckL||{}),...(o.deckL||{})},mocks:o.mocks||S.mocks||[],mm:o.mm||S.mm||[],updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
+ if(snap.exists)applyRemote(snap.data());
 }catch(e){}})();
 
 /* ---------- dates ---------- */
@@ -65,6 +69,12 @@ function cap(t,br){if(br.some(([a,b])=>t>=a&&t<=b))return[0,0];const w=new Date(
 /* ---------- units and tasks ---------- */
 const LT=[["watch","Watch the videos",.25],["learn","Work through intuition and maths",.3],["code","Run and change the code",.2],["probs","Do the practice questions",.25]];
 const MT=[["watch","Watch the videos",.2],["learn","Study the key ideas",.3],["probs","Do the interview questions",.2],["proj","Build the code project",.3]];
+function lifeHTML(id){const x=(typeof LIFE!=="undefined")&&LIFE[id];if(!x)return"";
+ return `<div class="life"><h4>Make it click</h4><div class="life-g">
+ <article class="lc fin"><span class="lk">In the markets</span>${x.fin}</article>
+ <article class="lc main"><span class="lk">In everyday life</span>${x.life}</article>
+ <article class="lc"><span class="lk">Quick analogy</span>${x.a2}</article>
+ <article class="lc"><span class="lk">Another way to see it</span>${x.a3}</article></div></div>`}
 function units(){
  const u=[],addL=(mid,stretch)=>MODLES[mid].forEach(l=>u.push({id:l.id,mod:mid,name:modShort(mid)+" "+l.n+": "+l.title,hours:l.hours,kind:"lesson",href:"#"+l.id,stretch}));
  addL("m01",false);
@@ -94,7 +104,7 @@ function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interv
 /* ---------- shell ---------- */
 const TABS=[["plan","Plan"],["roadmap","Roadmap"],["learn","Lessons"],["practice","Practice"],["map","Map"],["tutor","Tutor"]];
 function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";if(h==="roadmap")return"roadmap";if(h==="practice")return"practice";return"map"}
-function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="sr-open" type="button" aria-label="Search (Ctrl K)">${ICO.search}</button><button class="ibtn" id="pal-open" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
+function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools">${AUTH.on?`<button class="ibtn acct${AUTH.user?" in":""}" id="acct-open" type="button" aria-label="${AUTH.user?"Your account":"Sign in"}">${AUTH.user&&AUTH.user.photoURL?`<img src="${esc(AUTH.user.photoURL)}" alt="" referrerpolicy="no-referrer">`:AUTH.user?`<span class="ini">${esc((AUTH.user.displayName||AUTH.user.email||"?").trim()[0].toUpperCase())}</span>`:ICO.user}</button>`:""}<button class="ibtn" id="sr-open" type="button" aria-label="Search (Ctrl K)">${ICO.search}</button><button class="ibtn" id="pal-open" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
@@ -497,7 +507,7 @@ function lessonView(id){
  </div></header>
  <nav class="nav" aria-label="Lesson sections"><div class="scroll">${[["intuition","Intuition"],["maths","Maths"],l.sim?["see","See it"]:null,cells.length?["code","Code"]:null,["logic","Stats and ML"],["practice","Practice"],["watch","Watch"],["read","Read"]].filter(Boolean).map(([k,t])=>`<a href="#${id}/${k}" data-jump="${k}">${t}</a>`).join("")}</div></nav>
  <main class="band lesson"><div class="wrap">
- <section id="intuition"><h3>1. Intuition</h3><div class="two"><div>${l.intu}</div><div>${l.dia||""}</div></div></section>
+ <section id="intuition"><h3>1. Intuition</h3><div class="two"><div>${l.intu}</div><div>${l.dia||""}</div></div>${lifeHTML(l.id)}</section>
  <section id="maths"><h3>2. The maths</h3><div class="two"><div>${l.mathsL}</div><div>${l.mathsR}</div></div></section>
  ${l.sim?`<section id="see"><h3>3. See it working</h3><p>${l.simIntro||""}</p><div id="simroot">${SIMS[l.sim].html()}</div></section>`:""}
  ${cells.length?`<section id="code"><h3>${l.sim?4:3}. Code</h3><p>Each cell runs real Python with NumPy in this page. The first run loads Python, which takes a few seconds. Edit anything and run it again. If Python won't load on your device, copy a cell into Colab.</p>${cells.map(([cid,[h,p]])=>cellHTML(cid,h,p)).join("")}</section>`:""}
@@ -655,6 +665,7 @@ function palRender(){const cur=document.documentElement.dataset.pal;palEl.innerH
 palEl.addEventListener("click",e=>{const b=e.target.closest("[data-pal]");if(!b)return;applyPal(b.dataset.pal);palRender()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!palEl.hidden){palEl.hidden=true;const o=$("pal-open");if(o)o.setAttribute("aria-expanded","false")}});
 $("tabs").addEventListener("click",e=>{
+ if(e.target.closest("#acct-open")){palEl.hidden=true;tmEl.hidden=true;if(AUTH.open)AUTH.open();return}
  if(e.target.closest("#theme-tg")){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);document.dispatchEvent(new Event("themechange"))}
  if(e.target.closest("#sr-open")){srOpen();return}
  if(e.target.closest("#pal-open")){palEl.hidden=!palEl.hidden;if(!palEl.hidden){tmEl.hidden=true;palRender()}e.target.closest("#pal-open").setAttribute("aria-expanded",String(!palEl.hidden))}

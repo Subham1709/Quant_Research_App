@@ -15,6 +15,17 @@ It's one static page. Open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8000
 ```
 
+## Sign-in (optional)
+
+The Vercel copy can let each person sign in with Google, or with an email and password, and keep their own progress. It uses Firebase's free plan.
+
+1. Create a Firebase project at console.firebase.google.com (Analytics can stay off).
+2. Authentication: Get started, then turn on **Google** and **Email/Password**. Under Settings, Authorized domains, add your Vercel domain.
+3. Firestore Database: create a database in production mode, then paste `firestore.rules` into its Rules tab and publish.
+4. Project settings, Your apps: add a Web app and copy its config into `auth-config.js`.
+
+Each person's progress is the document `users/{uid}` in Firestore, with their name, email and last active time. The project owner can see every document in the Firebase console; nobody can see anyone else's from the app.
+
 ## Build
 
 The page is built from `src/` and `data/`:
