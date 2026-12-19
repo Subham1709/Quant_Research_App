@@ -17,7 +17,10 @@ const VIEW=$("view");
 const TKEY="qf-theme";
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(TKEY,t)}catch(e){}}
 applyTheme((()=>{try{return localStorage.getItem(TKEY)}catch(e){return null}})()||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
-const ICO={sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
+const PALS=[["ocean","Ocean","#0a2540","#8fd3ff","#ff5c8a"],["emerald","Emerald","#052e2b","#6ee7c8","#ffcf5c"],["royal","Royal","#1a1650","#a8b4ff","#ff7ac6"],["sunset","Sunset","#2d0f2a","#ffb38a","#ffd166"],["graphite","Graphite","#14171c","#7cc4ff","#ff8a3d"]];
+function applyPal(p){document.documentElement.dataset.pal=p;try{localStorage.setItem("qf-pal",p)}catch(e){}}
+applyPal((()=>{try{return localStorage.getItem("qf-pal")}catch(e){return null}})()||"ocean");
+const ICO={pal:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15" cy="7.8" r="1.4" fill="currentColor"/></svg>',sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
 
 /* ---------- state ---------- */
 const KEY="qf-state-v2";
@@ -81,7 +84,7 @@ function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interv
 /* ---------- shell ---------- */
 const TABS=[["plan","Plan"],["learn","Lessons"],["map","Map"],["tutor","Tutor"]];
 function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";return"map"}
-function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
+function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="pal-open" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
@@ -433,7 +436,12 @@ tmEl.addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)re
  if(a==="mode"){const md=TMODES.find(x=>x[0]===b.dataset.k);const m=tmElapsedFocus();if(m>=1){focusLog(m);TM.msg=Math.floor(m)+" minutes logged."}Object.assign(TM,{len:md[2],mode:md[3],left:md[2]*60e3,end:0})}
  tmSave();tmRender()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!tmEl.hidden){tmEl.hidden=true;const o=$("tmr-open");if(o)o.setAttribute("aria-expanded","false")}});
+const palEl=document.createElement("aside");palEl.className="pal";palEl.hidden=true;palEl.setAttribute("aria-label","Colour palette");document.body.appendChild(palEl);
+function palRender(){const cur=document.documentElement.dataset.pal;palEl.innerHTML=`<b>Colour palette</b>${PALS.map(([k,n,a,b,c])=>`<button type="button" data-pal="${k}" aria-pressed="${cur===k}"><span class="sw" style="background:${a}"><i style="background:${b}"></i><u style="background:${c}"></u></span>${n}</button>`).join("")}`}
+palEl.addEventListener("click",e=>{const b=e.target.closest("[data-pal]");if(!b)return;applyPal(b.dataset.pal);palRender()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!palEl.hidden){palEl.hidden=true;const o=$("pal-open");if(o)o.setAttribute("aria-expanded","false")}});
 $("tabs").addEventListener("click",e=>{
  if(e.target.closest("#theme-tg")){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);document.dispatchEvent(new Event("themechange"))}
- if(e.target.closest("#tmr-open")){tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
+ if(e.target.closest("#pal-open")){palEl.hidden=!palEl.hidden;if(!palEl.hidden){tmEl.hidden=true;palRender()}e.target.closest("#pal-open").setAttribute("aria-expanded",String(!palEl.hidden))}
+ if(e.target.closest("#tmr-open")){palEl.hidden=true;tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
 route();

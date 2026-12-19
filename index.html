@@ -206,10 +206,16 @@ details.q summary::marker{color:var(--acc)}
 .lab{color:var(--acc)}
 :root:not([data-theme=light]) .lab{color:light-dark(#1767d4,#6cc5cf)}
 
+/* palettes */
+:root,:root[data-pal=ocean]{--sea:#0a2540;--sea2:#0f3157;--sea3:#16406b;--sky:#8fd3ff;--pink:#ff5c8a;--mint:#7ee0b5;--linkL:#0b5fcc;--hotL:#d6245a}
+:root[data-pal=emerald]{--sea:#052e2b;--sea2:#0a403b;--sea3:#10544d;--sky:#6ee7c8;--pink:#ffcf5c;--mint:#a7f3a0;--linkL:#0f7a66;--hotL:#a16207}
+:root[data-pal=royal]{--sea:#1a1650;--sea2:#241f6b;--sea3:#2f2a85;--sky:#a8b4ff;--pink:#ff7ac6;--mint:#8fe3d0;--linkL:#4338ca;--hotL:#be1f7a}
+:root[data-pal=sunset]{--sea:#2d0f2a;--sea2:#3f1739;--sea3:#52204b;--sky:#ffb38a;--pink:#ffd166;--mint:#9ee6c8;--linkL:#c2410c;--hotL:#a8551a}
+:root[data-pal=graphite]{--sea:#14171c;--sea2:#1d222a;--sea3:#283039;--sky:#7cc4ff;--pink:#ff8a3d;--mint:#8be0a4;--linkL:#1d5fd6;--hotL:#c2410c}
 /* ===== v4 design system: Atlas palette, Hanken Grotesk, restrained motion ===== */
-:root{--sea:#0a2540;--sea2:#0f3157;--sea3:#16406b;--sky:#8fd3ff;--pink:#ff5c8a;--mint:#7ee0b5;--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
-:root[data-theme=light]{color-scheme:light;--bg:#ffffff;--bg2:#f6f9fc;--panel:#ffffff;--panel2:#f6f9fc;--ink:#0a2540;--soft:#4f6177;--faint:#8898aa;--line:#e3e8ee;--code:#f6f9fc;--blue:#0b5fcc;--acc:#0a2540;--acc2:#d6245a;--hi:#d6245a;--btn:#0a2540;--btnink:#ffffff;--dia1:#1767d4;--dia2:#e0336a;--shadow:0 1px 2px rgba(10,37,64,.06),0 4px 14px rgba(10,37,64,.06);--shadow2:0 2px 4px rgba(10,37,64,.06),0 14px 32px rgba(10,37,64,.12)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#061a2e;--bg2:#08213a;--panel:#0b2643;--panel2:#0e2d4f;--ink:#eef4fa;--soft:#a7b8cc;--faint:#7d91a8;--line:#1b3a5c;--code:#071d33;--blue:#8fd3ff;--acc:#8fd3ff;--acc2:#ff7aa0;--hi:#ff7aa0;--btn:#8fd3ff;--btnink:#0a2540;--dia1:#5aa9ff;--dia2:#ff6f98;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);--shadow2:0 2px 4px rgba(0,0,0,.3),0 16px 36px rgba(0,0,0,.4)}
+:root{--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme=light]{color-scheme:light;--bg:color-mix(in srgb,var(--sky) 5%,#ffffff);--bg2:color-mix(in srgb,var(--sky) 11%,#ffffff);--panel:#ffffff;--panel2:color-mix(in srgb,var(--sky) 8%,#ffffff);--ink:color-mix(in srgb,var(--sea) 92%,#000);--soft:color-mix(in srgb,var(--sea) 62%,#8899aa);--faint:#7d8ea3;--line:color-mix(in srgb,var(--sky) 22%,#e6eaf0);--code:color-mix(in srgb,var(--sky) 7%,#f8fafc);--blue:var(--linkL);--acc:var(--sea);--acc2:var(--hotL);--hi:var(--hotL);--btn:var(--sea);--btnink:#ffffff;--shadow:0 1px 2px rgba(10,37,64,.06),0 4px 14px color-mix(in srgb,var(--sea) 8%,transparent);--shadow2:0 2px 4px rgba(10,37,64,.06),0 14px 32px color-mix(in srgb,var(--sea) 16%,transparent)}
+:root[data-theme=dark]{color-scheme:dark;--bg:color-mix(in srgb,var(--sea) 78%,#000);--bg2:color-mix(in srgb,var(--sea) 92%,#000);--panel:var(--sea);--panel2:var(--sea2);--ink:#f1f5fa;--soft:color-mix(in srgb,var(--sky) 30%,#b4bfcc);--faint:color-mix(in srgb,var(--sky) 20%,#8492a3);--line:color-mix(in srgb,var(--sky) 16%,var(--sea2));--code:color-mix(in srgb,var(--sea) 70%,#000);--blue:var(--sky);--acc:var(--sky);--acc2:var(--pink);--hi:var(--pink);--btn:var(--sky);--btnink:var(--sea);--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);--shadow2:0 2px 4px rgba(0,0,0,.3),0 16px 36px rgba(0,0,0,.4)}
 html{scroll-padding-top:80px}
 body{background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"ss01","tnum" 0;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
 h1,h2,h3,h4{font-family:"Hanken Grotesk",system-ui,sans-serif;color:inherit;letter-spacing:-.015em}
@@ -235,7 +241,7 @@ code,pre,textarea,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 #tmr-mini:empty{display:none}
 #tmr-mini{color:var(--hi)}
 /* hero bands: one deep field in both themes */
-.top{background:var(--sea)!important;color:#fff;position:relative;overflow:hidden}
+.top{background:radial-gradient(900px 420px at 88% -20%,color-mix(in srgb,var(--sky) 26%,transparent),transparent 62%),radial-gradient(760px 380px at -5% 115%,color-mix(in srgb,var(--pink) 20%,transparent),transparent 60%),var(--sea)!important;color:#fff;position:relative;overflow:hidden}
 .top>.wrap{position:relative;z-index:1}
 .top h1{color:#fff;margin-bottom:.25em}
 .top p,.top .lede{color:#b9c9db;font-size:18px;max-width:62ch}
@@ -377,6 +383,18 @@ input[type=range]{accent-color:var(--sky)}
 @media (prefers-reduced-motion:reduce){#view.enter *,#view.enter>main,.tmr{animation:none!important}.units a:hover,.node:hover,.vids li:hover{transform:none}}
 .tmr-ring.focus .arc{stroke:var(--acc)}.tmr-ring.break .arc{stroke:var(--acc2)}
 .route .ax span.first{transform:none}
+.top p,.top .lede,.top .cards>div,.top .count div{color:color-mix(in srgb,var(--sky) 28%,#c9d4df)!important}
+.top .cards b.bad{color:var(--pink)!important}
+.pal{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:68px;z-index:51;width:min(300px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow2);animation:pop .2s var(--ease);transform-origin:100% 0}
+.pal[hidden]{display:none}
+.pal b{display:block;font:600 15px "Hanken Grotesk",sans-serif;margin:0 4px 10px}
+.pal button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 10px;border-radius:12px;border:1px solid transparent;background:none;color:var(--ink);font:500 15px "Hanken Grotesk",sans-serif;cursor:pointer;text-align:left}
+.pal button:hover{background:var(--bg2)}
+.pal button[aria-pressed=true]{border-color:var(--acc);background:var(--bg2)}
+.pal .sw{width:44px;height:28px;border-radius:8px;flex:none;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.pal .sw i,.pal .sw u{position:absolute;bottom:5px;width:10px;height:10px;border-radius:50%}
+.pal .sw i{left:7px}.pal .sw u{left:21px}
+@media(max-width:600px){.pal{top:auto;bottom:max(12px,env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -10141,7 +10159,10 @@ const VIEW=$("view");
 const TKEY="qf-theme";
 function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(TKEY,t)}catch(e){}}
 applyTheme((()=>{try{return localStorage.getItem(TKEY)}catch(e){return null}})()||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
-const ICO={sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
+const PALS=[["ocean","Ocean","#0a2540","#8fd3ff","#ff5c8a"],["emerald","Emerald","#052e2b","#6ee7c8","#ffcf5c"],["royal","Royal","#1a1650","#a8b4ff","#ff7ac6"],["sunset","Sunset","#2d0f2a","#ffb38a","#ffd166"],["graphite","Graphite","#14171c","#7cc4ff","#ff8a3d"]];
+function applyPal(p){document.documentElement.dataset.pal=p;try{localStorage.setItem("qf-pal",p)}catch(e){}}
+applyPal((()=>{try{return localStorage.getItem("qf-pal")}catch(e){return null}})()||"ocean");
+const ICO={pal:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15" cy="7.8" r="1.4" fill="currentColor"/></svg>',sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
 
 /* ---------- state ---------- */
 const KEY="qf-state-v2";
@@ -10205,7 +10226,7 @@ function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interv
 /* ---------- shell ---------- */
 const TABS=[["plan","Plan"],["learn","Lessons"],["map","Map"],["tutor","Tutor"]];
 function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";return"map"}
-function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
+function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="pal-open" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
@@ -10557,9 +10578,14 @@ tmEl.addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)re
  if(a==="mode"){const md=TMODES.find(x=>x[0]===b.dataset.k);const m=tmElapsedFocus();if(m>=1){focusLog(m);TM.msg=Math.floor(m)+" minutes logged."}Object.assign(TM,{len:md[2],mode:md[3],left:md[2]*60e3,end:0})}
  tmSave();tmRender()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!tmEl.hidden){tmEl.hidden=true;const o=$("tmr-open");if(o)o.setAttribute("aria-expanded","false")}});
+const palEl=document.createElement("aside");palEl.className="pal";palEl.hidden=true;palEl.setAttribute("aria-label","Colour palette");document.body.appendChild(palEl);
+function palRender(){const cur=document.documentElement.dataset.pal;palEl.innerHTML=`<b>Colour palette</b>${PALS.map(([k,n,a,b,c])=>`<button type="button" data-pal="${k}" aria-pressed="${cur===k}"><span class="sw" style="background:${a}"><i style="background:${b}"></i><u style="background:${c}"></u></span>${n}</button>`).join("")}`}
+palEl.addEventListener("click",e=>{const b=e.target.closest("[data-pal]");if(!b)return;applyPal(b.dataset.pal);palRender()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!palEl.hidden){palEl.hidden=true;const o=$("pal-open");if(o)o.setAttribute("aria-expanded","false")}});
 $("tabs").addEventListener("click",e=>{
  if(e.target.closest("#theme-tg")){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);document.dispatchEvent(new Event("themechange"))}
- if(e.target.closest("#tmr-open")){tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
+ if(e.target.closest("#pal-open")){palEl.hidden=!palEl.hidden;if(!palEl.hidden){tmEl.hidden=true;palRender()}e.target.closest("#pal-open").setAttribute("aria-expanded",String(!palEl.hidden))}
+ if(e.target.closest("#tmr-open")){palEl.hidden=true;tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
 route();
 
 })();
