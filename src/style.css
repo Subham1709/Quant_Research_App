@@ -510,3 +510,11 @@ input[type=range]{accent-color:var(--sky)}
 .ac-me b{display:block;font-size:16px}.ac-me span{font-size:13px;color:var(--soft)}
 
 .acct-pop .btn.ac-link{margin-top:10px;background:none;font-size:14px}
+
+/* sign-in gate */
+body.gated{overflow:hidden}
+body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color-mix(in srgb,var(--bg,#0f1115) 78%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.acct-pop.gate{top:50%;left:50%;right:auto;transform:translate(-50%,-50%);z-index:99;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:26px;animation:none}
+.ac-brand{display:flex;align-items:center;gap:10px;font:600 15px "Hanken Grotesk",sans-serif;margin-bottom:18px}
+.ac-logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--sky,#7cc4ff) 50%,var(--pink,#ff8a3d) 50%)}
+.acct-pop.gate .ac-h{font-size:22px}
