@@ -205,6 +205,105 @@ details.q summary::marker{color:var(--acc)}
 .box{border-left-color:var(--acc)}
 .lab{color:var(--acc)}
 :root:not([data-theme=light]) .lab{color:light-dark(#0f766e,#6cc5cf)}
+
+/* ===== v3 look: day and night themes, depth and motion ===== */
+:root[data-theme=dark]{color-scheme:dark;--bg:#060b16;--panel:#0e1729;--panel2:#131f38;--ink:#e8eefb;--soft:#9db0cf;--line:#1f2f4d;--code:#0a1322;--blue:#6fd3ff;--acc:#14b8a6;--acc2:#fbbf24;--hi:#fbbf24;--glow:rgba(45,212,191,.35);--band:#0a1426;--bandsoft:#b6c5e4;--hero:linear-gradient(120deg,#05303f 0%,#13286e 48%,#3c1772 100%);--simbg:linear-gradient(145deg,#0a2236 0%,#161e57 100%);--shadow:0 12px 32px rgba(0,0,0,.45);--shadow2:0 22px 48px rgba(0,0,0,.55)}
+:root[data-theme=light]{color-scheme:light;--bg:#edf2fa;--panel:#ffffff;--panel2:#f5f8ff;--ink:#0f1c33;--soft:#4b5b77;--line:#d6dfed;--code:#eef2f9;--blue:#0b5fc2;--acc:#0d9488;--acc2:#b45309;--hi:#f59e0b;--glow:rgba(13,148,136,.28);--band:#12305a;--bandsoft:rgba(255,255,255,.88);--hero:linear-gradient(120deg,#0d9488 0%,#2563eb 55%,#7c3aed 100%);--simbg:linear-gradient(145deg,#0c2a44 0%,#1d2a6b 100%);--shadow:0 10px 26px rgba(30,52,96,.13);--shadow2:0 22px 44px rgba(30,52,96,.22)}
+body{transition:background-color .4s ease,color .4s ease}
+:root[data-theme=dark] body{background:radial-gradient(1100px 620px at 8% -8%,rgba(45,212,191,.13),transparent 60%),radial-gradient(900px 560px at 100% 0%,rgba(129,140,248,.15),transparent 62%),var(--bg) fixed}
+:root[data-theme=light] body{background:radial-gradient(1100px 620px at 0% -8%,rgba(13,148,136,.11),transparent 60%),radial-gradient(900px 560px at 100% 0%,rgba(124,58,237,.10),transparent 62%),var(--bg) fixed}
+/* hero bands */
+.top{background:var(--hero)!important;position:relative;overflow:hidden;color:#fff}
+.top::before,.top::after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px)}
+.top::before{width:460px;height:460px;right:-120px;top:-180px;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 66%);animation:orb 14s ease-in-out infinite}
+.top::after{width:360px;height:360px;left:-120px;bottom:-200px;background:radial-gradient(circle,rgba(45,212,191,.28),transparent 66%);animation:orb 18s ease-in-out infinite reverse}
+.top>.wrap{position:relative;z-index:1}
+.top h1{background:linear-gradient(90deg,#ffffff 0%,#c7f9f1 45%,#fde68a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.top .kicker{color:#fde68a!important;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+.top p,.top .lede{color:rgba(255,255,255,.86)}
+@keyframes orb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,30px) scale(1.12)}}
+/* glass tab bar */
+.tabs{background:color-mix(in srgb,var(--panel) 70%,transparent)!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid var(--line)!important;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.tabs .brand{background:linear-gradient(90deg,var(--acc),#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.tabs a{color:var(--soft)!important;transition:transform .2s ease,background .2s ease,color .2s}
+.tabs a:hover{color:var(--ink)!important;transform:translateY(-1px)}
+.tabs a[aria-current=page]{background:linear-gradient(135deg,#14b8a6,#6366f1)!important;color:#fff!important;box-shadow:0 8px 22px var(--glow)}
+.tabs .tools{margin-left:auto;display:flex;gap:6px;align-items:center}
+.ibtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;min-width:40px;justify-content:center;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font:600 14px "Red Hat Mono",monospace;transition:transform .2s ease,box-shadow .2s ease}
+.ibtn:hover{transform:translateY(-2px) rotate(-4deg);box-shadow:0 8px 20px var(--glow)}
+#tmr-mini:empty{display:none}
+#tmr-mini{color:var(--acc)}
+/* surfaces with depth */
+.cards>div,.tasks,.cell,details.q,.vids li,.detail,.log,.units a,.node{box-shadow:var(--shadow)}
+.cards>div,.units a,.nodes .node,.vids li,.stats div{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,border-color .25s;will-change:transform}
+.cards>div:hover,.units a:hover,.nodes .node:hover,.vids li:hover{--ty:-5px;box-shadow:var(--shadow2),0 0 0 1px var(--glow)}
+.cards>div,.units a,.vids li{position:relative;overflow:hidden}
+.cards>div::after,.units a::after,.vids li::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.12),transparent 60%);opacity:0;transition:opacity .25s}
+.cards>div:hover::after,.units a:hover::after,.vids li:hover::after{opacity:1}
+.top .cards>div{background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.2)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:rgba(255,255,255,.84)!important}
+.top .cards b{color:#fff!important}
+.top .cards b.good{color:#86efac!important}.top .cards b.bad{color:#fde68a!important}
+.units a,.node{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.units a small{color:var(--soft)!important}.units a .n,.node .n{color:var(--acc)!important}
+.units a.done{border-color:#22c55e!important}
+.node[aria-current=true]{border-color:var(--hi)!important;box-shadow:0 0 0 3px rgba(251,191,36,.35),var(--shadow2)}
+.cards>div,.tasks,.cell,details.q,.log,.detail{border-color:var(--line)}
+.pbar{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.pbar i{background:linear-gradient(90deg,#22c55e,#14b8a6,#6366f1);background-size:200% 100%;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.btn{transition:transform .18s ease,box-shadow .18s ease,filter .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.pri{background:linear-gradient(135deg,#14b8a6,#6366f1)!important;border:0!important;color:#fff!important;box-shadow:0 8px 22px var(--glow)}
+.chip{transition:transform .18s ease,background .18s}.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed=true]{background:linear-gradient(135deg,#14b8a6,#6366f1);color:#fff;border-color:transparent}
+h2{background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 55%,var(--acc) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top h2,.sim h2,.grow h2{background:none;color:inherit}
+/* simulations */
+.sim{background:var(--simbg)!important;box-shadow:var(--shadow2);border:1px solid rgba(129,140,248,.25)}
+.charts svg{background:linear-gradient(160deg,#081a2c,#121a46)!important;box-shadow:inset 0 0 0 1px rgba(129,140,248,.18)}
+.stats div{background:rgba(255,255,255,.06)!important;border:1px solid rgba(129,140,248,.2)}
+.seg .btn{border-color:rgba(255,255,255,.25)!important}
+.seg .btn[aria-pressed=true]{background:linear-gradient(135deg,#2dd4bf,#818cf8)!important;color:#08121f!important;border-color:transparent!important}
+.grow{background:var(--band)!important}
+.cell pre.out{background:#081324}
+/* page and card entrances */
+@keyframes viewIn{from{opacity:0;transform:perspective(1400px) rotateX(7deg) translateY(30px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:perspective(900px) rotateX(-14deg) translateY(18px) scale(.97)}to{opacity:1;transform:perspective(900px)}}
+#view.enter{animation:viewIn .6s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:50% 0}
+#view.enter .cards>div,#view.enter .units>a,#view.enter .nodes>.node,#view.enter .vids>li,#view.enter .lesson section,#view.enter .tasks li{animation:popIn .65s cubic-bezier(.2,.8,.2,1) backwards}
+#view.enter :is(.cards>div,.units>a,.nodes>.node,.vids>li,.tasks li):nth-child(2){animation-delay:.05s}
+#view.enter :is(.cards>div,.units>a,.nodes>.node,.vids>li,.tasks li):nth-child(3){animation-delay:.1s}
+#view.enter :is(.cards>div,.units>a,.nodes>.node,.vids>li,.tasks li):nth-child(4){animation-delay:.15s}
+#view.enter :is(.cards>div,.units>a,.nodes>.node,.vids>li,.tasks li):nth-child(5){animation-delay:.2s}
+#view.enter :is(.cards>div,.units>a,.nodes>.node,.vids>li,.tasks li):nth-child(6){animation-delay:.25s}
+#view.enter :is(.cards>div,.units>a,.nodes>.node,.vids>li,.tasks li):nth-child(n+7){animation-delay:.3s}
+/* study timer */
+.tmr{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 90px);overflow-y:auto;background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:20px;padding:14px 16px 16px;box-shadow:var(--shadow2),0 0 0 1px var(--glow);animation:tmrIn .45s cubic-bezier(.2,.8,.2,1);transform-origin:100% 100%}
+.tmr[hidden]{display:none}
+@keyframes tmrIn{from{opacity:0;transform:perspective(900px) rotateX(18deg) rotateY(-12deg) translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+.tmr-head{display:flex;justify-content:space-between;align-items:center;font:700 17px "Red Hat Display",sans-serif}
+.tmr-modes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.tmr-modes .chip{min-height:32px;padding:4px 10px;font-size:13px}
+.tmr-ring{position:relative;width:180px;height:180px;margin:6px auto}
+.tmr-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tmr-ring .trk{fill:none;stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:10}
+.tmr-ring .arc{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .9s linear;filter:drop-shadow(0 0 8px rgba(45,212,191,.55))}
+.tmr-ring.break .arc{filter:drop-shadow(0 0 8px rgba(251,191,36,.55))}
+.tmr-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tmr-time span{font:700 40px/1 "Red Hat Mono",monospace;letter-spacing:-.02em}
+.tmr-time small{color:var(--soft);font-size:13px;margin-top:4px}
+.tmr-what{text-align:center;font-size:13.5px;color:var(--soft);margin:2px 0 6px}
+.tmr-btns{justify-content:center}
+.tmr-msg{text-align:center;font-size:14px;color:var(--acc);margin:4px 0}
+.tmr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tmr-stats div{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12.5px;color:var(--soft)}
+.tmr-stats b{display:block;font:700 16px "Red Hat Display",sans-serif;color:var(--ink)}
+.tmr-week{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:12px}
+.tmr-week span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.tmr-week i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#2dd4bf,#6366f1)}
+.tmr-week em{font-style:normal;font-size:11px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){#view.enter,#view.enter *,.tmr,.top::before,.top::after,.pbar i{animation:none!important}.cards>div,.units a,.nodes .node,.vids li,.stats div{transform:none!important}}
 </style>
 </head>
 <body>
@@ -9965,6 +10064,11 @@ const ALLLES=Object.values(MODLES).flat();
 const LES=Object.fromEntries(ALLLES.map(l=>[l.id,l]));
 const modShort=mid=>mid==="m01"?"Probability":byId[mid].name;
 const VIEW=$("view");
+/* ---------- day and night mode ---------- */
+const TKEY="qf-theme";
+function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(TKEY,t)}catch(e){}}
+applyTheme((()=>{try{return localStorage.getItem(TKEY)}catch(e){return null}})()||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
+const ICO={sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
 
 /* ---------- state ---------- */
 const KEY="qf-state-v2";
@@ -9975,14 +10079,14 @@ function mig(){const t=S.settings;if(t.start==="2026-12-17"){t.start="2027-01-05
 let chat=[];try{chat=JSON.parse(localStorage.getItem("qf-chat")||"[]")||[]}catch(e){}
 let db=null,docRef=null,dbTimer=0;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,updated:S.updated}).catch(()=>{})},800)}}
+ if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},updated:S.updated}).catch(()=>{})},800)}}
 (async()=>{try{
  if(!self.claude?.use)return;
  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;
  const id=await u.id();if(!id)return;db=d;const ref=d.doc(`data/users/${id}/state`);
  const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
  docRef=ref;
- if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
+ if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(S.focus||{}),...(o.focus||{})},updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
 }catch(e){}})();
 
 /* ---------- dates ---------- */
@@ -10028,13 +10132,14 @@ function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interv
 /* ---------- shell ---------- */
 const TABS=[["plan","Plan"],["learn","Lessons"],["map","Map"],["tutor","Tutor"]];
 function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";return"map"}
-function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}</div>`}
+function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
  const h=location.hash.slice(1).split("/")[0];shell(h);
  if(LES[h])lessonView(h);else if(h.startsWith("ov-")&&byId[h.slice(3)])overviewView(h.slice(3));else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
  renderMath(VIEW);
+ VIEW.classList.remove("enter");void VIEW.offsetWidth;VIEW.classList.add("enter");
 }
 function renderMath(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false})}catch(e){}}}
 addEventListener("hashchange",()=>{route();if(!location.hash.includes("/"))scrollTo(0,0)});
@@ -10064,6 +10169,7 @@ function planView(){
  <div>Done so far<b>${Math.round(doneH)} of ${Math.round(totalH)} h</b><div class="pbar"><i style="width:${(100*doneH/totalH).toFixed(1)}%"></i></div></div>
  <div>Pace<b class="${late.length?"bad":"good"}">${late.length?late.length+" behind":"On pace"}</b>${late.length?"about "+fmtH(late.reduce((a,t)=>a+t.hours,0))+" to catch up":"nothing overdue"}</div>
  <div>Main track<b>${weekly.toFixed(1)} h a week</b>plus ${Math.round((5*st.ivwd+2*st.ivwe)/60*10)/10} h of interview practice</div>
+ <div>Focused this week<b>${fmtMin(focusStats().week)}</b>${focusStats().today?fmtMin(focusStats().today)+" today":"start the timer to log time"}${focusStats().streak>1?" · "+focusStats().streak+"-day streak":""}</div>
  </div></div></header>
  <main class="band"><div class="wrap">
  ${late.length||lateIv.length?`<h2>Overdue</h2><ul class="tasks">${late.map(t=>taskLi(t)).join("")}${lateIv.map(w=>ivLi(w)).join("")}</ul>`:""}
@@ -10318,6 +10424,61 @@ async function send(){
  finally{ctl=null;saveChat();drawLog();if($("tstop")){$("tstop").hidden=true;if($("tmsg").textContent!=="The tutor wasn't allowed to run.")$("tsend").disabled=false}}
 }
 
+/* ---------- study timer ---------- */
+const TMK="qf-timer",TMODES=[["f25","Focus 25",25,"focus"],["f50","Focus 50",50,"focus"],["f90","Deep work 90",90,"focus"],["b5","Break 5",5,"break"],["b15","Break 15",15,"break"]];
+let TM={len:25,mode:"focus",end:0,left:25*60e3,what:"",msg:""};
+try{Object.assign(TM,JSON.parse(localStorage.getItem(TMK)||"{}"))}catch(e){}
+const tmSave=()=>{try{localStorage.setItem(TMK,JSON.stringify(TM))}catch(e){}};
+function tmLeft(){return TM.end?Math.max(0,TM.end-Date.now()):TM.left}
+function mmss(ms){const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+const fmtMin=m=>m>=60?(Math.floor(m/60)+" h "+(m%60?Math.round(m%60)+" min":"")).trim():Math.round(m)+" min";
+function focusLog(min){min=Math.floor(min);if(min<1)return;const d=todayISO();S.focus=S.focus||{};S.focus[d]=(S.focus[d]||0)+min;save()}
+function focusStats(){const f=S.focus||{},td=todayISO();let week=0;for(let i=0;i<7;i++)week+=f[iso(D(td)-i*DAY)]||0;let i=f[td]>0?0:1,streak=0;while(f[iso(D(td)-i*DAY)]>0){streak++;i++}
+ const days=[];for(let k=6;k>=0;k--){const d=iso(D(td)-k*DAY);days.push([d,f[d]||0])}return{today:f[td]||0,week,streak,days}}
+function tmElapsedFocus(){return TM.mode==="focus"?(TM.len*60e3-tmLeft())/60e3:0}
+function beep(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,0.25,0.5].forEach((t,i)=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(0.0001,A.currentTime+t);g.gain.exponentialRampToValueAtTime(0.25,A.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,A.currentTime+t+0.22);o.start(A.currentTime+t);o.stop(A.currentTime+t+0.25)})}catch(e){}}
+const tmEl=document.createElement("aside");tmEl.className="tmr";tmEl.hidden=true;tmEl.setAttribute("aria-label","Study timer");document.body.appendChild(tmEl);
+function tmRender(){
+ const fs=focusStats(),mx=Math.max(60,...fs.days.map(d=>d[1])),running=!!TM.end,h=location.hash.slice(1).split("/")[0];
+ const here=LES[h]?LES[h].title:"";
+ tmEl.innerHTML=`<div class="tmr-head"><b>Study timer</b><button class="ibtn" data-tm="close" type="button" aria-label="Close timer">✕</button></div>
+ <div class="tmr-modes">${TMODES.map(([k,t,l,m])=>`<button type="button" class="chip" data-tm="mode" data-k="${k}" aria-pressed="${TM.len===l&&TM.mode===m}">${t}</button>`).join("")}</div>
+ <div class="tmr-ring ${TM.mode}"><svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#818cf8"/></linearGradient><linearGradient id="tmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs><circle cx="80" cy="80" r="68" class="trk"/><circle cx="80" cy="80" r="68" class="arc" id="tm-arc" stroke="url(#${TM.mode==="focus"?"tmg":"tmb"})"/></svg>
+ <div class="tmr-time"><span id="tm-time">${mmss(tmLeft())}</span><small>${TM.mode==="focus"?"focus":"break"}${running?"":" · paused"}</small></div></div>
+ ${TM.what||here?`<p class="tmr-what">${esc(TM.what&&running?TM.what:here||TM.what)}</p>`:""}
+ <div class="row tmr-btns"><button type="button" class="btn pri" data-tm="go">${running?"Pause":tmLeft()<TM.len*60e3?"Resume":"Start"}</button><button type="button" class="btn" data-tm="plus">+5 min</button><button type="button" class="btn" data-tm="reset">Reset</button></div>
+ ${TM.msg?`<p class="tmr-msg" role="status">${esc(TM.msg)}</p>`:""}
+ <div class="tmr-stats"><div><b>${fmtMin(fs.today)}</b>today</div><div><b>${fmtMin(fs.week)}</b>last 7 days</div><div><b>${fs.streak}</b>day streak</div></div>
+ <div class="tmr-week" aria-label="Focused minutes over the last 7 days">${fs.days.map(([d,m])=>`<span title="${nice(d)}: ${Math.round(m)} min"><i style="height:${(6+94*m/mx).toFixed(0)}%"></i><em>${nice(d).slice(0,2)}</em></span>`).join("")}</div>`;
+ tmTick(true)}
+function tmTick(silent){
+ if(TM.end&&Date.now()>=TM.end){
+  if(TM.mode==="focus"){focusLog(TM.len);TM.msg=`Nice work: ${TM.len} minutes logged. Take a 5-minute break.`;Object.assign(TM,{mode:"break",len:5,left:5*60e3,end:0})}
+  else{TM.msg="Break over. Ready for the next focus block?";Object.assign(TM,{mode:"focus",len:25,left:25*60e3,end:0})}
+  tmSave();beep();if(!tmEl.hidden)tmRender();if(location.hash.slice(1)==="plan"||!location.hash)route()}
+ const left=tmLeft(),tot=TM.len*60e3,arc=$("tm-arc"),C=2*Math.PI*68;
+ if(arc){arc.style.strokeDasharray=C.toFixed(1);arc.style.strokeDashoffset=(C*(1-left/tot)).toFixed(1)}
+ const t=$("tm-time");if(t)t.textContent=mmss(left);
+ const mini=$("tmr-mini");if(mini)mini.textContent=TM.end?mmss(left):"";
+ document.title=TM.end?`${mmss(left)} ${TM.mode==="focus"?"focus":"break"} · Quant finance curriculum`:"Quant finance curriculum";
+}
+setInterval(()=>tmTick(),1000);
+tmEl.addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)return;const a=b.dataset.tm;TM.msg="";
+ if(a==="close"){tmEl.hidden=true;const o=$("tmr-open");if(o){o.setAttribute("aria-expanded","false");o.focus()}return}
+ if(a==="go"){if(TM.end){TM.left=tmLeft();TM.end=0}else{const h=location.hash.slice(1).split("/")[0];TM.what=LES[h]?LES[h].title:TM.what;TM.end=Date.now()+TM.left}}
+ if(a==="plus"){TM.len+=5;if(TM.end)TM.end+=5*60e3;else TM.left+=5*60e3}
+ if(a==="reset"){const m=tmElapsedFocus();if(m>=1){focusLog(m);TM.msg=Math.floor(m)+" minutes logged."}TM.left=TM.len*60e3;TM.end=0}
+ if(a==="mode"){const md=TMODES.find(x=>x[0]===b.dataset.k);const m=tmElapsedFocus();if(m>=1){focusLog(m);TM.msg=Math.floor(m)+" minutes logged."}Object.assign(TM,{len:md[2],mode:md[3],left:md[2]*60e3,end:0})}
+ tmSave();tmRender()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!tmEl.hidden){tmEl.hidden=true;const o=$("tmr-open");if(o)o.setAttribute("aria-expanded","false")}});
+$("tabs").addEventListener("click",e=>{
+ if(e.target.closest("#theme-tg")){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);document.dispatchEvent(new Event("themechange"))}
+ if(e.target.closest("#tmr-open")){tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
+/* ---------- 3D tilt on cards ---------- */
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const TILT=".cards>div,.units>a,.nodes>.node,.vids>li,.stats>div";let cur=null;
+ document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(TILT);if(cur&&cur!==el){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry")}cur=el;if(!el)return;
+  const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty("--ry",(x*12).toFixed(2)+"deg");el.style.setProperty("--rx",(-y*12).toFixed(2)+"deg");el.style.setProperty("--mx",((x+.5)*100).toFixed(0)+"%");el.style.setProperty("--my",((y+.5)*100).toFixed(0)+"%")},{passive:true});
+ document.addEventListener("pointerleave",()=>{if(cur){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry");cur=null}})}
 route();
 
 })();

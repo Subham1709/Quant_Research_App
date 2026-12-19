@@ -13,6 +13,11 @@ const ALLLES=Object.values(MODLES).flat();
 const LES=Object.fromEntries(ALLLES.map(l=>[l.id,l]));
 const modShort=mid=>mid==="m01"?"Probability":byId[mid].name;
 const VIEW=$("view");
+/* ---------- day and night mode ---------- */
+const TKEY="qf-theme";
+function applyTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(TKEY,t)}catch(e){}}
+applyTheme((()=>{try{return localStorage.getItem(TKEY)}catch(e){return null}})()||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
+const ICO={sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
 
 /* ---------- state ---------- */
 const KEY="qf-state-v2";
@@ -23,14 +28,14 @@ function mig(){const t=S.settings;if(t.start==="2026-12-17"){t.start="2027-01-05
 let chat=[];try{chat=JSON.parse(localStorage.getItem("qf-chat")||"[]")||[]}catch(e){}
 let db=null,docRef=null,dbTimer=0;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,updated:S.updated}).catch(()=>{})},800)}}
+ if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},updated:S.updated}).catch(()=>{})},800)}}
 (async()=>{try{
  if(!self.claude?.use)return;
  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;
  const id=await u.id();if(!id)return;db=d;const ref=d.doc(`data/users/${id}/state`);
  const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
  docRef=ref;
- if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
+ if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(S.focus||{}),...(o.focus||{})},updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
 }catch(e){}})();
 
 /* ---------- dates ---------- */
@@ -76,13 +81,14 @@ function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interv
 /* ---------- shell ---------- */
 const TABS=[["plan","Plan"],["learn","Lessons"],["map","Map"],["tutor","Tutor"]];
 function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";return"map"}
-function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}</div>`}
+function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
  const h=location.hash.slice(1).split("/")[0];shell(h);
  if(LES[h])lessonView(h);else if(h.startsWith("ov-")&&byId[h.slice(3)])overviewView(h.slice(3));else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
  renderMath(VIEW);
+ VIEW.classList.remove("enter");void VIEW.offsetWidth;VIEW.classList.add("enter");
 }
 function renderMath(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false})}catch(e){}}}
 addEventListener("hashchange",()=>{route();if(!location.hash.includes("/"))scrollTo(0,0)});
@@ -112,6 +118,7 @@ function planView(){
  <div>Done so far<b>${Math.round(doneH)} of ${Math.round(totalH)} h</b><div class="pbar"><i style="width:${(100*doneH/totalH).toFixed(1)}%"></i></div></div>
  <div>Pace<b class="${late.length?"bad":"good"}">${late.length?late.length+" behind":"On pace"}</b>${late.length?"about "+fmtH(late.reduce((a,t)=>a+t.hours,0))+" to catch up":"nothing overdue"}</div>
  <div>Main track<b>${weekly.toFixed(1)} h a week</b>plus ${Math.round((5*st.ivwd+2*st.ivwe)/60*10)/10} h of interview practice</div>
+ <div>Focused this week<b>${fmtMin(focusStats().week)}</b>${focusStats().today?fmtMin(focusStats().today)+" today":"start the timer to log time"}${focusStats().streak>1?" · "+focusStats().streak+"-day streak":""}</div>
  </div></div></header>
  <main class="band"><div class="wrap">
  ${late.length||lateIv.length?`<h2>Overdue</h2><ul class="tasks">${late.map(t=>taskLi(t)).join("")}${lateIv.map(w=>ivLi(w)).join("")}</ul>`:""}
@@ -366,4 +373,59 @@ async function send(){
  finally{ctl=null;saveChat();drawLog();if($("tstop")){$("tstop").hidden=true;if($("tmsg").textContent!=="The tutor wasn't allowed to run.")$("tsend").disabled=false}}
 }
 
+/* ---------- study timer ---------- */
+const TMK="qf-timer",TMODES=[["f25","Focus 25",25,"focus"],["f50","Focus 50",50,"focus"],["f90","Deep work 90",90,"focus"],["b5","Break 5",5,"break"],["b15","Break 15",15,"break"]];
+let TM={len:25,mode:"focus",end:0,left:25*60e3,what:"",msg:""};
+try{Object.assign(TM,JSON.parse(localStorage.getItem(TMK)||"{}"))}catch(e){}
+const tmSave=()=>{try{localStorage.setItem(TMK,JSON.stringify(TM))}catch(e){}};
+function tmLeft(){return TM.end?Math.max(0,TM.end-Date.now()):TM.left}
+function mmss(ms){const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+const fmtMin=m=>m>=60?(Math.floor(m/60)+" h "+(m%60?Math.round(m%60)+" min":"")).trim():Math.round(m)+" min";
+function focusLog(min){min=Math.floor(min);if(min<1)return;const d=todayISO();S.focus=S.focus||{};S.focus[d]=(S.focus[d]||0)+min;save()}
+function focusStats(){const f=S.focus||{},td=todayISO();let week=0;for(let i=0;i<7;i++)week+=f[iso(D(td)-i*DAY)]||0;let i=f[td]>0?0:1,streak=0;while(f[iso(D(td)-i*DAY)]>0){streak++;i++}
+ const days=[];for(let k=6;k>=0;k--){const d=iso(D(td)-k*DAY);days.push([d,f[d]||0])}return{today:f[td]||0,week,streak,days}}
+function tmElapsedFocus(){return TM.mode==="focus"?(TM.len*60e3-tmLeft())/60e3:0}
+function beep(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,0.25,0.5].forEach((t,i)=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(0.0001,A.currentTime+t);g.gain.exponentialRampToValueAtTime(0.25,A.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,A.currentTime+t+0.22);o.start(A.currentTime+t);o.stop(A.currentTime+t+0.25)})}catch(e){}}
+const tmEl=document.createElement("aside");tmEl.className="tmr";tmEl.hidden=true;tmEl.setAttribute("aria-label","Study timer");document.body.appendChild(tmEl);
+function tmRender(){
+ const fs=focusStats(),mx=Math.max(60,...fs.days.map(d=>d[1])),running=!!TM.end,h=location.hash.slice(1).split("/")[0];
+ const here=LES[h]?LES[h].title:"";
+ tmEl.innerHTML=`<div class="tmr-head"><b>Study timer</b><button class="ibtn" data-tm="close" type="button" aria-label="Close timer">✕</button></div>
+ <div class="tmr-modes">${TMODES.map(([k,t,l,m])=>`<button type="button" class="chip" data-tm="mode" data-k="${k}" aria-pressed="${TM.len===l&&TM.mode===m}">${t}</button>`).join("")}</div>
+ <div class="tmr-ring ${TM.mode}"><svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#818cf8"/></linearGradient><linearGradient id="tmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs><circle cx="80" cy="80" r="68" class="trk"/><circle cx="80" cy="80" r="68" class="arc" id="tm-arc" stroke="url(#${TM.mode==="focus"?"tmg":"tmb"})"/></svg>
+ <div class="tmr-time"><span id="tm-time">${mmss(tmLeft())}</span><small>${TM.mode==="focus"?"focus":"break"}${running?"":" · paused"}</small></div></div>
+ ${TM.what||here?`<p class="tmr-what">${esc(TM.what&&running?TM.what:here||TM.what)}</p>`:""}
+ <div class="row tmr-btns"><button type="button" class="btn pri" data-tm="go">${running?"Pause":tmLeft()<TM.len*60e3?"Resume":"Start"}</button><button type="button" class="btn" data-tm="plus">+5 min</button><button type="button" class="btn" data-tm="reset">Reset</button></div>
+ ${TM.msg?`<p class="tmr-msg" role="status">${esc(TM.msg)}</p>`:""}
+ <div class="tmr-stats"><div><b>${fmtMin(fs.today)}</b>today</div><div><b>${fmtMin(fs.week)}</b>last 7 days</div><div><b>${fs.streak}</b>day streak</div></div>
+ <div class="tmr-week" aria-label="Focused minutes over the last 7 days">${fs.days.map(([d,m])=>`<span title="${nice(d)}: ${Math.round(m)} min"><i style="height:${(6+94*m/mx).toFixed(0)}%"></i><em>${nice(d).slice(0,2)}</em></span>`).join("")}</div>`;
+ tmTick(true)}
+function tmTick(silent){
+ if(TM.end&&Date.now()>=TM.end){
+  if(TM.mode==="focus"){focusLog(TM.len);TM.msg=`Nice work: ${TM.len} minutes logged. Take a 5-minute break.`;Object.assign(TM,{mode:"break",len:5,left:5*60e3,end:0})}
+  else{TM.msg="Break over. Ready for the next focus block?";Object.assign(TM,{mode:"focus",len:25,left:25*60e3,end:0})}
+  tmSave();beep();if(!tmEl.hidden)tmRender();if(location.hash.slice(1)==="plan"||!location.hash)route()}
+ const left=tmLeft(),tot=TM.len*60e3,arc=$("tm-arc"),C=2*Math.PI*68;
+ if(arc){arc.style.strokeDasharray=C.toFixed(1);arc.style.strokeDashoffset=(C*(1-left/tot)).toFixed(1)}
+ const t=$("tm-time");if(t)t.textContent=mmss(left);
+ const mini=$("tmr-mini");if(mini)mini.textContent=TM.end?mmss(left):"";
+ document.title=TM.end?`${mmss(left)} ${TM.mode==="focus"?"focus":"break"} · Quant finance curriculum`:"Quant finance curriculum";
+}
+setInterval(()=>tmTick(),1000);
+tmEl.addEventListener("click",e=>{const b=e.target.closest("[data-tm]");if(!b)return;const a=b.dataset.tm;TM.msg="";
+ if(a==="close"){tmEl.hidden=true;const o=$("tmr-open");if(o){o.setAttribute("aria-expanded","false");o.focus()}return}
+ if(a==="go"){if(TM.end){TM.left=tmLeft();TM.end=0}else{const h=location.hash.slice(1).split("/")[0];TM.what=LES[h]?LES[h].title:TM.what;TM.end=Date.now()+TM.left}}
+ if(a==="plus"){TM.len+=5;if(TM.end)TM.end+=5*60e3;else TM.left+=5*60e3}
+ if(a==="reset"){const m=tmElapsedFocus();if(m>=1){focusLog(m);TM.msg=Math.floor(m)+" minutes logged."}TM.left=TM.len*60e3;TM.end=0}
+ if(a==="mode"){const md=TMODES.find(x=>x[0]===b.dataset.k);const m=tmElapsedFocus();if(m>=1){focusLog(m);TM.msg=Math.floor(m)+" minutes logged."}Object.assign(TM,{len:md[2],mode:md[3],left:md[2]*60e3,end:0})}
+ tmSave();tmRender()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!tmEl.hidden){tmEl.hidden=true;const o=$("tmr-open");if(o)o.setAttribute("aria-expanded","false")}});
+$("tabs").addEventListener("click",e=>{
+ if(e.target.closest("#theme-tg")){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);document.dispatchEvent(new Event("themechange"))}
+ if(e.target.closest("#tmr-open")){tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
+/* ---------- 3D tilt on cards ---------- */
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const TILT=".cards>div,.units>a,.nodes>.node,.vids>li,.stats>div";let cur=null;
+ document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(TILT);if(cur&&cur!==el){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry")}cur=el;if(!el)return;
+  const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty("--ry",(x*12).toFixed(2)+"deg");el.style.setProperty("--rx",(-y*12).toFixed(2)+"deg");el.style.setProperty("--mx",((x+.5)*100).toFixed(0)+"%");el.style.setProperty("--my",((y+.5)*100).toFixed(0)+"%")},{passive:true});
+ document.addEventListener("pointerleave",()=>{if(cur){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry");cur=null}})}
 route();
