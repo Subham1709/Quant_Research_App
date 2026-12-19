@@ -31,14 +31,14 @@ function mig(){const t=S.settings;if(t.start==="2026-12-17"){t.start="2027-01-05
 let chat=[];try{chat=JSON.parse(localStorage.getItem("qf-chat")||"[]")||[]}catch(e){}
 let db=null,docRef=null,dbTimer=0;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},updated:S.updated}).catch(()=>{})},800)}}
+ if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},rmg:S.rmg||{},updated:S.updated}).catch(()=>{})},800)}}
 (async()=>{try{
  if(!self.claude?.use)return;
  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;
  const id=await u.id();if(!id)return;db=d;const ref=d.doc(`data/users/${id}/state`);
  const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
  docRef=ref;
- if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(S.focus||{}),...(o.focus||{})},updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
+ if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(S.focus||{}),...(o.focus||{})},rmg:{...(S.rmg||{}),...(o.rmg||{})},updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
 }catch(e){}})();
 
 /* ---------- dates ---------- */
@@ -82,14 +82,14 @@ const PZ=["counting and combinatorics","conditional probability and Bayes","expe
 function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interview week ${w+1}: ${DSA[w%DSA.length]} from the NeetCode 150 list, 6 puzzles on ${PZ[w%PZ.length]}, and 10 minutes of mental maths a day`}}
 
 /* ---------- shell ---------- */
-const TABS=[["plan","Plan"],["learn","Lessons"],["map","Map"],["tutor","Tutor"]];
-function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";return"map"}
+const TABS=[["plan","Plan"],["roadmap","Roadmap"],["learn","Lessons"],["map","Map"],["tutor","Tutor"]];
+function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";if(h==="roadmap")return"roadmap";return"map"}
 function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="pal-open" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
  const h=location.hash.slice(1).split("/")[0];shell(h);
- if(LES[h])lessonView(h);else if(h.startsWith("ov-")&&byId[h.slice(3)])overviewView(h.slice(3));else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
+ if(LES[h])lessonView(h);else if(h.startsWith("ov-")&&byId[h.slice(3)])overviewView(h.slice(3));else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="roadmap")roadmapView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
  renderMath(VIEW);
  VIEW.classList.remove("enter");void VIEW.offsetWidth;VIEW.classList.add("enter");
 }
@@ -117,6 +117,62 @@ function routeHTML(P,td){
  return`<figure class="route" aria-label="Your route: each module's dates from start to finish"><div class="ax">${months.filter(([p,l,f])=>f||p>7).map(([p,l,f])=>`<span class="${f?"first":""}" style="left:${p.toFixed(2)}%">${l}</span>`).join("")}</div>
  <div class="rows">${mods.map(m=>{const l=pos(m.from),w=Math.max(0.8,pos(m.due)-l);return`<a class="rr" href="#${m.mod}" title="${esc(m.name)}: ${nice(m.from)} to ${nice(m.due)}, ${Math.round(m.h)} h"><span class="rl">${esc(m.name)}</span><span class="rt"><i class="${m.stretch?"stretch":""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"><b style="width:${m.h?(100*m.d/m.h).toFixed(0):0}%"></b></i></span></a>`}).join("")}</div>
  ${today}<div class="mk tg" style="--p:${(D("2027-06-15")-t0)/W}"><em>15 Jun target</em></div></figure>`}
+/* ---------- roadmap ---------- */
+const RM_LEVELS=[
+ ["Level 1","Foundations",["m01","m04","m03","m02"],["Solve probability brainteasers on expectation, conditioning and Markov chains against the clock","Write clean NumPy and pandas code to load, clean and simulate market data","Estimate a strategy's mean return with a confidence interval and test it properly","Explain PCA and least squares through eigenvectors and projections"]],
+ ["Level 2","Pricing core",["m05","m06","m07","m12"],["Price forwards and options by no-arbitrage and replication","Apply Itô's lemma and derive the Black–Scholes equation","Compute the Greeks and delta-hedge an option book","Fit ARMA and GARCH models and test for stationarity"]],
+ ["Level 3","Data, portfolios and markets",["m14","m16","m17","m21","m08"],["Build a leak-free ML pipeline with walk-forward validation","Construct mean-variance and factor portfolios with risk limits","Explain order books, market impact and optimal execution","Price options by trees, finite differences and Monte Carlo"]],
+ ["Level 4","Research ready",["m09","m11","m13","m18"],["Model implied volatility smiles and stochastic volatility","Measure VaR, expected shortfall and credit risk","Tell causal effects from correlations in market data","Take an alpha idea from hypothesis to a cost-aware backtest"]],
+ ["Stretch","Specialist depth",["m10","m15"],["Build yield curves and hedge rate risk with factor hedges","Train, regularise and honestly validate a neural network"]]];
+const RM_W=1120;let rmZ=0;
+function modSpan(P,mid){let f=null,e=null,h=0,d=0;P.units.filter(u=>u.mod===mid).forEach(u=>{(u.tasks||[]).forEach(t=>{if(!f||t.from<f)f=t.from;if(!e||t.due>e)e=t.due});h+=u.hours;d+=u.doneH||0});return{f,e,h,d}}
+function rmCard(P,mid,side,td){
+ const m=byId[mid],ls=MODLES[mid]||[],done=ls.filter(l=>lessonDone(l.id)).length,sp=modSpan(P,mid),cur=sp.f&&sp.f<=td&&sp.e>=td;
+ return`<div class="rm-card t${m.t}${cur?" cur":""}${done===ls.length&&ls.length?" ok":""}" data-side="${side}" data-mid="${mid}">
+ <div class="rm-h"><span>${esc(m.name)}</span><em>${done}/${ls.length}</em></div>
+ <ul>${ls.map(l=>`<li class="${lessonDone(l.id)?"ok":""}"><a href="#${l.id}">${esc(l.title)}</a></li>`).join("")}</ul>
+ <a class="rm-go" href="#ov-${mid}">${sp.f?`${nice(sp.f).slice(4)} to ${nice(sp.e).slice(4)} · `:""}Open module</a></div>`}
+function roadmapView(){
+ const P=plan(),td=todayISO(),G=S.rmg||{};
+ const allL=RM_LEVELS.flatMap(l=>l[2]).flatMap(mid=>MODLES[mid]||[]),doneL=allL.filter(l=>lessonDone(l.id)).length,allG=RM_LEVELS.reduce((a,l)=>a+l[3].length,0),doneG=Object.values(G).filter(Boolean).length;
+ const lvSpan=mods=>{let f=null,e=null;mods.forEach(mid=>{const s=modSpan(P,mid);if(s.f&&(!f||s.f<f))f=s.f;if(s.e&&(!e||s.e>e))e=s.e});return f?`${nice(f).slice(4)} to ${nice(e).slice(4)}`:"switch on stretch modules to schedule"};
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
+ <h1>Your quant roadmap</h1>
+ <p class="lede">The whole route on one map: four levels and a stretch, each with the modules to learn and what you should be able to do at the end. Click any lesson to open it, and tick the goals as you reach them.</p>
+ <div class="cards"><div>Lessons done<b>${doneL} of ${allL.length}</b></div><div>Goals reached<b>${doneG} of ${allG}</b></div><div>Every week<b>Interview track</b>puzzles and DSA alongside</div></div></div></header>
+ <main class="band rm-band"><div class="wrap">
+ <div class="rm-bar"><button type="button" class="ibtn" data-z="in" aria-label="Zoom in">+</button><button type="button" class="ibtn" data-z="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-z="fit">Fit to screen</button><span class="small">Drag to move around. Zoom in to read on a phone.</span></div>
+ <div class="rm-view" id="rmv"><div class="rm-size" id="rms"><div class="rm-canvas" id="rmc" style="width:${RM_W}px">
+ <svg class="rm-lines" id="rml" aria-hidden="true"></svg>
+ <div class="rm-top"><div class="rm-title" id="rm-start">Start: ${niceY(S.settings.start)}</div>
+ <div class="rm-lane"><div class="rm-lh">Every week, alongside</div>${["m19","m20"].map(mid=>`<a href="#ov-${mid}">${esc(byId[mid].name)}</a>`).join("")}<span class="small">Weekly tasks on the Plan page</span></div></div>
+ ${RM_LEVELS.map(([lv,name,mods,goals],i)=>{const L=mods.filter((_,j)=>j%2===0),R=mods.filter((_,j)=>j%2===1);
+  return`<section class="rm-level${lv==="Stretch"?" st":""}" data-lv="${i}">
+  <div class="rm-col l">${L.map(m=>rmCard(P,m,"l",td)).join("")}</div>
+  <div class="rm-mid"><div class="rm-node" id="rmn${i}"><b>${lv}</b>${esc(name)}<small>${lvSpan(mods)}</small></div></div>
+  <div class="rm-col r">${R.map(m=>rmCard(P,m,"r",td)).join("")}</div>
+  <div class="rm-goals" id="rmg${i}"><div class="rm-gh">At the end of ${lv==="Stretch"?"the stretch":lv.toLowerCase()} you can</div>${goals.map((g,k)=>{const id=i+"-"+k;return`<label><input type="checkbox" data-goal="${id}" ${G[id]?"checked":""}><span>${esc(g)}</span></label>`}).join("")}</div>
+  </section>`}).join("")}
+ <div class="rm-end" id="rm-end"><b>15 June 2027</b>Interview ready</div>
+ </div></div></div></div></main>`;
+ const view=$("rmv"),size=$("rms"),can=$("rmc"),svg=$("rml");
+ const fit=()=>Math.min(1,(view.clientWidth-2)/RM_W);
+ const setZ=z=>{rmZ=Math.max(0.3,Math.min(1.6,z));can.style.transform=`scale(${rmZ})`;size.style.width=(RM_W*rmZ)+"px";size.style.height=(can.offsetHeight*rmZ)+"px"};
+ const draw=()=>{const cr=can.getBoundingClientRect(),z=rmZ||1,box=el=>{const r=el.getBoundingClientRect();return{x:(r.left-cr.left)/z,y:(r.top-cr.top)/z,w:r.width/z,h:r.height/z}};
+  svg.setAttribute("width",RM_W);svg.setAttribute("height",can.offsetHeight);let p="";
+  const spine=[$("rm-start"),...RM_LEVELS.flatMap((_,i)=>[$("rmn"+i),$("rmg"+i)]),$("rm-end")].map(box);
+  for(let i=0;i<spine.length-1;i++){const a=spine[i],b=spine[i+1],x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y;p+=`<path class="sp" d="M${x1},${y1} C${x1},${(y1+y2)/2} ${x2},${(y1+y2)/2} ${x2},${y2}"/>`}
+  RM_LEVELS.forEach((_,i)=>{const n=box($("rmn"+i));can.querySelectorAll(`.rm-level[data-lv="${i}"] .rm-card`).forEach(c=>{const b=box(c),left=c.dataset.side==="l",x1=left?n.x:n.x+n.w,y1=n.y+n.h/2,x2=left?b.x+b.w:b.x,y2=b.y+22,mx=(x1+x2)/2;
+   p+=`<path class="br t${byId[c.dataset.mid].t}${i===4?" st":""}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`})});
+  svg.innerHTML=p};
+ setZ(rmZ||fit());draw();
+ const ro=new ResizeObserver(()=>{size.style.height=(can.offsetHeight*rmZ)+"px";draw()});ro.observe(can);cleanup.push(()=>ro.disconnect());
+ VIEW.querySelector(".rm-bar").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;const k=b.dataset.z;setZ(k==="in"?rmZ*1.2:k==="out"?rmZ/1.2:fit());draw()});
+ let drag=null;view.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.target.closest("a,input,label,button"))return;drag={x:e.clientX,y:e.clientY,l:view.scrollLeft,t:view.scrollTop};view.classList.add("drag")});
+ const mv=e=>{if(!drag)return;view.scrollLeft=drag.l-(e.clientX-drag.x);view.scrollTop=drag.t-(e.clientY-drag.y)},up=()=>{drag=null;view.classList.remove("drag")};
+ addEventListener("pointermove",mv);addEventListener("pointerup",up);cleanup.push(()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up)});
+ VIEW.querySelectorAll("[data-goal]").forEach(c=>c.addEventListener("change",()=>{S.rmg=S.rmg||{};if(c.checked)S.rmg[c.dataset.goal]=1;else delete S.rmg[c.dataset.goal];save();const n=Object.values(S.rmg).filter(Boolean).length;const b=VIEW.querySelectorAll(".cards b")[1];if(b)b.textContent=n+" of "+allG}));
+}
 /* ---------- plan view ---------- */
 function planView(){
  const P=plan(),td=todayISO(),open=P.tasks.filter(t=>!t.done),core=P.units.filter(u=>!u.stretch);
