@@ -33,7 +33,7 @@ const pageRaw=k=>`<!DOCTYPE html>
 <body>
 <nav class="tabs" id="tabs" aria-label="Main"></nav>
 <div id="view"></div>
-<footer class="band grow"><div class="wrap"><p class="small" style="color:var(--bandsoft)">Progress saves in this browser${k==="art"?" and, when you're signed in to Claude, to your account":""}. Use Export on the Plan tab to move it to another device.</p></div></footer>
+<footer class="band grow"><div class="wrap"><p class="small" style="color:var(--bandsoft)">${k==="art"?"Progress saves in this browser and, when you're signed in to Claude, to your account. Use Export on the Plan tab to move it to another device.":"Your progress saves to your account once you sign in, so it follows you to any device."}</p></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>

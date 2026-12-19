@@ -496,29 +496,29 @@ input[type=range]{accent-color:var(--sky)}
 .life-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .lc{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);position:relative}
 .lc p{margin:0 0 .6em}.lc p:last-child{margin-bottom:0}
-.lc .lk{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sea);margin-bottom:8px}
-.lc.fin{border-color:color-mix(in srgb,var(--sea) 40%,var(--line))}
+.lc .lk{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
+.lc.fin{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
 .lc.main{grid-row:span 2}
 @media(max-width:760px){.life-g{grid-template-columns:1fr}.lc.main{grid-row:auto}}
 
 /* account */
 .ibtn.acct img,.ibtn.acct .ini{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;object-fit:cover}
-.ibtn.acct .ini,.ac-me .ini{background:var(--sea);color:#fff;font:600 13px "Hanken Grotesk",sans-serif}
+.ibtn.acct .ini,.ac-me .ini{background:var(--btn);color:var(--btnink);font:600 13px "Hanken Grotesk",sans-serif}
 .acct-pop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:68px;z-index:52;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow2);animation:pop .2s var(--ease);transform-origin:100% 0}
 .acct-pop[hidden]{display:none}
 .acct-pop .ac-h{display:block;font:600 17px "Hanken Grotesk",sans-serif;margin-bottom:4px}
 .acct-pop .ac-note{font-size:14px;color:var(--soft);margin:0 0 14px}
 .acct-pop .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
-.acct-pop .btn.pri{background:var(--sea);border-color:var(--sea);color:#fff;margin-top:6px}
+.acct-pop .btn.pri{margin-top:6px}
 .acct-pop .btn[disabled]{opacity:.6;cursor:wait}
 .ac-or{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13px;color:var(--soft)}
 .ac-or:before,.ac-or:after{content:"";flex:1;height:1px;background:var(--line)}
 .acct-pop form label{display:block;font-size:13px;font-weight:600;margin-bottom:10px}
 .acct-pop form input:not([type=checkbox]){display:block;width:100%;margin-top:5px;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2,var(--panel));color:var(--ink);font:400 15px "Hanken Grotesk",sans-serif;box-sizing:border-box}
-.acct-pop form input:focus{outline:2px solid var(--sea);outline-offset:1px}
+.acct-pop form input:focus{outline:2px solid var(--acc);outline-offset:1px}
 .acct-pop .ac-rem{display:flex;align-items:center;gap:8px;font-weight:500}
-.acct-pop .ac-rem input{width:18px;height:18px;accent-color:var(--sea)}
-.ac-err{color:#e5484d;font-size:14px;margin:4px 0 8px}.ac-ok{color:var(--sea);font-size:14px;margin:4px 0 8px}
+.acct-pop .ac-rem input{width:18px;height:18px;accent-color:var(--acc)}
+.ac-err{color:#e5484d;font-size:14px;margin:4px 0 8px}.ac-ok{color:var(--acc);font-size:14px;margin:4px 0 8px}
 .ac-links{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}
 .ac-me{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .ac-me img,.ac-me .ini{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;object-fit:cover;font-size:17px}
@@ -540,15 +540,15 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
 .conf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px}
 .conf button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;min-height:64px}
 .conf button b{display:block;font-size:15px;margin-bottom:2px}.conf button span{font-size:13px;color:var(--soft)}
-.conf button:hover{border-color:color-mix(in srgb,var(--sea) 50%,var(--line))}
-.conf button[aria-pressed="true"]{border-color:var(--sea);background:color-mix(in srgb,var(--sea) 14%,var(--panel))}
+.conf button:hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.conf button[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel))}
 .lnotes{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:12px 14px;font:400 15px/1.55 "Hanken Grotesk",sans-serif;resize:vertical;min-height:110px}
-.lnotes:focus{outline:2px solid var(--sea);outline-offset:1px}
+.lnotes:focus{outline:2px solid var(--acc);outline-offset:1px}
 @media(max-width:640px){.conf{grid-template-columns:1fr}}
 .cont{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:6px 0 26px}
-.cont-go{position:relative;display:block;border:1px solid color-mix(in srgb,var(--sea) 45%,var(--line));border-radius:16px;padding:16px 48px 16px 18px;background:color-mix(in srgb,var(--sea) 9%,var(--panel));color:var(--ink);text-decoration:none}
+.cont-go{position:relative;display:block;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:16px;padding:16px 48px 16px 18px;background:color-mix(in srgb,var(--acc) 9%,var(--panel));color:var(--ink);text-decoration:none}
 .cont-go b{display:block;font-size:18px;margin:2px 0}.cont-go span{color:var(--soft)}
-.cont-go i{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-style:normal;font-size:22px;color:var(--sea);transition:transform .2s var(--ease,ease)}
+.cont-go i{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-style:normal;font-size:22px;color:var(--acc);transition:transform .2s var(--ease,ease)}
 .cont-go:hover i{transform:translate(4px,-50%)}
 .cont-rev{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel)}
 .cont-rev .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cont-rev .chip{text-decoration:none}
@@ -557,8 +557,8 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
 .rh-stats b{display:block;font-size:24px;color:var(--ink);font-family:"Hanken Grotesk",sans-serif}
 .rh-grid{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:4px}
 .rh-grid i{border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
-.rh-grid i.l1{background:color-mix(in srgb,var(--sea) 30%,transparent)}.rh-grid i.l2{background:color-mix(in srgb,var(--sea) 55%,transparent)}
-.rh-grid i.l3{background:color-mix(in srgb,var(--sea) 80%,transparent)}.rh-grid i.l4{background:var(--sea)}
+.rh-grid i.l1{background:color-mix(in srgb,var(--acc) 30%,transparent)}.rh-grid i.l2{background:color-mix(in srgb,var(--acc) 55%,transparent)}
+.rh-grid i.l3{background:color-mix(in srgb,var(--acc) 80%,transparent)}.rh-grid i.l4{background:var(--acc)}
 /* route chart: marker labels sit on their own row above the month axis */
 .route{padding-top:48px}
 .route .ax{top:22px}
@@ -569,7 +569,7 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
 <body>
 <nav class="tabs" id="tabs" aria-label="Main"></nav>
 <div id="view"></div>
-<footer class="band grow"><div class="wrap"><p class="small" style="color:var(--bandsoft)">Progress saves in this browser. Use Export on the Plan tab to move it to another device.</p></div></footer>
+<footer class="band grow"><div class="wrap"><p class="small" style="color:var(--bandsoft)">Your progress saves to your account once you sign in, so it follows you to any device.</p></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>
