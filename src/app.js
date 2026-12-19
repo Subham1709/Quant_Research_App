@@ -102,6 +102,18 @@ const fmtH=h=>h>=1?(+h.toFixed(1))+" h":Math.round(h*60)+" min";
 function toggleTask(id,on){if(on)S.done[id]=todayISO();else delete S.done[id];save()}
 VIEW.addEventListener("change",e=>{const c=e.target.closest("[data-task]");if(c){toggleTask(c.dataset.task,c.checked);const y=scrollY;route();scrollTo(0,y)}});
 
+/* ---------- route chart ---------- */
+function routeHTML(P,td){
+ const mods=[];P.units.forEach(u=>{if(!u.tasks||!u.tasks.length)return;const f=u.tasks.reduce((a,t)=>t.from<a?t.from:a,u.tasks[0].from),e=u.tasks.reduce((a,t)=>t.due>a?t.due:a,u.tasks[0].due);
+  let m=mods.find(x=>x.mod===u.mod);if(!m){m={mod:u.mod,name:modShort(u.mod),from:f,due:e,h:0,d:0,stretch:!!u.stretch};mods.push(m)}if(f<m.from)m.from=f;if(e>m.due)m.due=e;m.h+=u.hours;m.d+=u.doneH||0});
+ if(!mods.length)return"";
+ const t0=D(mods.reduce((a,m)=>m.from<a?m.from:a,mods[0].from)),last=mods.reduce((a,m)=>m.due>a?m.due:a,mods[0].due),t1=Math.max(D(last),D("2027-06-15"))+10*DAY,W=t1-t0,pos=x=>Math.max(0,Math.min(100,100*(D(x)-t0)/W));
+ const months=[];const d0=new Date(t0);for(let y=d0.getUTCFullYear(),m=d0.getUTCMonth()+1;;m++){if(m>11){m=0;y++}const t=Date.UTC(y,m,1);if(t>t1)break;months.push([100*(t-t0)/W,new Date(t).toLocaleDateString("en-GB",{month:"short",timeZone:"UTC"})])}
+ months.unshift([0,new Date(t0).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}),1]);
+ const today=D(td)>=t0&&D(td)<=t1?`<div class="mk" style="--p:${(D(td)-t0)/W}"><em>Today</em></div>`:"";
+ return`<figure class="route" aria-label="Your route: each module's dates from start to finish"><div class="ax">${months.filter(([p,l,f])=>f||p>7).map(([p,l,f])=>`<span class="${f?"first":""}" style="left:${p.toFixed(2)}%">${l}</span>`).join("")}</div>
+ <div class="rows">${mods.map(m=>{const l=pos(m.from),w=Math.max(0.8,pos(m.due)-l);return`<a class="rr" href="#${m.mod}" title="${esc(m.name)}: ${nice(m.from)} to ${nice(m.due)}, ${Math.round(m.h)} h"><span class="rl">${esc(m.name)}</span><span class="rt"><i class="${m.stretch?"stretch":""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"><b style="width:${m.h?(100*m.d/m.h).toFixed(0):0}%"></b></i></span></a>`}).join("")}</div>
+ ${today}<div class="mk tg" style="--p:${(D("2027-06-15")-t0)/W}"><em>15 Jun target</em></div></figure>`}
 /* ---------- plan view ---------- */
 function planView(){
  const P=plan(),td=todayISO(),open=P.tasks.filter(t=>!t.done),core=P.units.filter(u=>!u.stretch);
@@ -111,10 +123,11 @@ function planView(){
  const lateIv=P.iv.filter(w=>!w.done&&w.due<td);
  const st=S.settings,weekly=(5*(st.wd-st.ivwd/60)+2*(st.we-st.ivwe/60));
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
- <div class="kicker">Your study plan</div><h1>Plan</h1>
- <p class="lede">Every lesson and module is split into tasks with due dates, filled in order into your weekly hours. Tick tasks as you finish them. If you fall behind, re-plan from today and the dates move.</p>
+ <h1>${late.length?`${late.length} task${late.length>1?"s":""} behind. Catch up and the plan holds.`:D(coreEnd)<=D("2027-06-15")?`On course to finish the core by ${niceY(coreEnd)}`:`The core runs past your 15 June target`}</h1>
+ <p class="lede">${td<st.start?`Your plan starts on ${niceY(st.start)}. `:""}Every lesson is split into dated tasks that fit your weekly hours. Tick them off as you go; if you fall behind, the dates move.</p>
+ ${routeHTML(P,td)}
  <div class="cards">
- <div>Core finishes<b>${niceY(coreEnd)}</b>${D(coreEnd)<=D("2027-06-15")?"before your 15 June 2027 target":"after 15 June 2027: add hours or drop a module"}</div>
+ <div>Days to your target<b>${Math.max(0,Math.round((D("2027-06-15")-D(td))/DAY))}</b>${D(coreEnd)<=D("2027-06-15")?Math.round((D("2027-06-15")-D(coreEnd))/DAY)+" days of slack after the core":"add hours or drop a module"}</div>
  <div>Done so far<b>${Math.round(doneH)} of ${Math.round(totalH)} h</b><div class="pbar"><i style="width:${(100*doneH/totalH).toFixed(1)}%"></i></div></div>
  <div>Pace<b class="${late.length?"bad":"good"}">${late.length?late.length+" behind":"On pace"}</b>${late.length?"about "+fmtH(late.reduce((a,t)=>a+t.hours,0))+" to catch up":"nothing overdue"}</div>
  <div>Main track<b>${weekly.toFixed(1)} h a week</b>plus ${Math.round((5*st.ivwd+2*st.ivwe)/60*10)/10} h of interview practice</div>
@@ -215,7 +228,7 @@ function learnView(){
  <p class="lede">Each lesson has intuition, maths, a live demo, runnable Python, the stats and ML link, interview questions with answers, videos and reading. They're listed in the order your plan takes them.</p></div></header>
  <main class="band"><div class="wrap">
  ${order.map(mid=>{const ls=MODLES[mid];return`<h2 style="margin-top:22px">${mid==="m01"?"Module 1":"Module "+num(mid)} · ${esc(modShort(mid))} <span class="small">${ls.reduce((a,l)=>a+l.hours,0)} h · <a href="#ov-${mid}">Module overview, resources and notebook</a></span></h2>
- <div class="units">${ls.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">LESSON ${l.n} · ${l.hours} H${lessonDone(l.id)?" · DONE":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>`}).join("")}
+ <div class="units">${ls.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">Lesson ${l.n} · ${l.hours} h${lessonDone(l.id)?" · done":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>`}).join("")}
  <h2 style="margin-top:28px">How to use a lesson</h2>
  <ol class="qs"><li>Start with the core video, marked in the Watch list. Add the others if a topic still feels shaky.</li><li>Read the intuition, then the maths, with a notebook. Re-derive each displayed result yourself.</li><li>Play with the demo until the numbers stop surprising you.</li><li>Run the code, then change it: new parameters, new questions.</li><li>Do the practice questions out loud, as if in an interview, before opening the answers.</li><li>Tick each task as you finish it. Your plan moves with you.</li></ol>
  </div></main>`;
@@ -242,7 +255,7 @@ function overviewView(mid){
  <section><h3>Why it matters in quant finance</h3>${A?A.why:`<p>${esc(m.why)}</p>`}</section>
  ${A&&A.uses?`<section><h3>Where you'll use it</h3><ul class="qs">${A.uses.map(([w,h])=>`<li><b>${esc(w)}:</b> ${h}</li>`).join("")}</ul></section>`:""}
  <section><h3>What interviewers test</h3>${A&&A.interview?A.interview:""}<ul class="qs">${m.qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></section>
- <section><h3>${ls?"The lessons":"What it covers"}</h3>${ls?`<div class="units">${ls.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">LESSON ${l.n} · ${l.hours} H${lessonDone(l.id)?" · DONE":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>`:`<ul class="qs">${m.ideas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="small">Full lessons for this module are on the way.</p>`}
+ <section><h3>${ls?"The lessons":"What it covers"}</h3>${ls?`<div class="units">${ls.map(l=>`<a href="#${l.id}" class="${lessonDone(l.id)?"done":""}"><span class="n">Lesson ${l.n} · ${l.hours} h${lessonDone(l.id)?" · done":""}</span><b>${esc(l.title)}</b><small>${esc(l.hook)}</small></a>`).join("")}</div>`:`<ul class="qs">${m.ideas.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="small">Full lessons for this module are on the way.</p>`}
  <p><b>Module project:</b> ${esc(m.project)}</p></section>
  <section><h3>Code notebook</h3>${ls&&ncells?`<p>All ${ncells} Python cells from this module in one Jupyter notebook, in lesson order, with the module project at the end. Run it in Google Colab, Jupyter or VS Code.</p>
  <div class="row"><button class="btn pri" id="nb-dl">Download notebook</button><a class="btn" href="https://colab.research.google.com/github/Subham1709/Quant_Research_App/blob/main/notebooks/${mid}.ipynb" target="_blank" rel="noopener">Open in Colab</a><a class="btn" href="${REPO}/blob/main/notebooks/${mid}.ipynb" target="_blank" rel="noopener">View on GitHub</a><span class="small" id="nb-msg"></span></div>`:`<p class="small">The notebook comes with this module's lessons.</p>`}
@@ -392,7 +405,7 @@ function tmRender(){
  const here=LES[h]?LES[h].title:"";
  tmEl.innerHTML=`<div class="tmr-head"><b>Study timer</b><button class="ibtn" data-tm="close" type="button" aria-label="Close timer">✕</button></div>
  <div class="tmr-modes">${TMODES.map(([k,t,l,m])=>`<button type="button" class="chip" data-tm="mode" data-k="${k}" aria-pressed="${TM.len===l&&TM.mode===m}">${t}</button>`).join("")}</div>
- <div class="tmr-ring ${TM.mode}"><svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#818cf8"/></linearGradient><linearGradient id="tmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs><circle cx="80" cy="80" r="68" class="trk"/><circle cx="80" cy="80" r="68" class="arc" id="tm-arc" stroke="url(#${TM.mode==="focus"?"tmg":"tmb"})"/></svg>
+ <div class="tmr-ring ${TM.mode}"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="68" class="trk"/><circle cx="80" cy="80" r="68" class="arc" id="tm-arc"/></svg>
  <div class="tmr-time"><span id="tm-time">${mmss(tmLeft())}</span><small>${TM.mode==="focus"?"focus":"break"}${running?"":" · paused"}</small></div></div>
  ${TM.what||here?`<p class="tmr-what">${esc(TM.what&&running?TM.what:here||TM.what)}</p>`:""}
  <div class="row tmr-btns"><button type="button" class="btn pri" data-tm="go">${running?"Pause":tmLeft()<TM.len*60e3?"Resume":"Start"}</button><button type="button" class="btn" data-tm="plus">+5 min</button><button type="button" class="btn" data-tm="reset">Reset</button></div>
@@ -423,9 +436,4 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!tmEl.hidden){tmEl.hidden=tr
 $("tabs").addEventListener("click",e=>{
  if(e.target.closest("#theme-tg")){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);document.dispatchEvent(new Event("themechange"))}
  if(e.target.closest("#tmr-open")){tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
-/* ---------- 3D tilt on cards ---------- */
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const TILT=".cards>div,.units>a,.nodes>.node,.vids>li,.stats>div";let cur=null;
- document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const el=e.target.closest(TILT);if(cur&&cur!==el){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry")}cur=el;if(!el)return;
-  const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty("--ry",(x*12).toFixed(2)+"deg");el.style.setProperty("--rx",(-y*12).toFixed(2)+"deg");el.style.setProperty("--mx",((x+.5)*100).toFixed(0)+"%");el.style.setProperty("--my",((y+.5)*100).toFixed(0)+"%")},{passive:true});
- document.addEventListener("pointerleave",()=>{if(cur){cur.style.removeProperty("--rx");cur.style.removeProperty("--ry");cur=null}})}
 route();

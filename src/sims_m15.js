@@ -24,7 +24,7 @@ init(root){const st={seed:2,ds:"spiral"};return wire(root,c=>{
    if(k<H)W1[k][0]-=step;else if(k<2*H)W1[k-H][1]-=step;else if(k<3*H)b1[k-2*H]-=step;else if(k<4*H)W2[k-3*H]-=step;else b2-=step}
   if(e%10===0||e===1)loss.push([e,L])}
  const acc=(Xs,Ys)=>Xs.reduce((s,x,i)=>s+((fwd(x)[1]>0.5?1:0)===Ys[i]?1:0),0)/Xs.length;
- const ext=1.1,nx=44,ny=30,tc=[156,201,196],ac=[246,199,104];
+ const ext=1.1,nx=44,ny=30,tc=[90,169,255],ac=[255,92,138];
  heatSVG(c.svg(0),"Network's probability of the amber class",nx,ny,(i,j)=>{const x=-ext+2*ext*(i+0.5)/nx,y=ext-2*ext*(j+0.5)/ny,p=fwd([x,y])[1];return[mixC(tc,ac,p),0.45]},
   (U,V)=>X.map((x,i)=>`<circle cx="${U((x[0]+ext)/(2*ext)).toFixed(1)}" cy="${V((ext-x[1])/(2*ext)).toFixed(1)}" r="3" fill="${Y[i]?"#f6c768":"#0f766e"}" stroke="#0b1530" stroke-width="0.8"/>`).join(""));
  const lm=Math.max(...loss.map(p=>p[1]));
@@ -43,7 +43,7 @@ init(root){const st={seed:1,op:"gd"};return wire(root,c=>{
   else{mx=0.9*mx+0.1*gx;my=0.9*my+0.1*gy;sx=0.999*sx+0.001*gx*gx;sy=0.999*sy+0.001*gy*gy;const b1=1-Math.pow(0.9,t),b2=1-Math.pow(0.999,t);x-=lr*(mx/b1)/(Math.sqrt(sx/b2)+1e-8);y-=lr*(my/b1)/(Math.sqrt(sy/b2)+1e-8)}
   if(!isFinite(x)||!isFinite(y)||Math.abs(x)>1e3||Math.abs(y)>1e3){div=true;break}
   if(t%Math.max(1,Math.floor(N/400))===0)path.push([x,y]);if(hit<0&&Math.hypot(x-1,y-1)<1e-2)hit=t}
- const nx=50,ny=34,x0=-2,x1=2,y0=-1,y1=3,lo=[11,21,48],hi=[156,201,196];
+ const nx=50,ny=34,x0=-2,x1=2,y0=-1,y1=3,lo=[10,37,64],hi=[143,211,255];
  heatSVG(c.svg(0),"Path over the Rosenbrock valley (darker is lower)",nx,ny,(i,j)=>{const xx=x0+(x1-x0)*(i+0.5)/nx,yy=y1-(y1-y0)*(j+0.5)/ny,v=Math.log10(f(xx,yy)+1e-3);return[mixC(lo,hi,Math.min(1,Math.max(0,(v+1)/4))),0.85]},
   (U,V)=>{const pts=path.filter(p=>p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1).map(p=>`${U((p[0]-x0)/(x1-x0)).toFixed(1)},${V((y1-p[1])/(y1-y0)).toFixed(1)}`).join(" ");
    return`<polyline points="${pts}" fill="none" stroke="#ff9e7a" stroke-width="2"/><circle cx="${U(3/4)}" cy="${V(2/4)}" r="5" fill="#f6c768"/><circle cx="${U(0.5/4)}" cy="${V(1/4)}" r="4" fill="#ffffff"/>`});
