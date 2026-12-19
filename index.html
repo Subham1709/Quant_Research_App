@@ -523,6 +523,8 @@ input[type=range]{accent-color:var(--sky)}
 .ac-me{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .ac-me img,.ac-me .ini{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;object-fit:cover;font-size:17px}
 .ac-me b{display:block;font-size:16px}.ac-me span{font-size:13px;color:var(--soft)}
+
+.acct-pop .btn.ac-link{margin-top:10px;background:none;font-size:14px}
 </style>
 </head>
 <body>
@@ -10971,7 +10973,7 @@ function render(){const u=AUTH.user;
  ${err?`<p class="ac-err" role="alert">${esc(err)}</p>`:""}${msg?`<p class="ac-ok" role="status">${esc(msg)}</p>`:""}
  <button class="btn pri" type="submit" ${AUTH.busy?"disabled":""}>${up?"Create account":"Sign in"}</button>
  </form>
- <div class="ac-links">${up?`<button type="button" class="linkbtn" data-a="in">I already have an account</button>`:`<button type="button" class="linkbtn" data-a="up">Create an account</button><button type="button" class="linkbtn" data-a="reset">Forgot password?</button>`}</div>`}
+ <div class="ac-links">${up?`<button type="button" class="linkbtn" data-a="in">I already have an account</button>`:`<button type="button" class="linkbtn" data-a="up">Create an account</button><button type="button" class="linkbtn" data-a="reset">Forgot password?</button></div><button type="button" class="btn ac-link" data-a="link">Email me a sign-in link instead</button><div>`}</div>`}
 function open(){acEl.hidden=!acEl.hidden;if(!acEl.hidden){err="";msg="";render();const f=acEl.querySelector("input,button");if(f)f.focus()}}
 AUTH.open=open;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!acEl.hidden){acEl.hidden=true}});
@@ -10986,6 +10988,7 @@ acEl.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(
  await load();err="";msg="";
  try{
   if(a==="google"){const rem=acEl.querySelector('[name="remember"]');await persist(rem?rem.checked:true);const p=new F.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await F.auth.signInWithPopup(F.A,p)}
+  if(a==="link"){const em=((acEl.querySelector("#ac-email")||{}).value||"").trim();if(!em){err="Type your email above first, then tap Email me a sign-in link.";render();return}const rem=acEl.querySelector('[name="remember"]');await persist(rem?rem.checked:true);await F.auth.sendSignInLinkToEmail(F.A,em,{url:location.origin+location.pathname,handleCodeInApp:true});try{localStorage.setItem("qf-link-email",em)}catch(e){}msg="Check "+em+" for a sign-in link. Open it on this device to sign in.";render();return}
   if(a==="reset"){const em=(acEl.querySelector("#ac-email")||{}).value||"";if(!em.trim()){err="Type your email above first, then tap Forgot password.";render();return}await F.auth.sendPasswordResetEmail(F.A,em.trim());msg="If that email has an account, a reset link is on its way.";render()}
   if(a==="out"){await signOutClean()}
  }catch(x){err=errText(x&&x.code);render()}});
@@ -11012,7 +11015,11 @@ async function attach(u){const ref=F.fs.doc(F.D,"users",u.uid);
  if(!o||!o.state||(S.updated||0)>(o.state.updated||0)){if(!S.updated)S.updated=Date.now();docRef.set(stateOut()).catch(()=>{})}
  AUTH.busy=false;render()}
 AUTH.on=true;
-(async()=>{try{await load();F.auth.onAuthStateChanged(F.A,async u=>{AUTH.user=u?{uid:u.uid,email:u.email,displayName:u.displayName,photoURL:u.photoURL}:null;
+async function finishLink(){try{if(!F.auth.isSignInWithEmailLink(F.A,location.href))return;let em=null;try{em=localStorage.getItem("qf-link-email")}catch(e){}
+ if(!em)em=(prompt("Confirm the email address you used for the sign-in link")||"").trim();if(!em)return;
+ await F.auth.signInWithEmailLink(F.A,em,location.href);try{localStorage.removeItem("qf-link-email")}catch(e){}
+ history.replaceState(null,"",location.pathname+"#plan")}catch(x){err=x&&x.code==="auth/invalid-action-code"?"That sign-in link has expired or was already used. Ask for a new one.":errText(x&&x.code);acEl.hidden=false;render()}}
+(async()=>{try{await load();setTimeout(finishLink,0);F.auth.onAuthStateChanged(F.A,async u=>{AUTH.user=u?{uid:u.uid,email:u.email,displayName:u.displayName,photoURL:u.photoURL}:null;
  if(u){await attach(u)}else{docRef=null;let ow=null;try{ow=localStorage.getItem(OWN)}catch(e){}if(ow){try{localStorage.removeItem(OWN)}catch(e){}applyRemote({...DEF,updated:0},true)}}
  shell(location.hash.slice(1).split("/")[0]);if(!acEl.hidden)render()})}catch(e){AUTH.on=false}
  shell(location.hash.slice(1).split("/")[0])})();

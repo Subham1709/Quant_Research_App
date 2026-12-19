@@ -508,3 +508,5 @@ input[type=range]{accent-color:var(--sky)}
 .ac-me{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .ac-me img,.ac-me .ini{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;object-fit:cover;font-size:17px}
 .ac-me b{display:block;font-size:16px}.ac-me span{font-size:13px;color:var(--soft)}
+
+.acct-pop .btn.ac-link{margin-top:10px;background:none;font-size:14px}
