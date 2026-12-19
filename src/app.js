@@ -11,7 +11,17 @@ for(const [k,v] of Object.entries(typeof EXTRA_MODS==="object"?EXTRA_MODS:{}))MO
 Object.entries(MODLES).forEach(([mid,ls])=>ls.forEach(l=>l.mod=mid));
 const ALLLES=Object.values(MODLES).flat();
 const LES=Object.fromEntries(ALLLES.map(l=>[l.id,l]));
-const modShort=mid=>mid==="m01"?"Probability":byId[mid].name;
+const modShort=mid=>mid==="m01"?"Probability":mid==="sprint"?"Interview sprint":byId[mid].name;
+const SPRINT=[
+ ["sp1","Interview sprint: mock interviews and spaced review",25,[["Run two timed mocks a week in the Practice tab",.4],["Clear your daily review cards every day",.3],["Redo every missed question until it sticks",.3]]],
+ ["sp2","Written proofs: probability, combinatorics and game theory",20,[["Write full solutions to 15 Graviton-style problems",.6],["Get two written solutions checked, by a friend or the tutor",.4]]],
+ ["sp3","Coding practice: timed NeetCode mediums",20,[["Solve 25 medium problems at 25 minutes each",.7],["Re-solve the ones you missed a week later",.3]]],
+ ["sp4","IMC Prosperity and peak interview prep",38,[["Play IMC Prosperity, about 50 hours over its two weeks",.7],["Write up your Prosperity strategy for your CV and outreach",.3]]],
+ ["sp5","Interview season: stay sharp until offers land",119,[["Mental maths drill daily and one mock a week",.4],["Prepare each firm from its interview guide",.3],["Review your notes after every interview",.3]]]];
+const SPR=Object.fromEntries(SPRINT.map(x=>[x[0],x]));
+const ROUTE_ORDER=["m19","m03","m04","m20","m12","m14","sp1","sp2","sp3","sp4","sp5","m02","m05","m06","m07","m16","m17","m21","m08","m09","m11","m13","m18","m10","m15"];
+const curOrder=()=>S.settings.order==="mfe"?ORDER:ROUTE_ORDER;
+const allOrder=()=>[...new Set(["m01",...curOrder().filter(x=>!SPR[x]),"m19","m20"])];
 const VIEW=$("view");
 /* ---------- day and night mode ---------- */
 const TKEY="qf-theme";
@@ -20,25 +30,25 @@ applyTheme((()=>{try{return localStorage.getItem(TKEY)}catch(e){return null}})()
 const PALS=[["graphite","Graphite","#14171c","#7cc4ff","#ff8a3d"],["ocean","Ocean","#0a2540","#8fd3ff","#ff5c8a"],["emerald","Emerald","#052e2b","#6ee7c8","#ffcf5c"],["royal","Royal","#1a1650","#a8b4ff","#ff7ac6"],["sunset","Sunset","#2d0f2a","#ffb38a","#ffd166"],];
 function applyPal(p){document.documentElement.dataset.pal=p;try{localStorage.setItem("qf-pal",p)}catch(e){}}
 applyPal((()=>{try{return localStorage.getItem("qf-pal")}catch(e){return null}})()||"graphite");
-const ICO={pal:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15" cy="7.8" r="1.4" fill="currentColor"/></svg>',sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
+const ICO={search:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',pal:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15" cy="7.8" r="1.4" fill="currentColor"/></svg>',sun:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',moon:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor"/></svg>',clock:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4.5l3 2M9.5 2.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'};
 
 /* ---------- state ---------- */
 const KEY="qf-state-v2";
-const DEF={settings:{start:"2027-01-05",wd:2.5,we:6,ivwd:30,ivwe:90,stretch:false,anchor:"",breaks:""},done:{},mods:{},updated:0};
+const DEF={settings:{start:"2027-01-05",wd:2.5,we:6,ivwd:30,ivwe:90,stretch:false,anchor:"",breaks:"",order:"route"},done:{},mods:{},updated:0};
 let S=JSON.parse(JSON.stringify(DEF));
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S={...S,...o,settings:{...S.settings,...(o.settings||{})}}}else{const old=JSON.parse(localStorage.getItem("qf-progress")||"{}");if(old&&typeof old==="object")S.mods=old}}catch(e){}
 function mig(){const t=S.settings;if(t.start==="2026-12-17"){t.start="2027-01-05";if(t.anchor&&t.anchor<"2027-01-05")t.anchor=""}}mig();
 let chat=[];try{chat=JSON.parse(localStorage.getItem("qf-chat")||"[]")||[]}catch(e){}
 let db=null,docRef=null,dbTimer=0;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},rmg:S.rmg||{},updated:S.updated}).catch(()=>{})},800)}}
+ if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set({settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},rmg:S.rmg||{},ms:S.ms||{},srs:S.srs||{},deck:S.deck||[],deckL:S.deckL||{},mocks:S.mocks||[],mm:S.mm||[],updated:S.updated}).catch(()=>{})},800)}}
 (async()=>{try{
  if(!self.claude?.use)return;
  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);if(!d||!u)return;
  const id=await u.id();if(!id)return;db=d;const ref=d.doc(`data/users/${id}/state`);
  const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),10000))]);
  docRef=ref;
- if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(S.focus||{}),...(o.focus||{})},rmg:{...(S.rmg||{}),...(o.rmg||{})},updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
+ if(snap.exists){const o=snap.data();if(o&&(o.updated||0)>(S.updated||0)){S={settings:{...DEF.settings,...o.settings},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(S.focus||{}),...(o.focus||{})},rmg:{...(S.rmg||{}),...(o.rmg||{})},ms:{...(S.ms||{}),...(o.ms||{})},srs:{...(S.srs||{}),...(o.srs||{})},deck:o.deck||S.deck||[],deckL:{...(S.deckL||{}),...(o.deckL||{})},mocks:o.mocks||S.mocks||[],mm:o.mm||S.mm||[],updated:o.updated};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}route()}}
 }catch(e){}})();
 
 /* ---------- dates ---------- */
@@ -58,11 +68,11 @@ const MT=[["watch","Watch the videos",.2],["learn","Study the key ideas",.3],["p
 function units(){
  const u=[],addL=(mid,stretch)=>MODLES[mid].forEach(l=>u.push({id:l.id,mod:mid,name:modShort(mid)+" "+l.n+": "+l.title,hours:l.hours,kind:"lesson",href:"#"+l.id,stretch}));
  addL("m01",false);
- ORDER.forEach(id=>{const m=byId[id];if(m.stretch&&!S.settings.stretch)return;if(MODLES[id])addL(id,!!m.stretch);else u.push({id,mod:id,name:"Module "+num(id)+": "+m.name,hours:m.hours,kind:"module",href:"#"+id,stretch:!!m.stretch})});
+ let after=false;curOrder().forEach(id=>{if(SPR[id]){const x=SPR[id];u.push({id,mod:"sprint",name:x[1],hours:x[2],kind:"sprint",href:"#practice",tl:x[3].map(([l,f],i)=>["t"+i,l,f])});if(id==="sp5")after=true;return}const m=byId[id];if(m.stretch&&!S.settings.stretch)return;const n0=u.length;if(MODLES[id])addL(id,!!m.stretch);else u.push({id,mod:id,name:"Module "+num(id)+": "+m.name,hours:m.hours,kind:"module",href:"#"+id,stretch:!!m.stretch});if(after)u.slice(n0).forEach(x=>x.depth=true)});
  return u}
 function plan(){
  const br=breaks(),U=units(),tasks=[];
- U.forEach(u=>(u.kind==="lesson"?LT:MT).forEach(([k,label,fr])=>tasks.push({id:u.id+":"+k,unit:u,label,hours:+(u.hours*fr).toFixed(2)})));
+ U.forEach(u=>(u.kind==="lesson"?LT:u.kind==="sprint"?u.tl:MT).forEach(([k,label,fr])=>tasks.push({id:u.id+":"+k,unit:u,label,hours:+(u.hours*fr).toFixed(2)})));
  const st=S.settings,start=D(st.start||"2027-01-05"),anchor=Math.max(start,st.anchor?D(st.anchor):start);
  let d=anchor,left=cap(d,br)[0],guard=0;
  for(const t of tasks){
@@ -79,17 +89,17 @@ function plan(){
  return{tasks,units:U,iv}}
 const DSA=["Arrays and hashing","Two pointers","Sliding window","Stack","Binary search","Linked lists","Trees","Tries","Heaps and priority queues","Backtracking","Graphs","Advanced graphs","1-D dynamic programming","2-D dynamic programming","Greedy","Intervals","Maths and geometry","Bit manipulation"];
 const PZ=["counting and combinatorics","conditional probability and Bayes","expected value with indicators","states and recursions (Markov chains)","stopping times and martingales","order statistics and extremes","geometric probability","betting games and Kelly sizing","market making: quote a fair price and a spread","estimation questions (Fermi problems)","game theory and auctions","mental arithmetic speed (fractions, squares, percentages)"];
-function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interview week ${w+1}: ${DSA[w%DSA.length]} from the NeetCode 150 list, 6 puzzles on ${PZ[w%PZ.length]}, and 10 minutes of mental maths a day`}}
+function ivWeek(w){return{dsa:DSA[w%DSA.length],pz:PZ[w%PZ.length],label:`Interview week ${w+1}: ${DSA[w%DSA.length]} from the NeetCode 150 list, 6 puzzles on ${PZ[w%PZ.length]}, and 20 minutes of mental maths a day (Practice tab)`}}
 
 /* ---------- shell ---------- */
-const TABS=[["plan","Plan"],["roadmap","Roadmap"],["learn","Lessons"],["map","Map"],["tutor","Tutor"]];
-function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";if(h==="roadmap")return"roadmap";return"map"}
-function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="pal-open" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
+const TABS=[["plan","Plan"],["roadmap","Roadmap"],["learn","Lessons"],["practice","Practice"],["map","Map"],["tutor","Tutor"]];
+function tabFor(h){if(h==="plan"||!h)return"plan";if(LES[h]||h==="learn"||h==="prob")return"learn";if(h==="tutor")return"tutor";if(h==="roadmap")return"roadmap";if(h==="practice")return"practice";return"map"}
+function shell(h){$("tabs").innerHTML=`<div class="scroll"><a class="brand" href="#plan">Quant from the ground up</a>${TABS.map(([k,t])=>`<a href="#${k}" aria-current="${tabFor(h)===k?"page":"false"}">${t}</a>`).join("")}<span class="tools"><button class="ibtn" id="sr-open" type="button" aria-label="Search (Ctrl K)">${ICO.search}</button><button class="ibtn" id="pal-open" type="button" aria-label="Colour palette" aria-expanded="${!palEl.hidden}">${ICO.pal}</button><button class="ibtn" id="tmr-open" type="button" aria-label="Study timer" aria-expanded="${!tmEl.hidden}">${ICO.clock}<span id="tmr-mini">${TM.end?mmss(tmLeft()):""}</span></button><button class="ibtn" id="theme-tg" type="button" aria-label="${document.documentElement.dataset.theme==="dark"?"Switch to day mode":"Switch to night mode"}">${document.documentElement.dataset.theme==="dark"?ICO.sun:ICO.moon}</button></span></div>`}
 let cleanup=[];
 function route(){
  cleanup.forEach(f=>{try{f()}catch(e){}});cleanup=[];
  const h=location.hash.slice(1).split("/")[0];shell(h);
- if(LES[h])lessonView(h);else if(h.startsWith("ov-")&&byId[h.slice(3)])overviewView(h.slice(3));else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="roadmap")roadmapView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
+ if(LES[h])lessonView(h);else if(h.startsWith("ov-")&&byId[h.slice(3)])overviewView(h.slice(3));else if(h==="prob"||h==="learn")learnView();else if(h==="tutor")tutorView();else if(h==="roadmap")roadmapView();else if(h==="practice")practiceView();else if(h==="map"||byId[h])mapView(byId[h]?h:null);else planView();
  renderMath(VIEW);
  VIEW.classList.remove("enter");void VIEW.offsetWidth;VIEW.classList.add("enter");
 }
@@ -103,6 +113,9 @@ function taskLi(t,showUnit=true){
  return`<li class="${t.done?"isdone":""}${lateCls(t)}"><input type="checkbox" data-task="${t.id}" ${t.done?"checked":""} aria-label="Mark done: ${esc(t.label)}"><span class="tx">${showUnit&&t.unit?`<a href="${t.unit.href}">${esc(t.unit.name)}</a><br>`:""}${esc(t.label)}<span class="meta">${meta}</span></span></li>`}
 const fmtH=h=>h>=1?(+h.toFixed(1))+" h":Math.round(h*60)+" min";
 function toggleTask(id,on){if(on)S.done[id]=todayISO();else delete S.done[id];save()}
+VIEW.addEventListener("change",e=>{const c=e.target.closest("[data-ms]");if(!c)return;S.ms=S.ms||{};if(c.checked)S.ms[c.dataset.ms]=todayISO();else delete S.ms[c.dataset.ms];save();const y=scrollY;route();scrollTo(0,y)});
+VIEW.addEventListener("click",e=>{const a=e.target.closest("[data-msall]");if(a&&$("msbox")){$("msbox").innerHTML=msHTML(todayISO());a.remove()}});
+VIEW.addEventListener("click",e=>{const b=e.target.closest("#add-rev");if(!b)return;const id=location.hash.slice(1).split("/")[0];if(!LES[id])return;S.deckL=S.deckL||{};S.deckL[id]=1;save();b.textContent="In your review deck";b.disabled=true});
 VIEW.addEventListener("change",e=>{const c=e.target.closest("[data-task]");if(c){toggleTask(c.dataset.task,c.checked);const y=scrollY;route();scrollTo(0,y)}});
 
 /* ---------- route chart ---------- */
@@ -115,18 +128,45 @@ function routeHTML(P,td){
  months.unshift([0,new Date(t0).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"}),1]);
  const today=D(td)>=t0&&D(td)<=t1?`<div class="mk" style="--p:${(D(td)-t0)/W}"><em>Today</em></div>`:"";
  return`<figure class="route" aria-label="Your route: each module's dates from start to finish"><div class="ax">${months.filter(([p,l,f])=>f||p>7).map(([p,l,f])=>`<span class="${f?"first":""}" style="left:${p.toFixed(2)}%">${l}</span>`).join("")}</div>
- <div class="rows">${mods.map(m=>{const l=pos(m.from),w=Math.max(0.8,pos(m.due)-l);return`<a class="rr" href="#${m.mod}" title="${esc(m.name)}: ${nice(m.from)} to ${nice(m.due)}, ${Math.round(m.h)} h"><span class="rl">${esc(m.name)}</span><span class="rt"><i class="${m.stretch?"stretch":""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"><b style="width:${m.h?(100*m.d/m.h).toFixed(0):0}%"></b></i></span></a>`}).join("")}</div>
- ${today}<div class="mk tg" style="--p:${(D("2027-06-15")-t0)/W}"><em>15 Jun target</em></div></figure>`}
+ <div class="rows">${mods.map(m=>{const l=pos(m.from),w=Math.max(0.8,pos(m.due)-l);return`<a class="rr" href="${m.mod==="sprint"?"#practice":"#"+m.mod}" title="${esc(m.name)}: ${nice(m.from)} to ${nice(m.due)}, ${Math.round(m.h)} h"><span class="rl">${esc(m.name)}</span><span class="rt"><i class="${m.stretch?"stretch":""}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%"><b style="width:${m.h?(100*m.d/m.h).toFixed(0):0}%"></b></i></span></a>`}).join("")}</div>
+ ${today}<div class="win" style="--p:${(D("2027-04-15")-t0)/W};--w:${(D("2027-04-29")-D("2027-04-15"))/W}"><em>Apply</em></div><div class="mk gv" style="--p:${(D("2027-03-15")-t0)/W}"><em>Graviton</em></div><div class="mk tg" style="--p:${(D("2027-06-15")-t0)/W}"><em>15 Jun target</em></div></figure>`}
 /* ---------- roadmap ---------- */
-const RM_LEVELS=[
+const RM_MFE=[
  ["Level 1","Foundations",["m01","m04","m03","m02"],["Solve probability brainteasers on expectation, conditioning and Markov chains against the clock","Write clean NumPy and pandas code to load, clean and simulate market data","Estimate a strategy's mean return with a confidence interval and test it properly","Explain PCA and least squares through eigenvectors and projections"]],
  ["Level 2","Pricing core",["m05","m06","m07","m12"],["Price forwards and options by no-arbitrage and replication","Apply Itô's lemma and derive the Black–Scholes equation","Compute the Greeks and delta-hedge an option book","Fit ARMA and GARCH models and test for stationarity"]],
  ["Level 3","Data, portfolios and markets",["m14","m16","m17","m21","m08"],["Build a leak-free ML pipeline with walk-forward validation","Construct mean-variance and factor portfolios with risk limits","Explain order books, market impact and optimal execution","Price options by trees, finite differences and Monte Carlo"]],
  ["Level 4","Research ready",["m09","m11","m13","m18"],["Model implied volatility smiles and stochastic volatility","Measure VaR, expected shortfall and credit risk","Tell causal effects from correlations in market data","Take an alpha idea from hypothesis to a cost-aware backtest"]],
  ["Stretch","Specialist depth",["m10","m15"],["Build yield curves and hedge rate risk with factor hedges","Train, regularise and honestly validate a neural network"]]];
+const RM_ROUTE=[
+ ["Level 1","Probability and puzzles",["m01","m19"],["Solve probability brainteasers on expectation, conditioning and Markov chains against the clock","Make a two-sided market and size bets with Kelly in a trading game","Score 80 or more in the 8-minute mental maths drill","Write a clean proof for a combinatorics or game theory puzzle"]],
+ ["Level 2","Stats, coding and ML",["m03","m04","m20","m12","m14"],["Estimate a strategy's mean return with a confidence interval and test it properly","Solve a medium NeetCode problem in Python in 25 minutes","Fit ARMA and GARCH models and test for stationarity","Build a leak-free ML pipeline with walk-forward validation"]],
+ ["Level 3","Interview sprint and applications",["sp1","sp2","sp3","sp4","sp5"],["Pass a timed 10-question mock with 8 right","Write a clean, complete proof under exam conditions","Apply to Graviton by Mar 15 and to every target firm between Apr 15 and Apr 29","Finish IMC Prosperity with a strategy you can explain in an interview"]],
+ ["After offers","Pricing core",["m02","m05","m06","m07"],["Explain PCA and least squares through eigenvectors and projections","Price forwards and options by no-arbitrage and replication","Apply Itô's lemma and derive the Black–Scholes equation","Compute the Greeks and delta-hedge an option book"]],
+ ["After offers","Markets and research depth",["m16","m17","m21","m08","m09","m11","m13","m18"],["Construct mean-variance and factor portfolios with risk limits","Explain order books, market impact and optimal execution","Model implied volatility smiles and measure VaR and expected shortfall","Take an alpha idea from hypothesis to a cost-aware backtest"]],
+ ["Stretch","Specialist depth",["m10","m15"],["Build yield curves and hedge rate risk with factor hedges","Train, regularise and honestly validate a neural network"]]];
+const rmLevels=()=>S.settings.order==="mfe"?RM_MFE:RM_ROUTE;
+const gid=g=>g.replace(/[^A-Za-z]/g,"").slice(0,32);
+/* career milestones from the route strategy (dates as planned on Dec 16, 2026) */
+const MS=[["2026-12-31","Sign up on WorldQuant BRAIN","Start submitting alphas; aim for about 5 hours a week from January."],
+ ["2026-12-31","List 40 people at target firms","Alumni first. These become advice chats, then referrals."],
+ ["2027-01-31","Hold 3 to 5 advice chats a week","Ask for advice, not referrals, from January onwards."],
+ ["2027-02-28","Reach BRAIN Gold","Keep about 5 hours a week on alphas."],
+ ["2027-02-28","Write a one-page CV led by proof of skill","Lead with BRAIN and your strongest research and ML projects."],
+ ["2027-03-15","Apply to Graviton","Its process runs about three months, so it goes first."],
+ ["2027-03-31","Ask warm contacts for referrals","Referrals get a CV past hard grade filters."],
+ ["2027-03-31","Register for IMC Prosperity","Dates for 2027 are not announced; assumed mid-April for about 16 days."],
+ ["2027-04-15","Apply to elite firms","Optiver, IMC, Tower, Graviton, Jane Street, Citadel, and Quadeye through a referral."],
+ ["2027-04-20","Reach BRAIN consultant status","Expected around mid-April; lead cold emails with it."],
+ ["2027-04-29","Apply to mid-tier firms and safety roles","Between Apr 22 and Apr 29: prop and HFT firms, then bank and asset-manager quant roles."],
+ ["2027-05-31","Follow up with every contact who helped","Interviews and follow-ups through May."],
+ ["2027-06-15","Decide","Take the best quant offer, or your fallback offer, and keep BRAIN going."]];
+function msHTML(td,limit){const M2=MS.map((m,i)=>({d:m[0],t:m[1],x:m[2],id:"ms"+i,ok:(S.ms||{})["ms"+i]}));let list=M2;if(limit){const open=M2.filter(m=>!m.ok);list=open.slice(0,limit)}
+ return`<ul class="tasks ms">${list.map(m=>`<li class="${m.ok?"isdone":""}${!m.ok&&m.d<td?" late":""}"><input type="checkbox" data-ms="${m.id}" ${m.ok?"checked":""} aria-label="Done: ${esc(m.t)}"><span class="tx"><b>${esc(m.t)}</b><span class="meta">${m.ok?"Done":(m.d<td?"Was due ":"By ")+nice(m.d)} · ${esc(m.x)}</span></span></li>`).join("")}</ul>`}
 const RM_W=1120;let rmZ=0;
-function modSpan(P,mid){let f=null,e=null,h=0,d=0;P.units.filter(u=>u.mod===mid).forEach(u=>{(u.tasks||[]).forEach(t=>{if(!f||t.from<f)f=t.from;if(!e||t.due>e)e=t.due});h+=u.hours;d+=u.doneH||0});return{f,e,h,d}}
+function modSpan(P,mid){let f=null,e=null,h=0,d=0;P.units.filter(u=>u.mod===mid||u.id===mid).forEach(u=>{(u.tasks||[]).forEach(t=>{if(!f||t.from<f)f=t.from;if(!e||t.due>e)e=t.due});h+=u.hours;d+=u.doneH||0});return{f,e,h,d}}
 function rmCard(P,mid,side,td){
+ if(SPR[mid]){const x=SPR[mid],sp=modSpan(P,mid),dn=x[3].filter((_,i)=>S.done[mid+":t"+i]).length,cur=sp.f&&sp.f<=td&&sp.e>=td;
+  return`<div class="rm-card t5 spr${cur?" cur":""}" data-side="${side}" data-mid="${mid}"><div class="rm-h"><span>${esc(x[1])}</span><em>${dn}/${x[3].length}</em></div><ul>${x[3].map(([l],i)=>`<li class="${S.done[mid+":t"+i]?"ok":""}"><a href="#practice">${esc(l)}</a></li>`).join("")}</ul><a class="rm-go" href="#plan">${sp.f?`${nice(sp.f).slice(4)} to ${nice(sp.e).slice(4)} · `:""}On your plan</a></div>`}
  const m=byId[mid],ls=MODLES[mid]||[],done=ls.filter(l=>lessonDone(l.id)).length,sp=modSpan(P,mid),cur=sp.f&&sp.f<=td&&sp.e>=td;
  return`<div class="rm-card t${m.t}${cur?" cur":""}${done===ls.length&&ls.length?" ok":""}" data-side="${side}" data-mid="${mid}">
  <div class="rm-h"><span>${esc(m.name)}</span><em>${done}/${ls.length}</em></div>
@@ -134,7 +174,7 @@ function rmCard(P,mid,side,td){
  <a class="rm-go" href="#ov-${mid}">${sp.f?`${nice(sp.f).slice(4)} to ${nice(sp.e).slice(4)} · `:""}Open module</a></div>`}
 function roadmapView(){
  const P=plan(),td=todayISO(),G=S.rmg||{};
- const allL=RM_LEVELS.flatMap(l=>l[2]).flatMap(mid=>MODLES[mid]||[]),doneL=allL.filter(l=>lessonDone(l.id)).length,allG=RM_LEVELS.reduce((a,l)=>a+l[3].length,0),doneG=Object.values(G).filter(Boolean).length;
+ const allL=rmLevels().flatMap(l=>l[2]).flatMap(mid=>MODLES[mid]||[]),doneL=allL.filter(l=>lessonDone(l.id)).length,allG=rmLevels().reduce((a,l)=>a+l[3].length,0),doneG=Object.values(G).filter(Boolean).length;
  const lvSpan=mods=>{let f=null,e=null;mods.forEach(mid=>{const s=modSpan(P,mid);if(s.f&&(!f||s.f<f))f=s.f;if(s.e&&(!e||s.e>e))e=s.e});return f?`${nice(f).slice(4)} to ${nice(e).slice(4)}`:"switch on stretch modules to schedule"};
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
  <h1>Your quant roadmap</h1>
@@ -144,14 +184,14 @@ function roadmapView(){
  <div class="rm-bar"><button type="button" class="ibtn" data-z="in" aria-label="Zoom in">+</button><button type="button" class="ibtn" data-z="out" aria-label="Zoom out">−</button><button type="button" class="btn" data-z="fit">Fit to screen</button><span class="small">Drag to move around. Zoom in to read on a phone.</span></div>
  <div class="rm-view" id="rmv"><div class="rm-size" id="rms"><div class="rm-canvas" id="rmc" style="width:${RM_W}px">
  <svg class="rm-lines" id="rml" aria-hidden="true"></svg>
- <div class="rm-top"><div class="rm-title" id="rm-start">Start: ${niceY(S.settings.start)}</div>
+ <div class="rm-top"><div class="rm-lane rm-career"><div class="rm-lh">Career track, next steps</div>${MS.map((m,i)=>({m,i})).filter(o=>!(S.ms||{})["ms"+o.i]).slice(0,4).map(({m})=>`<span class="rm-ms"><b>${nice(m[0]).slice(4)}</b>${esc(m[1])}</span>`).join("")}<a href="#plan">All milestones on the Plan page</a></div><div class="rm-title" id="rm-start">Start: ${niceY(S.settings.start)}</div>
  <div class="rm-lane"><div class="rm-lh">Every week, alongside</div>${["m19","m20"].map(mid=>`<a href="#ov-${mid}">${esc(byId[mid].name)}</a>`).join("")}<span class="small">Weekly tasks on the Plan page</span></div></div>
- ${RM_LEVELS.map(([lv,name,mods,goals],i)=>{const L=mods.filter((_,j)=>j%2===0),R=mods.filter((_,j)=>j%2===1);
+ ${rmLevels().map(([lv,name,mods,goals],i)=>{const L=mods.filter((_,j)=>j%2===0),R=mods.filter((_,j)=>j%2===1);
   return`<section class="rm-level${lv==="Stretch"?" st":""}" data-lv="${i}">
   <div class="rm-col l">${L.map(m=>rmCard(P,m,"l",td)).join("")}</div>
   <div class="rm-mid"><div class="rm-node" id="rmn${i}"><b>${lv}</b>${esc(name)}<small>${lvSpan(mods)}</small></div></div>
   <div class="rm-col r">${R.map(m=>rmCard(P,m,"r",td)).join("")}</div>
-  <div class="rm-goals" id="rmg${i}"><div class="rm-gh">At the end of ${lv==="Stretch"?"the stretch":lv.toLowerCase()} you can</div>${goals.map((g,k)=>{const id=i+"-"+k;return`<label><input type="checkbox" data-goal="${id}" ${G[id]?"checked":""}><span>${esc(g)}</span></label>`}).join("")}</div>
+  <div class="rm-goals" id="rmg${i}"><div class="rm-gh">At the end of ${/^Level/.test(lv)?lv.toLowerCase():"this stage"} you can</div>${goals.map((g,k)=>{const id=gid(g);return`<label><input type="checkbox" data-goal="${id}" ${G[id]?"checked":""}><span>${esc(g)}</span></label>`}).join("")}</div>
   </section>`}).join("")}
  <div class="rm-end" id="rm-end"><b>15 June 2027</b>Interview ready</div>
  </div></div></div></div></main>`;
@@ -160,10 +200,10 @@ function roadmapView(){
  const setZ=z=>{rmZ=Math.max(0.3,Math.min(1.6,z));can.style.transform=`scale(${rmZ})`;size.style.width=(RM_W*rmZ)+"px";size.style.height=(can.offsetHeight*rmZ)+"px"};
  const draw=()=>{const cr=can.getBoundingClientRect(),z=rmZ||1,box=el=>{const r=el.getBoundingClientRect();return{x:(r.left-cr.left)/z,y:(r.top-cr.top)/z,w:r.width/z,h:r.height/z}};
   svg.setAttribute("width",RM_W);svg.setAttribute("height",can.offsetHeight);let p="";
-  const spine=[$("rm-start"),...RM_LEVELS.flatMap((_,i)=>[$("rmn"+i),$("rmg"+i)]),$("rm-end")].map(box);
+  const spine=[$("rm-start"),...rmLevels().flatMap((_,i)=>[$("rmn"+i),$("rmg"+i)]),$("rm-end")].map(box);
   for(let i=0;i<spine.length-1;i++){const a=spine[i],b=spine[i+1],x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y;p+=`<path class="sp" d="M${x1},${y1} C${x1},${(y1+y2)/2} ${x2},${(y1+y2)/2} ${x2},${y2}"/>`}
-  RM_LEVELS.forEach((_,i)=>{const n=box($("rmn"+i));can.querySelectorAll(`.rm-level[data-lv="${i}"] .rm-card`).forEach(c=>{const b=box(c),left=c.dataset.side==="l",x1=left?n.x:n.x+n.w,y1=n.y+n.h/2,x2=left?b.x+b.w:b.x,y2=b.y+22,mx=(x1+x2)/2;
-   p+=`<path class="br t${byId[c.dataset.mid].t}${i===4?" st":""}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`})});
+  rmLevels().forEach((_,i)=>{const n=box($("rmn"+i));can.querySelectorAll(`.rm-level[data-lv="${i}"] .rm-card`).forEach(c=>{const b=box(c),left=c.dataset.side==="l",x1=left?n.x:n.x+n.w,y1=n.y+n.h/2,x2=left?b.x+b.w:b.x,y2=b.y+22,mx=(x1+x2)/2;
+   p+=`<path class="br t${(byId[c.dataset.mid]||{t:5}).t}${i===4?" st":""}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"/>`})});
   svg.innerHTML=p};
  setZ(rmZ||fit());draw();
  const ro=new ResizeObserver(()=>{size.style.height=(can.offsetHeight*rmZ)+"px";draw()});ro.observe(can);cleanup.push(()=>ro.disconnect());
@@ -173,20 +213,134 @@ function roadmapView(){
  addEventListener("pointermove",mv);addEventListener("pointerup",up);cleanup.push(()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up)});
  VIEW.querySelectorAll("[data-goal]").forEach(c=>c.addEventListener("change",()=>{S.rmg=S.rmg||{};if(c.checked)S.rmg[c.dataset.goal]=1;else delete S.rmg[c.dataset.goal];save();const n=Object.values(S.rmg).filter(Boolean).length;const b=VIEW.querySelectorAll(".cards b")[1];if(b)b.textContent=n+" of "+allG}));
 }
+/* ---------- practice: spaced review, mock interviews, mental maths ---------- */
+const AREAS=[["prob","Probability and puzzles",["m01","m19"]],["stat","Statistics and econometrics",["m03","m12","m13"]],["math","Linear algebra and optimisation",["m02"]],["price","Pricing and stochastic calculus",["m05","m06","m07","m08","m09","m10"]],["ml","Machine learning",["m14","m15"]],["code","Coding and DSA",["m04","m20"]],["mkt","Markets, risk and portfolios",["m11","m16","m17","m18","m21"]]];
+const areaOf=mid=>(AREAS.find(a=>a[2].includes(mid))||AREAS[6])[0];
+const CARDS=ALLLES.flatMap(l=>(l.qs||[]).map(([q,a],k)=>({id:l.id+":"+k,l:l.id,mod:l.mod,area:areaOf(l.mod),q,a})));
+const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const IVL=[0,1,3,7,14,30,60,120];
+const addDays=(d,n)=>iso(D(d)+n*DAY);
+function deckLessons(){const s=new Set();(S.deck||[]).forEach(mid=>(MODLES[mid]||[]).forEach(l=>s.add(l.id)));Object.keys(S.deckL||{}).forEach(id=>s.add(id));
+ ALLLES.forEach(l=>{if(LT.some(([k])=>S.done[l.id+":"+k]))s.add(l.id)});return s}
+function srsQueue(){const td=todayISO(),R=S.srs||{},dl=deckLessons(),due=[],fresh=[];
+ CARDS.forEach(c=>{const r=R[c.id];if(r){if(r.due<=td)due.push(c)}else if(dl.has(c.l))fresh.push(c)});
+ const order=allOrder();fresh.sort((a,b)=>order.indexOf(a.mod)-order.indexOf(b.mod)||a.id.localeCompare(b.id,undefined,{numeric:true}));
+ const newToday=Object.values(R).filter(r=>r.first===td).length,room=Math.max(0,(S.settings.newPerDay||12)-newToday);
+ due.sort((a,b)=>R[a.id].due.localeCompare(R[b.id].due));return{due,fresh:fresh.slice(0,room),freshAll:fresh.length,deckN:CARDS.filter(c=>dl.has(c.l)).length}}
+function srsGrade(id,g){const td=todayISO();S.srs=S.srs||{};const r=S.srs[id]||{b:0,n:0,first:td};let b=r.b;
+ if(g===0)b=0;else if(g===1)b=Math.max(1,b);else if(g===2)b=Math.min(IVL.length-1,b+1);else b=Math.min(IVL.length-1,b+2);
+ const days=g===0?0:g===1?Math.max(1,Math.round(IVL[b]/2)):IVL[b];S.srs[id]={b,n:r.n+1,first:r.first||td,due:addDays(td,days),last:td,lapse:(r.lapse||0)+(g===0?1:0)};save()}
+function readiness(){const R=S.srs||{};return AREAS.map(([k,name,mods])=>{const cs=CARDS.filter(c=>c.area===k),seen=cs.filter(c=>R[c.id]),str=seen.reduce((a,c)=>a+Math.min(1,R[c.id].b/5),0);
+ const mk=(S.mocks||[]).flatMap(m=>m.items||[]).filter(it=>CARD[it.id]&&CARD[it.id].area===k);
+ return{k,name,total:cs.length,seen:seen.length,strength:cs.length?str/cs.length:0,mock:mk.length?mk.filter(i=>i.ok).length/mk.length:null}})}
+let PR={mode:"home",i:0,show:false,list:[],mock:null,mm:null};
+function practiceView(){
+ const Q=srsQueue(),rd=readiness(),mmBest=Math.max(0,...(S.mm||[]).filter(x=>x.dur===480).map(x=>x.score)),todayDone=Object.values(S.srs||{}).filter(r=>r.last===todayISO()).length;
+ VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
+ <h1>${Q.due.length+Q.fresh.length?`${Q.due.length+Q.fresh.length} cards to review today`:"Practice"}</h1>
+ <p class="lede">Interviews test recall under pressure. Review a few cards every day, run a timed mock each week, and drill mental maths until it is automatic.</p>
+ <div class="cards"><div>Due today<b>${Q.due.length}</b>${Q.fresh.length} new to learn</div><div>Reviewed today<b>${todayDone}</b>cards</div><div>In your deck<b>${Q.deckN}</b>of ${CARDS.length} questions</div><div>Mental maths best<b>${mmBest||"none yet"}</b>8-minute drill</div></div></div></header>
+ <main class="band"><div class="wrap" id="pr-main"></div></main>`;
+ prHome(Q,rd)}
+function prHome(Q,rd){Q=Q||srsQueue();rd=rd||readiness();const m=$("pr-main");if(!m)return;const dl=deckLessons(),deckMods=new Set(S.deck||[]);
+ m.innerHTML=`<div class="pr-grid">
+ <section class="pr-box"><h3>Daily review</h3><p class="small">Spaced repetition: cards you get right come back after longer gaps; cards you miss come back tomorrow.</p>
+ ${Q.due.length+Q.fresh.length?`<button class="btn pri" data-pr="review">Start review (${Q.due.length+Q.fresh.length})</button>`:`<p>${Q.deckN?"All caught up for today.":"Your deck is empty. Add the modules you are studying below."}</p>`}</section>
+ <section class="pr-box"><h3>Mock interview</h3><p class="small">10 questions, 25 minutes, answered out loud. Missed questions go straight into your review deck.</p>
+ <div class="row"><select id="mk-area" aria-label="Topic"><option value="deck">What I have studied</option><option value="all">Everything</option>${AREAS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="btn pri" data-pr="mock">Start mock</button></div>
+ ${(S.mocks||[]).length?`<p class="small">Last mock: ${S.mocks[S.mocks.length-1].ok} of ${S.mocks[S.mocks.length-1].n} on ${nice(S.mocks[S.mocks.length-1].d)}</p>`:""}</section>
+ <section class="pr-box"><h3>Mental maths</h3><p class="small">Trading firms test fast arithmetic, often 80 questions in 8 minutes. Type the answer; it moves on when you are right.</p>
+ <div class="row"><select id="mm-dur" aria-label="Length"><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="480" selected>8 minutes</option></select><button class="btn pri" data-pr="mm">Start drill</button></div>
+ ${mmSpark()}</section></div>
+ <h2>Readiness by interview area</h2>
+ <p class="small">Recall strength grows as cards move to longer review gaps. Mock accuracy comes from your timed mocks.</p>
+ <div class="rd">${rd.map(r=>`<div class="rd-row"><span class="rd-n">${esc(r.name)}<small>${r.seen} of ${r.total} cards seen${r.mock!=null?` · mock ${Math.round(100*r.mock)}%`:""}</small></span><span class="rd-bar"><i style="width:${(100*r.strength).toFixed(1)}%"></i></span><b>${Math.round(100*r.strength)}%</b></div>`).join("")}</div>
+ <h2>Your review deck</h2>
+ <p class="small">Lessons join automatically once you tick any of their tasks. Add whole modules early if you want to start reviewing now.</p>
+ <div class="chips">${allOrder().filter(x=>MODLES[x]).map(mid=>{const n=(MODLES[mid]||[]).filter(l=>dl.has(l.id)).length,tot=MODLES[mid].length;return`<button class="chip" data-deck="${mid}" aria-pressed="${deckMods.has(mid)}">${esc(modShort(mid))}${n&&!deckMods.has(mid)?` · ${n}/${tot}`:""}</button>`}).join("")}</div>
+ <div class="form"><label>New cards a day<input type="number" id="pr-new" min="0" max="60" value="${S.settings.newPerDay||12}"></label></div>`;
+ m.onclick=e=>{const b=e.target.closest("[data-pr],[data-deck]");if(!b)return;
+  if(b.dataset.deck){S.deck=S.deck||[];const k=b.dataset.deck,i=S.deck.indexOf(k);if(i>=0)S.deck.splice(i,1);else S.deck.push(k);save();practiceView();return}
+  const a=b.dataset.pr;if(a==="review")prReview();if(a==="mock")prMock($("mk-area").value);if(a==="mm")prMM(+$("mm-dur").value)};
+ $("pr-new").onchange=e=>{S.settings.newPerDay=Math.max(0,Math.min(60,+e.target.value||0));save();practiceView()}}
+function mmSpark(){const h=(S.mm||[]).slice(-14);if(!h.length)return"";const mx=Math.max(...h.map(x=>x.score/x.dur*480),1);
+ return`<div class="spark" aria-label="Recent drill scores, scaled to 8 minutes">${h.map(x=>`<i title="${nice(x.d)}: ${x.score} in ${x.dur/60} min" style="height:${(8+92*(x.score/x.dur*480)/mx).toFixed(0)}%"></i>`).join("")}</div>`}
+function cardHTML(c,show,extra){const l=LES[c.l];return`<div class="flash"><div class="fl-meta">${esc(modShort(c.mod))} · <a href="#${c.l}">${esc(l.title)}</a></div><div class="fl-q">${esc(c.q)}</div>${show?`<div class="fl-a">${c.a}</div>`:""}${extra||""}</div>`}
+function prReview(){const Q=srsQueue();PR={mode:"review",list:[...Q.due,...Q.fresh],i:0,show:false,again:[]};prDrawReview()}
+function prDrawReview(){const m=$("pr-main");if(!m)return;const c=PR.list[PR.i];
+ if(!c){m.innerHTML=`<div class="pr-done"><h2>Review done</h2><p>You went through ${PR.i} cards. Come back tomorrow for the next batch.</p><button class="btn pri" data-pr="home">Back to practice</button></div>`;m.onclick=e=>{if(e.target.closest("[data-pr=home]"))practiceView()};return}
+ const r=(S.srs||{})[c.id],lbl=["Again","Hard","Good","Easy"],nxt=g=>{const b=r?r.b:0;const nb=g===0?0:g===1?Math.max(1,b):g===2?Math.min(7,b+1):Math.min(7,b+2);const d=g===0?0:g===1?Math.max(1,Math.round(IVL[nb]/2)):IVL[nb];return d?d+" d":"today"};
+ m.innerHTML=`<div class="pr-top"><button class="btn" data-pr="home">Stop</button><span class="small">${PR.i+1} of ${PR.list.length}${r?"":" · new card"}</span><span class="pr-prog"><i style="width:${(100*PR.i/PR.list.length).toFixed(1)}%"></i></span></div>
+ ${cardHTML(c,PR.show)}
+ <div class="row pr-act">${PR.show?lbl.map((t,g)=>`<button class="btn${g===2?" pri":""}" data-g="${g}">${t}<small>${nxt(g)}</small></button>`).join(""):`<button class="btn pri" data-pr="show">Show answer</button>`}</div>
+ <p class="small pr-keys">Keys: space shows the answer, 1 to 4 grade it.</p>`;
+ renderMath(m);
+ m.onclick=e=>{const b=e.target.closest("[data-pr],[data-g]");if(!b)return;if(b.dataset.pr==="home"){practiceView();return}if(b.dataset.pr==="show"){PR.show=true;prDrawReview();return}
+  const g=+b.dataset.g;srsGrade(c.id,g);if(g===0)PR.list.push(c);PR.i++;PR.show=false;prDrawReview()}}
+function prMock(area){const dl=deckLessons();let pool=CARDS.filter(c=>area==="all"?true:area==="deck"?dl.has(c.l):c.area===area);if(area==="deck"&&!pool.length)pool=CARDS.filter(c=>c.mod==="m01"||c.mod==="m19");
+ const R=rngF(Date.now()%1e9),p=pool.slice();for(let i=p.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+ PR={mode:"mock",list:p.slice(0,10),i:0,show:false,res:[],end:Date.now()+25*60e3,area};prDrawMock();clearInterval(PR.t);PR.t=setInterval(()=>{const el=$("mk-clock");if(!el||PR.mode!=="mock"){clearInterval(PR.t);return}const l=PR.end-Date.now();el.textContent=mmss(Math.max(0,l));if(l<=0){clearInterval(PR.t);prMockEnd()}},1000)}
+function prDrawMock(){const m=$("pr-main");if(!m)return;const c=PR.list[PR.i];if(!c){prMockEnd();return}
+ m.innerHTML=`<div class="pr-top"><button class="btn" data-pr="home">Stop</button><span class="small">Question ${PR.i+1} of ${PR.list.length}</span><span class="mk-clock" id="mk-clock">${mmss(PR.end-Date.now())}</span></div>
+ ${cardHTML(c,PR.show,PR.show?"":`<p class="small">Say your answer out loud, with your reasoning, then check it.</p>`)}
+ <div class="row pr-act">${PR.show?`<button class="btn" data-ok="0">I missed it</button><button class="btn pri" data-ok="1">I got it</button>`:`<button class="btn pri" data-pr="show">Show answer</button>`}</div>`;
+ renderMath(m);
+ m.onclick=e=>{const b=e.target.closest("[data-pr],[data-ok]");if(!b)return;if(b.dataset.pr==="home"){clearInterval(PR.t);PR.mode="home";practiceView();return}if(b.dataset.pr==="show"){PR.show=true;prDrawMock();return}
+  const ok=b.dataset.ok==="1";PR.res.push({id:c.id,ok});if(!ok){S.srs=S.srs||{};const r=S.srs[c.id];S.srs[c.id]={b:0,n:r?r.n:0,first:r?r.first:todayISO(),due:todayISO(),last:r?r.last:null,lapse:(r?r.lapse||0:0)+1}}PR.i++;PR.show=false;prDrawMock()}}
+function prMockEnd(){const m=$("pr-main");clearInterval(PR.t);const ok=PR.res.filter(r=>r.ok).length;S.mocks=S.mocks||[];if(PR.res.length){S.mocks.push({d:todayISO(),n:PR.res.length,ok,area:PR.area,items:PR.res});S.mocks=S.mocks.slice(-40);save()}PR.mode="home";if(!m)return;
+ const by=AREAS.map(([k,n])=>{const it=PR.res.filter(r=>CARD[r.id].area===k);return it.length?[n,it.filter(r=>r.ok).length,it.length]:null}).filter(Boolean);
+ m.innerHTML=`<div class="pr-done"><h2>${ok} of ${PR.res.length} right</h2><p>${PR.res.length-ok?`The ${PR.res.length-ok} you missed are in today's review.`:"Clean sweep."}</p>
+ <div class="rd">${by.map(([n,a,t])=>`<div class="rd-row"><span class="rd-n">${esc(n)}</span><span class="rd-bar"><i style="width:${(100*a/t).toFixed(0)}%"></i></span><b>${a}/${t}</b></div>`).join("")}</div>
+ <button class="btn pri" data-pr="home">Back to practice</button></div>`;m.onclick=e=>{if(e.target.closest("[data-pr=home]"))practiceView()}}
+function mmGen(R){const r=(a,b)=>a+Math.floor(R()*(b-a+1)),t=r(0,5);
+ if(t===0){const a=r(12,999),b=r(12,999);return[`${a} + ${b}`,a+b]}
+ if(t===1){const a=r(100,999),b=r(12,a);return[`${a} − ${b}`,a-b]}
+ if(t===2){const a=r(2,12),b=r(12,99);return[`${a} × ${b}`,a*b]}
+ if(t===3){const a=r(11,49),b=r(11,29);return[`${a} × ${b}`,a*b]}
+ if(t===4){const b=r(2,12),q=r(5,99);return[`${b*q} ÷ ${b}`,q]}
+ const p=[5,10,12.5,15,20,25,40,50,75][r(0,8)],n=r(2,40)*8;return[`${p}% of ${n}`,p*n/100]}
+function prMM(dur){const R=rngF(Date.now()%1e9);PR={mode:"mm",dur,end:Date.now()+dur*1e3,score:0,skip:0,R,cur:mmGen(R)};const m=$("pr-main");
+ m.innerHTML=`<div class="pr-top"><button class="btn" data-pr="home">Stop</button><span class="small">Score <b id="mm-score">0</b></span><span class="mk-clock" id="mm-clock">${mmss(dur*1e3)}</span></div>
+ <div class="mm"><div class="mm-q" id="mm-q">${PR.cur[0]}</div><input id="mm-in" inputmode="decimal" autocomplete="off" aria-label="Your answer"><p class="small">Press Enter to skip a question.</p></div>`;
+ const inp=$("mm-in");inp.focus();
+ inp.oninput=()=>{const v=parseFloat(inp.value.replace(/,/g,""));if(Math.abs(v-PR.cur[1])<1e-9){PR.score++;$("mm-score").textContent=PR.score;PR.cur=mmGen(PR.R);$("mm-q").textContent=PR.cur[0];inp.value=""}};
+ inp.onkeydown=e=>{if(e.key==="Enter"){PR.skip++;PR.cur=mmGen(PR.R);$("mm-q").textContent=PR.cur[0];inp.value=""}};
+ m.onclick=e=>{if(e.target.closest("[data-pr=home]")){clearInterval(PR.t);PR.mode="home";practiceView()}};
+ clearInterval(PR.t);PR.t=setInterval(()=>{const el=$("mm-clock");if(!el||PR.mode!=="mm"){clearInterval(PR.t);return}const l=PR.end-Date.now();el.textContent=mmss(Math.max(0,l));if(l<=0){clearInterval(PR.t);
+  S.mm=S.mm||[];S.mm.push({d:todayISO(),score:PR.score,dur:PR.dur});S.mm=S.mm.slice(-60);save();PR.mode="home";
+  const best=Math.max(...S.mm.filter(x=>x.dur===PR.dur).map(x=>x.score));
+  m.innerHTML=`<div class="pr-done"><h2>${PR.score} correct in ${PR.dur/60} minutes</h2><p>${PR.score>=best?"A new best for this length.":`Your best at this length is ${best}.`} ${PR.dur===480?(PR.score>=80?"That is at the level trading firms look for.":"Firms often look for around 80 in 8 minutes; keep drilling."):""}</p>${mmSpark()}<button class="btn pri" data-pr="home">Back to practice</button></div>`;
+  m.onclick=e=>{if(e.target.closest("[data-pr=home]"))practiceView()}}},250)}
+addEventListener("keydown",e=>{if(PR.mode!=="review"||location.hash.slice(1)!=="practice"||e.target.matches("input,textarea,select"))return;
+ if(e.key===" "&&!PR.show){e.preventDefault();PR.show=true;prDrawReview()}else if(PR.show&&"1234".includes(e.key)){const b=document.querySelector(`[data-g="${+e.key-1}"]`);if(b)b.click()}});
+/* ---------- search ---------- */
+const SIDX=[...ALLLES.map(l=>({t:l.title,s:modShort(l.mod)+" · lesson "+l.n,h:"#"+l.id,k:(l.title+" "+l.hook).toLowerCase()})),
+ ...M.map(m=>({t:m.name,s:"Module "+num(m.id)+" overview",h:"#ov-"+m.id,k:(m.name+" "+m.why+" "+m.ideas.join(" ")).toLowerCase()})),
+ ...CARDS.map(c=>({t:c.q,s:"Question · "+LES[c.l].title,h:"#"+c.l,q:1,k:c.q.toLowerCase()}))];
+const srEl=document.createElement("div");srEl.className="sr";srEl.hidden=true;srEl.setAttribute("role","dialog");srEl.setAttribute("aria-label","Search");
+srEl.innerHTML=`<div class="sr-box"><input id="sr-in" type="search" placeholder="Search lessons, modules and interview questions" aria-label="Search" autocomplete="off"><div id="sr-res" class="sr-res" role="listbox"></div><p class="small sr-hint">Enter opens the top result. Esc closes.</p></div>`;document.body.appendChild(srEl);
+function srOpen(){srEl.hidden=false;const i=$("sr-in");i.value="";srRun("");i.focus()}
+function srClose(){srEl.hidden=true}
+function srRun(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean),res=w.length?SIDX.filter(x=>w.every(t=>x.k.includes(t))).sort((a,b)=>(a.q||0)-(b.q||0)).slice(0,24):SIDX.slice(0,0);
+ $("sr-res").innerHTML=w.length?(res.length?res.map((r,i)=>`<a href="${r.h}" role="option" class="${i===0?"on":""}" data-q="${r.q?1:""}"><b>${esc(r.t.length>140?r.t.slice(0,140)+"…":r.t)}</b><small>${esc(r.s)}</small></a>`).join(""):`<p class="small">Nothing matches. Try fewer words.</p>`):`<p class="small">Try "Itô", "GARCH", "Kelly" or "order book".</p>`}
+srEl.addEventListener("input",e=>{if(e.target.id==="sr-in")srRun(e.target.value)});
+srEl.addEventListener("click",e=>{const a=e.target.closest("a");if(a){const q=a.dataset.q;srClose();if(q)setTimeout(()=>{const p=$("practice");if(p)p.scrollIntoView()},120)}else if(e.target===srEl)srClose()});
+srEl.addEventListener("keydown",e=>{if(e.key==="Escape")srClose();if(e.key==="Enter"){const a=$("sr-res").querySelector("a");if(a){a.click();location.hash=a.getAttribute("href")}}});
+addEventListener("keydown",e=>{if((e.key==="k"&&(e.ctrlKey||e.metaKey))||(e.key==="/"&&!e.target.matches("input,textarea,select"))){e.preventDefault();srOpen()}});
 /* ---------- plan view ---------- */
 function planView(){
  const P=plan(),td=todayISO(),open=P.tasks.filter(t=>!t.done),core=P.units.filter(u=>!u.stretch);
  const totalH=P.tasks.reduce((a,t)=>a+t.hours,0),doneH=P.tasks.filter(t=>t.done).reduce((a,t)=>a+t.hours,0);
  const late=open.filter(t=>t.due<td),todayT=open.filter(t=>t.from<=td&&t.due>=td),week=open.filter(t=>t.due>td&&D(t.due)<=D(td)+6*DAY&&!(t.from<=td));
- const coreEnd=core.map(u=>u.due).filter(Boolean).sort().pop()||td,ivNow=P.iv.find(w=>w.from<=td&&w.due>=td)||P.iv.find(w=>w.from>td);
+ const route=S.settings.order!=="mfe",spU=P.units.filter(u=>u.kind==="sprint"),prepEnd=(P.units.find(u=>u.id==="sp4")||{}).due,seasonEnd=(P.units.find(u=>u.id==="sp5")||{}).due,coreEnd=(route?P.units.filter(u=>!u.stretch&&!u.depth):core).map(u=>u.due).filter(Boolean).sort().pop()||td,ivNow=P.iv.find(w=>w.from<=td&&w.due>=td)||P.iv.find(w=>w.from>td);
  const lateIv=P.iv.filter(w=>!w.done&&w.due<td);
  const st=S.settings,weekly=(5*(st.wd-st.ivwd/60)+2*(st.we-st.ivwe/60));
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
- <h1>${late.length?`${late.length} task${late.length>1?"s":""} behind. Catch up and the plan holds.`:D(coreEnd)<=D("2027-06-15")?`On course to finish the core by ${niceY(coreEnd)}`:`The core runs past your 15 June target`}</h1>
+ <h1>${late.length?`${late.length} task${late.length>1?"s":""} behind. Catch up and the plan holds.`:route&&prepEnd?(prepEnd<="2027-05-01"?`On course to peak for your Apr 15 to 29 application window`:`Your interview prep runs past the April window`):D(coreEnd)<=D("2027-06-15")?`On course to finish the core by ${niceY(coreEnd)}`:`The core runs past your 15 June target`}</h1>
  <p class="lede">${td<st.start?`Your plan starts on ${niceY(st.start)}. `:""}Every lesson is split into dated tasks that fit your weekly hours. Tick them off as you go; if you fall behind, the dates move.</p>
  ${routeHTML(P,td)}
  <div class="cards">
- <div>Days to your target<b>${Math.max(0,Math.round((D("2027-06-15")-D(td))/DAY))}</b>${D(coreEnd)<=D("2027-06-15")?Math.round((D("2027-06-15")-D(coreEnd))/DAY)+" days of slack after the core":"add hours or drop a module"}</div>
+ <div>Days to your target<b>${Math.max(0,Math.round((D("2027-06-15")-D(td))/DAY))}</b>${route&&prepEnd?"interview prep peaks by "+nice(prepEnd)+"; depth modules continue after offers":D(coreEnd)<=D("2027-06-15")?Math.round((D("2027-06-15")-D(coreEnd))/DAY)+" days of slack after the core":"add hours or drop a module"}</div>
  <div>Done so far<b>${Math.round(doneH)} of ${Math.round(totalH)} h</b><div class="pbar"><i style="width:${(100*doneH/totalH).toFixed(1)}%"></i></div></div>
  <div>Pace<b class="${late.length?"bad":"good"}">${late.length?late.length+" behind":"On pace"}</b>${late.length?"about "+fmtH(late.reduce((a,t)=>a+t.hours,0))+" to catch up":"nothing overdue"}</div>
  <div>Main track<b>${weekly.toFixed(1)} h a week</b>plus ${Math.round((5*st.ivwd+2*st.ivwe)/60*10)/10} h of interview practice</div>
@@ -196,11 +350,14 @@ function planView(){
  ${late.length||lateIv.length?`<h2>Overdue</h2><ul class="tasks">${late.map(t=>taskLi(t)).join("")}${lateIv.map(w=>ivLi(w)).join("")}</ul>`:""}
  <h2>Today, ${nice(td)}</h2>
  <ul class="tasks">${todayT.length?todayT.map(t=>taskLi(t)).join(""):`<li class="empty">${td<st.start?"Your plan starts on "+niceY(st.start)+".":"Nothing scheduled today. A rest day, or get ahead on the next task."}</li>`}${ivNow?ivLi(ivNow):""}</ul>
+ <h2>Your route to an offer</h2>
+ <p class="small">Career milestones from your route strategy: build proof of skill and contacts now, then apply in one window when your skill peaks. <button type="button" class="linkbtn" data-msall>Show all ${MS.length}</button></p>
+ <div id="msbox">${msHTML(td,4)}</div>
  ${week.length?`<h3>Coming up this week</h3><ul class="tasks">${week.map(t=>taskLi(t)).join("")}</ul>`:""}
  <h2 style="margin-top:28px">The whole route</h2>
  <p class="small">Interview-first order: probability, Python, statistics and linear algebra come first because every quant interview tests them. Stretch modules stay off the plan unless you switch them on below.</p>
  <div class="scroll"><table class="tl"><tr><th>Unit</th><th>Hours</th><th>Dates</th><th>Progress</th></tr>
- ${P.units.map(u=>{const pc=u.hours?100*u.doneH/u.hours:0,cur=u.from&&u.from<=td&&u.due>=td;return`<tr class="${cur?"cur":""}"><td><a href="${u.href}">${esc(u.name)}</a>${u.stretch?' <span class="small">(stretch)</span>':""}</td><td>${u.hours}</td><td>${u.due?nice(u.from)+" to "+nice(u.due):"Done"}</td><td style="min-width:110px">${Math.round(pc)}%<div class="pbar"><i style="width:${pc.toFixed(0)}%"></i></div></td></tr>`}).join("")}
+ ${P.units.map(u=>{const pc=u.hours?100*u.doneH/u.hours:0,cur=u.from&&u.from<=td&&u.due>=td;return`<tr class="${cur?"cur":""}"><td><a href="${u.href}">${esc(u.name)}</a>${u.stretch?' <span class="small">(stretch)</span>':u.depth?' <span class="small">(after offers)</span>':""}</td><td>${u.hours}</td><td>${u.due?nice(u.from)+" to "+nice(u.due):"Done"}</td><td style="min-width:110px">${Math.round(pc)}%<div class="pbar"><i style="width:${pc.toFixed(0)}%"></i></div></td></tr>`}).join("")}
  </table></div>
  <h3>Interview track, every week</h3>
  <ul class="tasks">${P.iv.filter(w=>w.due>=td||!w.done).slice(0,4).map(w=>ivLi(w)).join("")}</ul>
@@ -212,6 +369,7 @@ function planView(){
  <label>Hours on a weekend day<input type="number" id="s-we" min="0.5" max="14" step="0.5" value="${st.we}"></label>
  <label>Interview practice on a weekday (minutes)<input type="number" id="s-ivwd" min="0" max="180" step="5" value="${st.ivwd}"></label>
  <label>Interview practice on a weekend day (minutes)<input type="number" id="s-ivwe" min="0" max="300" step="5" value="${st.ivwe}"></label>
+ <label>Study order<select id="s-order"><option value="route" ${st.order!=="mfe"?"selected":""}>Your route strategy: puzzles and interviews first</option><option value="mfe" ${st.order==="mfe"?"selected":""}>Full MFE order: theory first</option></select></label>
  <label class="chk"><input type="checkbox" id="s-stretch" ${st.stretch?"checked":""}> Include stretch modules (rates, deep learning)</label>
  </div>
  <label class="small" for="s-breaks">Days off, one per line, like 2026-12-24 to 2026-12-27. These days get no study time.</label>
@@ -222,7 +380,7 @@ function planView(){
  const msg=t=>$("s-msg").textContent=t;
  $("s-save").onclick=()=>{const g=i=>$(i).value;const wd=+g("s-wd"),we=+g("s-we"),a=+g("s-ivwd"),b=+g("s-ivwe");
   if(!(wd>0&&we>0)||a/60>=wd||b/60>=we){msg("Interview minutes must be less than the day's hours.");return}
-  Object.assign(S.settings,{start:g("s-start")||DEF.settings.start,wd,we,ivwd:a,ivwe:b,stretch:$("s-stretch").checked,breaks:g("s-breaks")});save();route();$("s-msg").textContent="Saved."};
+  Object.assign(S.settings,{start:g("s-start")||DEF.settings.start,wd,we,ivwd:a,ivwe:b,stretch:$("s-stretch").checked,order:$("s-order").value,breaks:g("s-breaks")});save();route();$("s-msg").textContent="Saved."};
  $("s-replan").onclick=()=>{S.settings.anchor=todayISO();save();route();$("s-msg").textContent="Re-planned from today."};
  $("s-export").onclick=async()=>{const data=JSON.stringify(S,null,1),name="quant-progress.json";
   if(self.claude?.use){const dl=await claude.use("downloads").catch(()=>null);if(dl){try{await dl.save({filename:name,data});msg("Saved.")}catch(e){msg("The download was cancelled.")}return}msg("Downloads aren't available here.");return}
@@ -280,7 +438,7 @@ function drawDetail(){
 
 /* ---------- probability unit ---------- */
 function learnView(){
- const order=["m01",...ORDER,"m19","m20"].filter(id=>MODLES[id]);
+ const order=allOrder().filter(id=>MODLES[id]);
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
  <div class="kicker">${ALLLES.length} lessons in ${order.length} modules · more added as your plan reaches them</div>
  <h1>Lessons</h1>
@@ -330,7 +488,7 @@ function overviewView(mid){
 }
 function lessonView(id){
  const l=LES[id],P=plan(),u=P.units.find(x=>x.id===id)||{tasks:LT.map(([k,label,fr])=>({id:id+":"+k,label,hours:l.hours*fr,done:S.done[id+":"+k]}))},sib=MODLES[l.mod],i=sib.indexOf(l),prev=sib[i-1],nxt=sib[i+1];
- const mods=["m01",...ORDER,"m19","m20"].filter(x=>MODLES[x]),nm=mods[mods.indexOf(l.mod)+1],nextMod=nm?MODLES[nm][0]:null;
+ const mods=allOrder().filter(x=>MODLES[x]),nm=mods[mods.indexOf(l.mod)+1],nextMod=nm?MODLES[nm][0]:null;
  const cells=l.cells?Object.entries(l.cells):[];
  VIEW.innerHTML=`<header class="band top slim"><div class="wrap">
  <div class="kicker"><a href="#ov-${l.mod}" style="color:inherit">${esc(modShort(l.mod))}</a> · Lesson ${l.n} of ${sib.length} · about ${l.hours} hours</div>
@@ -344,7 +502,7 @@ function lessonView(id){
  ${l.sim?`<section id="see"><h3>3. See it working</h3><p>${l.simIntro||""}</p><div id="simroot">${SIMS[l.sim].html()}</div></section>`:""}
  ${cells.length?`<section id="code"><h3>${l.sim?4:3}. Code</h3><p>Each cell runs real Python with NumPy in this page. The first run loads Python, which takes a few seconds. Edit anything and run it again. If Python won't load on your device, copy a cell into Colab.</p>${cells.map(([cid,[h,p]])=>cellHTML(cid,h,p)).join("")}</section>`:""}
  <section id="logic"><h3>The stats and ML logic</h3><div class="two"><div>${l.logicL}</div><div>${l.logicR}</div></div></section>
- <section id="practice"><h3>Practice</h3><p>Interview-style questions. Answer out loud before you open each one.</p>${l.qs.map(([q,a],k)=>`<details class="q"><summary>${k+1}. ${esc(q)}</summary><div class="a">${a}</div></details>`).join("")}</section>
+ <section id="practice"><h3>Practice</h3><p>Interview-style questions. Answer out loud before you open each one.</p><div class="row"><button class="btn" id="add-rev" type="button">${deckLessons().has(id)?"In your review deck":"Add these questions to daily review"}</button><a class="btn" href="#practice">Open Practice</a></div>${l.qs.map(([q,a],k)=>`<details class="q"><summary>${k+1}. ${esc(q)}</summary><div class="a">${a}</div></details>`).join("")}</section>
  <section id="watch"><h3>Watch</h3>${l.vids&&l.vids.length?vidList(l.vids):byId[l.mod]&&byId[l.mod].vids&&byId[l.mod].vids.length?`<p class="small">Videos picked for this lesson are on the way. Until then, these cover the whole module.</p>${vidList(byId[l.mod].vids)}`:`<p class="small">Videos for this lesson are on the way.</p>`}</section>
  <section id="read"><h3>Read</h3><ul class="ideas">${(l.read||[]).map(r=>`<li>${r}</li>`).join("")}</ul>
  <div class="row"><a class="btn" href="#tutor" data-ask="${id}">Ask the tutor about this lesson</a></div></section>
@@ -498,6 +656,7 @@ palEl.addEventListener("click",e=>{const b=e.target.closest("[data-pal]");if(!b)
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!palEl.hidden){palEl.hidden=true;const o=$("pal-open");if(o)o.setAttribute("aria-expanded","false")}});
 $("tabs").addEventListener("click",e=>{
  if(e.target.closest("#theme-tg")){applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");shell(location.hash.slice(1).split("/")[0]);document.dispatchEvent(new Event("themechange"))}
+ if(e.target.closest("#sr-open")){srOpen();return}
  if(e.target.closest("#pal-open")){palEl.hidden=!palEl.hidden;if(!palEl.hidden){tmEl.hidden=true;palRender()}e.target.closest("#pal-open").setAttribute("aria-expanded",String(!palEl.hidden))}
  if(e.target.closest("#tmr-open")){palEl.hidden=true;tmEl.hidden=!tmEl.hidden;if(!tmEl.hidden)tmRender();e.target.closest("#tmr-open").setAttribute("aria-expanded",String(!tmEl.hidden))}});
 route();
