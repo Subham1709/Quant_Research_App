@@ -465,7 +465,7 @@ function mapView(id){
  VIEW.innerHTML=`<header class="band top" id="map"><div class="wrap">
  <h1>Quant finance, from the ground up</h1>
  <p class="lede">A Master's-level route through financial engineering and mathematical finance, plus the interview track that quant firms test: puzzles, DSA, ML and economics. Every lesson explains each idea three ways, as maths, as code and as a picture, then adds the stats and ML logic behind it. The order follows the course lists of Baruch MFE, CMU MSCF and Berkeley MFE.</p>
- <div class="count"><div><b>21</b>modules</div><div><b>${ALLLES.length}</b>full lessons so far</div><div><b>${M.filter(m=>modStatus(m.id)==="done").length}</b>modules done</div></div>
+ <div class="cards"><div>Modules<b>21</b>from probability to research</div><div>Lessons<b>${ALLLES.length}</b>with maths, code and demos</div><div>Finished<b>${M.filter(m=>modStatus(m.id)==="done").length}</b>modules done</div></div>
  <div class="tiers" id="tiers"></div><div class="detail" id="detail" aria-live="polite"></div></div></header>`;
  drawMap();drawDetail();
  $("tiers").addEventListener("click",e=>{const b=e.target.closest(".node");if(b){history.replaceState(null,"","#"+b.dataset.id);curMod=b.dataset.id;drawMap();drawDetail();if(innerWidth<700)$("detail").scrollIntoView({block:"start"})}});
