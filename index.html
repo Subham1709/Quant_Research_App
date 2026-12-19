@@ -533,6 +533,32 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
 .ac-brand{display:flex;align-items:center;gap:10px;font:600 15px "Hanken Grotesk",sans-serif;margin-bottom:18px}
 .ac-logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--sky,#7cc4ff) 50%,var(--pink,#ff8a3d) 50%)}
 .acct-pop.gate .ac-h{font-size:22px}
+
+/* learning extras */
+.readbar{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;pointer-events:none}
+.readbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky,#7cc4ff),var(--pink,#ff8a3d));transition:width .1s linear}
+.conf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px}
+.conf button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;min-height:64px}
+.conf button b{display:block;font-size:15px;margin-bottom:2px}.conf button span{font-size:13px;color:var(--soft)}
+.conf button:hover{border-color:color-mix(in srgb,var(--sea) 50%,var(--line))}
+.conf button[aria-pressed="true"]{border-color:var(--sea);background:color-mix(in srgb,var(--sea) 14%,var(--panel))}
+.lnotes{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:12px 14px;font:400 15px/1.55 "Hanken Grotesk",sans-serif;resize:vertical;min-height:110px}
+.lnotes:focus{outline:2px solid var(--sea);outline-offset:1px}
+@media(max-width:640px){.conf{grid-template-columns:1fr}}
+.cont{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:6px 0 26px}
+.cont-go{position:relative;display:block;border:1px solid color-mix(in srgb,var(--sea) 45%,var(--line));border-radius:16px;padding:16px 48px 16px 18px;background:color-mix(in srgb,var(--sea) 9%,var(--panel));color:var(--ink);text-decoration:none}
+.cont-go b{display:block;font-size:18px;margin:2px 0}.cont-go span{color:var(--soft)}
+.cont-go i{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-style:normal;font-size:22px;color:var(--sea);transition:transform .2s var(--ease,ease)}
+.cont-go:hover i{transform:translate(4px,-50%)}
+.cont-rev{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel)}
+.cont-rev .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cont-rev .chip{text-decoration:none}
+.rhythm{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
+.rh-stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--soft)}
+.rh-stats b{display:block;font-size:24px;color:var(--ink);font-family:"Hanken Grotesk",sans-serif}
+.rh-grid{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto;padding-bottom:4px}
+.rh-grid i{border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.rh-grid i.l1{background:color-mix(in srgb,var(--sea) 30%,transparent)}.rh-grid i.l2{background:color-mix(in srgb,var(--sea) 55%,transparent)}
+.rh-grid i.l3{background:color-mix(in srgb,var(--sea) 80%,transparent)}.rh-grid i.l4{background:var(--sea)}
 </style>
 </head>
 <body>
@@ -10324,8 +10350,8 @@ let chat=[];try{chat=JSON.parse(localStorage.getItem("qf-chat")||"[]")||[]}catch
 let db=null,docRef=null,dbTimer=0;
 const AUTH={on:false,user:null,open:null,busy:false};
 ICO.user='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20.5c1.4-3.6 4.4-5.5 8-5.5s6.6 1.9 8 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-function applyRemote(o,force){if(!o||(!force&&(o.updated||0)<=(S.updated||0)))return false;S={settings:{...DEF.settings,...(o.settings||{})},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(force?{}:S.focus||{}),...(o.focus||{})},rmg:{...(force?{}:S.rmg||{}),...(o.rmg||{})},ms:{...(force?{}:S.ms||{}),...(o.ms||{})},srs:{...(force?{}:S.srs||{}),...(o.srs||{})},deck:o.deck||(force?[]:S.deck)||[],deckL:{...(force?{}:S.deckL||{}),...(o.deckL||{})},mocks:o.mocks||(force?[]:S.mocks)||[],mm:o.mm||(force?[]:S.mm)||[],updated:o.updated||0};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof route==="function")route();return true}
-function stateOut(){return{settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},rmg:S.rmg||{},ms:S.ms||{},srs:S.srs||{},deck:S.deck||[],deckL:S.deckL||{},mocks:S.mocks||[],mm:S.mm||[],updated:S.updated}}
+function applyRemote(o,force){if(!o||(!force&&(o.updated||0)<=(S.updated||0)))return false;S={settings:{...DEF.settings,...(o.settings||{})},done:{...(o.done||{})},mods:{...(o.mods||{})},focus:{...(force?{}:S.focus||{}),...(o.focus||{})},rmg:{...(force?{}:S.rmg||{}),...(o.rmg||{})},ms:{...(force?{}:S.ms||{}),...(o.ms||{})},srs:{...(force?{}:S.srs||{}),...(o.srs||{})},deck:o.deck||(force?[]:S.deck)||[],deckL:{...(force?{}:S.deckL||{}),...(o.deckL||{})},mocks:o.mocks||(force?[]:S.mocks)||[],mm:o.mm||(force?[]:S.mm)||[],notes:{...(force?{}:S.notes||{}),...(o.notes||{})},conf:{...(force?{}:S.conf||{}),...(o.conf||{})},last:o.last||(force?null:S.last)||null,updated:o.updated||0};mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof route==="function")route();return true}
+function stateOut(){return{settings:S.settings,done:S.done,mods:S.mods,focus:S.focus||{},rmg:S.rmg||{},ms:S.ms||{},srs:S.srs||{},deck:S.deck||[],deckL:S.deckL||{},mocks:S.mocks||[],mm:S.mm||[],notes:S.notes||{},conf:S.conf||{},last:S.last||null,updated:S.updated}}
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(docRef){clearTimeout(dbTimer);dbTimer=setTimeout(()=>{docRef.set(stateOut()).catch(()=>{})},800)}}
 (async()=>{try{
@@ -10639,15 +10665,17 @@ function planView(){
  <div>Focused this week<b>${fmtMin(focusStats().week)}</b>${focusStats().today?fmtMin(focusStats().today)+" today":"start the timer to log time"}${focusStats().streak>1?" · "+focusStats().streak+"-day streak":""}</div>
  </div></div></header>
  <main class="band"><div class="wrap">
+ ${contHTML()}
  ${late.length||lateIv.length?`<h2>Overdue</h2><ul class="tasks">${late.map(t=>taskLi(t)).join("")}${lateIv.map(w=>ivLi(w)).join("")}</ul>`:""}
  <h2>Today, ${nice(td)}</h2>
  <ul class="tasks">${todayT.length?todayT.map(t=>taskLi(t)).join(""):`<li class="empty">${td<st.start?"Your plan starts on "+niceY(st.start)+".":"Nothing scheduled today. A rest day, or get ahead on the next task."}</li>`}${ivNow?ivLi(ivNow):""}</ul>
  <h2>Your route to an offer</h2>
  <p class="small">Career milestones from your route strategy: build proof of skill and contacts now, then apply in one window when your skill peaks. <button type="button" class="linkbtn" data-msall>Show all ${MS.length}</button></p>
  <div id="msbox">${msHTML(td,4)}</div>
+ ${rhythmHTML(td)}
  ${week.length?`<h3>Coming up this week</h3><ul class="tasks">${week.map(t=>taskLi(t)).join("")}</ul>`:""}
  <h2 style="margin-top:28px">The whole route</h2>
- <p class="small">Interview-first order: probability, Python, statistics and linear algebra come first because every quant interview tests them. Stretch modules stay off the plan unless you switch them on below.</p>
+ <p class="small">Interview-first order: probability, puzzles and mental maths, statistics, Python, coding and ML come first because every quant interview tests them, then the sprint and interview season. The deeper theory follows once offers are in. Stretch modules stay off the plan unless you switch them on below.</p>
  <div class="scroll"><table class="tl"><tr><th>Unit</th><th>Hours</th><th>Dates</th><th>Progress</th></tr>
  ${P.units.map(u=>{const pc=u.hours?100*u.doneH/u.hours:0,cur=u.from&&u.from<=td&&u.due>=td;return`<tr class="${cur?"cur":""}"><td><a href="${u.href}">${esc(u.name)}</a>${u.stretch?' <span class="small">(stretch)</span>':u.depth?' <span class="small">(after offers)</span>':""}</td><td>${u.hours}</td><td>${u.due?nice(u.from)+" to "+nice(u.due):"Done"}</td><td style="min-width:110px">${Math.round(pc)}%<div class="pbar"><i style="width:${pc.toFixed(0)}%"></i></div></td></tr>`}).join("")}
  </table></div>
@@ -10787,7 +10815,7 @@ function lessonView(id){
  <h1>${esc(l.title)}</h1><p class="lede">${esc(l.hook)}</p><p><b style="color:#fff">Goal:</b> ${esc(l.goal)}</p>
  <div class="ltasks">${u.tasks.map(t=>`<label><input type="checkbox" data-task="${t.id}" ${t.done?"checked":""}>${esc(t.label)} <span class="small" style="color:var(--bandsoft)">${t.done?"done":t.due?"due "+nice(t.due):"not on your plan"}</span></label>`).join("")}</div>
  </div></header>
- <nav class="nav" aria-label="Lesson sections"><div class="scroll">${[["intuition","Intuition"],["maths","Maths"],l.sim?["see","See it"]:null,cells.length?["code","Code"]:null,["logic","Stats and ML"],["practice","Practice"],["watch","Watch"],["read","Read"]].filter(Boolean).map(([k,t])=>`<a href="#${id}/${k}" data-jump="${k}">${t}</a>`).join("")}</div></nav>
+ <nav class="nav" aria-label="Lesson sections"><div class="scroll">${[["intuition","Intuition"],["maths","Maths"],l.sim?["see","See it"]:null,cells.length?["code","Code"]:null,["logic","Stats and ML"],["practice","Practice"],["watch","Watch"],["read","Read"],["check","Check yourself"]].filter(Boolean).map(([k,t])=>`<a href="#${id}/${k}" data-jump="${k}">${t}</a>`).join("")}</div></nav>
  <main class="band lesson"><div class="wrap">
  <section id="intuition"><h3>1. Intuition</h3><div class="two"><div>${l.intu}</div><div>${l.dia||""}</div></div>${lifeHTML(l.id)}</section>
  <section id="maths"><h3>2. The maths</h3><div class="two"><div>${l.mathsL}</div><div>${l.mathsR}</div></div></section>
@@ -10798,6 +10826,10 @@ function lessonView(id){
  <section id="watch"><h3>Watch</h3>${l.vids&&l.vids.length?vidList(l.vids):byId[l.mod]&&byId[l.mod].vids&&byId[l.mod].vids.length?`<p class="small">Videos picked for this lesson are on the way. Until then, these cover the whole module.</p>${vidList(byId[l.mod].vids)}`:`<p class="small">Videos for this lesson are on the way.</p>`}</section>
  <section id="read"><h3>Read</h3><ul class="ideas">${(l.read||[]).map(r=>`<li>${r}</li>`).join("")}</ul>
  <div class="row"><a class="btn" href="#tutor" data-ask="${id}">Ask the tutor about this lesson</a></div></section>
+ <section id="check"><h3>Check yourself</h3><p>How well could you explain this lesson to a friend, with the maths, without notes?</p>
+ <div class="conf" role="group" aria-label="How well you understand this lesson">${[["1","Shaky","I'd need to reread it"],["2","Getting there","I get the idea, not every step"],["3","Solid","I could teach it"]].map(([v,t,d])=>`<button type="button" data-conf="${v}" aria-pressed="${(S.conf||{})[id]&&S.conf[id].v==v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>
+ <p class="small" id="conf-msg">${confMsg(id)}</p>
+ <h4 style="margin-top:22px">My notes</h4><textarea id="lnotes" class="lnotes" rows="5" placeholder="Your own summary, a doubt to clear, a link to keep. It saves as you type${AUTH.on?" and follows your account":""}.">${esc((S.notes||{})[id]||"")}</textarea><p class="small" id="lnotes-msg"></p></section>
  <div class="pager">${prev?`<a class="btn" href="#${prev.id}">← ${esc(prev.title)}</a>`:`<a class="btn" href="#learn">← All lessons</a>`}${nxt?`<a class="btn pri" href="#${nxt.id}">${esc(nxt.title)} →</a>`:nextMod?`<a class="btn pri" href="#${nextMod.id}">Next module: ${esc(modShort(nextMod.mod))} →</a>`:`<a class="btn pri" href="#plan">Back to the plan →</a>`}</div>
  </div></main>`;
  // number the sections in order
@@ -10806,10 +10838,47 @@ function lessonView(id){
  VIEW.querySelector(".nav").addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(a){e.preventDefault();const s=$(a.dataset.jump);if(s)s.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}});
  VIEW.querySelector("[data-ask]").addEventListener("click",()=>{tutorCtx=id});
  const sub=location.hash.split("/")[1];if(sub&&$(sub))setTimeout(()=>$(sub).scrollIntoView(),50);
+ lessonExtras(id,prev,nxt,nextMod);
 }
 
 function vidList(vs){const mins=vs.filter(v=>v[4]).reduce((a,v)=>a+(+v[3]||0),0);
  return`${mins?`<p class="small">Core watch: about ${mins} minutes. The rest are optional extras.</p>`:""}<ul class="vids">${vs.map(v=>`<li${v[4]?' class="core"':""}><a href="${esc(v[1])}" target="_blank" rel="noopener">${esc(v[0])}</a>${v[3]||v[4]?`<em>${v[4]?"Core":"Optional"}${v[3]?" · "+esc(v[3])+" min":""}</em>`:""}<span>${esc(v[2])}</span></li>`).join("")}</ul>`}
+/* ---------- learning extras ---------- */
+const SECN={intuition:"Intuition",maths:"The maths",see:"See it working",code:"Code",logic:"Stats and ML",practice:"Practice",watch:"Watch",read:"Read",check:"Check yourself"};
+function confMsg(id){const c=(S.conf||{})[id];if(!c)return"Your answer shapes your review deck and the list of lessons to revisit on your plan.";
+ return c.v==1?"Marked shaky. Its questions are in your daily review, and it's on your revisit list on the Plan tab.":c.v==2?"Getting there. A second pass through the maths and practice usually makes it click.":"Solid. It drops off your revisit list."}
+function lessonExtras(id,prev,nxt,nextMod){
+ S.last={id,sec:(location.hash.split("/")[1])||"intuition",t:Date.now()};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ const bar=document.createElement("div");bar.className="readbar";bar.innerHTML="<i></i>";document.body.appendChild(bar);
+ const secs=[...VIEW.querySelectorAll(".lesson section[id]")];let lastSave=0;
+ const onScroll=()=>{const h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.firstChild.style.width=(max>0?Math.min(100,100*h.scrollTop/max):0)+"%";
+  let cur=secs[0];for(const x of secs){if(x.getBoundingClientRect().top<innerHeight*.35)cur=x}
+  if(cur&&S.last&&S.last.id===id&&S.last.sec!==cur.id){S.last.sec=cur.id;S.last.t=Date.now();const n=Date.now();if(n-lastSave>4000){lastSave=n;save()}}};
+ addEventListener("scroll",onScroll,{passive:true});onScroll();
+ const onKey=e=>{if(e.target.closest&&e.target.closest("input,textarea,select,[contenteditable]"))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==="]"){const t=nxt||nextMod;if(t)location.hash="#"+t.id}if(e.key==="["&&prev)location.hash="#"+prev.id};
+ addEventListener("keydown",onKey);
+ cleanup.push(()=>{removeEventListener("scroll",onScroll);removeEventListener("keydown",onKey);bar.remove();save()});
+ VIEW.querySelector(".conf").addEventListener("click",e=>{const b=e.target.closest("[data-conf]");if(!b)return;const v=+b.dataset.conf;S.conf=S.conf||{};S.conf[id]={v,d:todayISO()};
+  if(v===1){S.deckL=S.deckL||{};S.deckL[id]=1;const ab=$("add-rev");if(ab)ab.textContent="In your review deck"}
+  save();VIEW.querySelectorAll("[data-conf]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("conf-msg").textContent=confMsg(id)});
+ const ta=$("lnotes");let nt=0;ta.addEventListener("input",()=>{clearTimeout(nt);$("lnotes-msg").textContent="Saving…";nt=setTimeout(()=>{S.notes=S.notes||{};const v=ta.value;if(v.trim())S.notes[id]=v;else delete S.notes[id];save();$("lnotes-msg").textContent="Saved."},600)});
+}
+function contHTML(){const L=S.last&&LES[S.last.id]?S.last:null;const shaky=Object.entries(S.conf||{}).filter(([k,c])=>c.v==1&&LES[k]).map(([k])=>k);
+ if(!L&&!shaky.length)return"";
+ return`<div class="cont">${L?`<a class="cont-go" href="#${L.id}/${L.sec}"><span class="small">Pick up where you left off</span><b>${esc(LES[L.id].title)}</b><span>${esc(SECN[L.sec]||"")}${L.t?" · "+agoTxt(L.t):""}</span><i aria-hidden="true">→</i></a>`:""}${shaky.length?`<div class="cont-rev"><span class="small">Marked shaky, worth a second pass</span><div class="chips">${shaky.slice(0,6).map(k=>`<a class="chip" href="#${k}">${esc(LES[k].title)}</a>`).join("")}</div></div>`:""}</div>`}
+function agoTxt(t){const m=Math.round((Date.now()-t)/60000);return m<2?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago"}
+function activity(){const a={},add=(d,v)=>{if(d)a[d]=(a[d]||0)+v};
+ Object.entries(S.focus||{}).forEach(([d,m])=>add(d,m));Object.values(S.done||{}).forEach(d=>typeof d==="string"&&add(d,20));
+ Object.values(S.srs||{}).forEach(r=>r&&add(r.last,2));(S.mocks||[]).forEach(m=>add(m.d,15));(S.mm||[]).forEach(m=>add(m.d,Math.round((m.dur||120)/60)));
+ Object.values(S.conf||{}).forEach(c=>add(c.d,3));return a}
+function rhythmHTML(td){const a=activity(),W=18,end=D(td),start=end-((W-1)*7+new Date(end).getUTCDay())*DAY;let cells="",days=0,tot=0;
+ for(let t=start;t<=end;t+=DAY){const d=iso(t),v=a[d]||0,lv=v<=0?0:v<20?1:v<60?2:v<120?3:4;if(v>0){days++;tot+=v}
+  cells+=`<i class="l${lv}" title="${nice(d)}: ${v?Math.round(v)+" activity points":"no study logged"}" style="grid-row:${new Date(t).getUTCDay()+1}"></i>`}
+ let i=a[td]>0?0:1,streak=0;while(a[iso(end-i*DAY)]>0){streak++;i++}
+ let best=0,run=0;Object.keys(a).sort().forEach((d,j,arr)=>{run=j&&D(d)-D(arr[j-1])===DAY?run+1:1;if(a[d]>0)best=Math.max(best,run)});
+ return`<h2 style="margin-top:28px">Your study rhythm</h2><div class="rhythm"><div class="rh-stats"><div><b>${streak}</b>day streak</div><div><b>${best}</b>best streak</div><div><b>${days}</b>active days in ${W} weeks</div></div>
+ <div class="rh-grid" aria-label="Study activity over the last ${W} weeks">${cells}</div><p class="small">Each square is a day. Ticked tasks, timer minutes, reviews, mocks and drills all count. A short session keeps the streak alive.</p></div>`}
 /* ---------- Python cells ---------- */
 function cellHTML(id,h,p){const c=PYCELLS[id]||"";return`<div class="cell"><header><h3>${esc(h)}</h3><p>${esc(p)}</p></header>
 <textarea id="code-${id}" spellcheck="false" aria-label="Python code: ${esc(h)}" rows="${Math.min(40,c.split("\n").length+1)}">${esc(c)}</textarea>
