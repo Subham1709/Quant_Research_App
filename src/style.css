@@ -483,7 +483,7 @@ input[type=range]{accent-color:var(--sky)}
 .lc p{margin:0 0 .6em}.lc p:last-child{margin-bottom:0}
 .lc .lk{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
 .lc.fin{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
-.lc.main{grid-row:span 2}
+.lc.main{grid-row:auto}
 @media(max-width:760px){.life-g{grid-template-columns:1fr}.lc.main{grid-row:auto}}
 
 /* account */
@@ -549,3 +549,4 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
 .route .ax{top:22px}
 .route .mk,.route .win{top:40px}
 .route .mk em,.route .win em{top:-40px}
+#pr-new{max-width:120px}

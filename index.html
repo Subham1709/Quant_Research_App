@@ -498,7 +498,7 @@ input[type=range]{accent-color:var(--sky)}
 .lc p{margin:0 0 .6em}.lc p:last-child{margin-bottom:0}
 .lc .lk{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
 .lc.fin{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
-.lc.main{grid-row:span 2}
+.lc.main{grid-row:auto}
 @media(max-width:760px){.life-g{grid-template-columns:1fr}.lc.main{grid-row:auto}}
 
 /* account */
@@ -564,6 +564,7 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
 .route .ax{top:22px}
 .route .mk,.route .win{top:40px}
 .route .mk em,.route .win em{top:-40px}
+#pr-new{max-width:120px}
 </style>
 </head>
 <body>
@@ -10953,13 +10954,20 @@ function tutorView(){
  $("tsend").onclick=send;
  $("tq").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))send()});
  $("tstop").onclick=()=>ctl&&ctl.abort();
- getSample().then(s=>{if(!s){$("tmsg").textContent="The tutor isn't available here. Open this page in Claude to use it.";$("tsend").disabled=true}else if(webOK)$("twebw").hidden=false});
+ getSample().then(s=>{if(!s){hostedTutor=true;$("tsend").textContent="Ask in Claude";$("tmsg").textContent="Opens Claude in a new tab with your question and this lesson's context filled in.";const nt=VIEW.querySelector(".tutor .note");if(nt)nt.textContent="On this site the tutor hands your question to Claude in a new tab, with the lesson and mode already written in. You'll need to be signed in to Claude there."}else if(webOK)$("twebw").hidden=false});
 }
 function saveChat(){try{localStorage.setItem("qf-chat",JSON.stringify(chat.slice(-40)))}catch(e){}}
 function drawLog(){const L=$("log");if(!L)return;L.innerHTML=chat.length?chat.map(m=>m.role==="user"?`<div class="bub u">${esc(m.content)}</div>`:`<div class="bub a">${md(m.content)}${(m.sources||[]).length?`<div class="src">Sources: ${m.sources.filter(s=>/^https?:\/\//.test(s.url)).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(" · ")}</div>`:""}</div>`).join(""):`<p class="small">Pick a mode and a lesson, then ask anything. Try "Quiz me" after each lesson, and "Mock interview" once a week.</p>`;renderMath(L);L.scrollTop=L.scrollHeight}
+let hostedTutor=false;
+function askInClaude(q){const mode={explain:"Explain it: intuition first, then the maths, then a short Python snippet if it helps, then the link to statistics, ML or trading. End with one short check question.",quiz:"Quiz me on this lesson, one interview-style question at a time, starting easy. Wait for my answer, mark it, then ask the next.",mock:"Run a quant research or trading interview with me, one question at a time, in the style of top quant firms. Push back on hand-waving and give a short verdict after each answer.",check:"I'll give a question and my answer. Check it carefully, find the first mistake if any, and show the correct reasoning."}[tutorMode];
+ const l=LES[tutorCtx];const ctx=l?`I'm studying "${l.title}" (${modShort(l.mod)}) in a Master's-level quant finance course for quant interviews. Lesson goal: ${l.goal}`:"I'm studying Master's-level quantitative finance for quant researcher and trader interviews.";
+ let text=`${ctx}\n\n${mode}\n\n${q}`;if(text.length>3500)text=text.slice(0,3500);
+ try{navigator.clipboard&&navigator.clipboard.writeText(text)}catch(e){}
+ window.open("https://claude.ai/new?q="+encodeURIComponent(text),"_blank","noopener");
+ $("tmsg").textContent="Opened in Claude. Your question is also copied, in case it isn't filled in there.";$("tq").value=""}
 async function send(){
  const q=$("tq").value.trim();if(!q||ctl)return;
- const s=await getSample();if(!s){$("tmsg").textContent="The tutor isn't available here.";return}
+ const s=await getSample();if(!s){askInClaude(q);return}
  chat.push({role:"user",content:q});$("tq").value="";drawLog();
  const hist=chat.slice(-12).map(m=>({role:m.role,content:m.content}));while(hist.length&&hist[0].role!=="user")hist.shift();
  hist[0]={role:"user",content:sysPrompt()+"\n\nStudent:\n"+hist[0].content};
