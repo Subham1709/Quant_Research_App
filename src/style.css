@@ -750,3 +750,13 @@ details.fold[open]{padding-bottom:16px}
 .cards>div b.good{color:var(--mint)!important}.cards>div b.bad{color:var(--pink)!important}
 :root[data-theme=light] .cards>div b.good{color:#15803d!important}
 .stat.ring-st{background:var(--panel);border:1px solid var(--line)}
+
+/* flashcards */
+.flash{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:default;position:relative;animation:cardIn .38s var(--ease2) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.fl-a{animation:ansIn .35s var(--ease2) both}
+@keyframes ansIn{from{opacity:0;transform:translateY(-6px)}}
+.flash.sw-r{box-shadow:0 0 0 2px var(--mint),var(--shadow2)}
+.flash.sw-l{box-shadow:0 0 0 2px var(--pink),var(--shadow2)}
+.pr-act .btn small{display:block;font-size:11.5px;opacity:.7;font-weight:500}
+@media(max-width:720px){.pr-act{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}.pr-act .btn{padding:8px 4px;min-height:52px;flex-direction:column}.pr-act .btn.pri:only-child{grid-column:1/-1}.flash{padding:20px}}
