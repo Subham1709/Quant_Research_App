@@ -24,7 +24,7 @@ init(root){const st={seed:2,ds:"spiral"};return wire(root,c=>{
    if(k<H)W1[k][0]-=step;else if(k<2*H)W1[k-H][1]-=step;else if(k<3*H)b1[k-2*H]-=step;else if(k<4*H)W2[k-3*H]-=step;else b2-=step}
   if(e%10===0||e===1)loss.push([e,L])}
  const acc=(Xs,Ys)=>Xs.reduce((s,x,i)=>s+((fwd(x)[1]>0.5?1:0)===Ys[i]?1:0),0)/Xs.length;
- const ext=1.1,nx=44,ny=30,tc=[90,169,255],ac=[255,92,138];
+ const ext=1.1,nx=44,ny=30,tc=[90,169,255],ac=[255,138,61];
  heatSVG(c.svg(0),"Network's probability of the amber class",nx,ny,(i,j)=>{const x=-ext+2*ext*(i+0.5)/nx,y=ext-2*ext*(j+0.5)/ny,p=fwd([x,y])[1];return[mixC(tc,ac,p),0.45]},
   (U,V)=>X.map((x,i)=>`<circle cx="${U((x[0]+ext)/(2*ext)).toFixed(1)}" cy="${V((ext-x[1])/(2*ext)).toFixed(1)}" r="3" fill="${Y[i]?"#f6c768":"#0f766e"}" stroke="#0b1530" stroke-width="0.8"/>`).join(""));
  const lm=Math.max(...loss.map(p=>p[1]));

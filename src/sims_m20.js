@@ -56,7 +56,7 @@ init(root){const st={seed:11};return wire(root,c=>{
  while(h<q.length){const u=q[h++];lvl[dist[u]]=(lvl[dist[u]]||0)+1;const x=u%C,y=(u/C)|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=C||ny>=Rw)return;const v=ny*C+nx;if(wall[v]||dist[v]>=0)return;dist[v]=dist[u]+1;par[v]=u;q.push(v)})}
  const end=C*Rw-1,ok=dist[end]>=0,path=new Set();if(ok){let v=end;while(v>=0){path.add(v);v=par[v]}}
  const svg=c.svg(0),W=svg.clientWidth||420,H=svg.clientHeight||260,T=24,cw=(W-16)/C,ch=(H-T-8)/Rw,md=Math.max(1,...dist);
- const mix=(t)=>{const a=[143,211,255],b=[255,92,138];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")})`};
+ const mix=(t)=>{const a=[124,196,255],b=[255,138,61];return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")})`};
  let s=`<text x="8" y="15" style="font-weight:700">Breadth-first search from the top-left corner</text>`;
  for(let i=0;i<C*Rw;i++){const x=8+(i%C)*cw,y=T+((i/C)|0)*ch;let f,o=1;if(wall[i]){f="#0b1530";}else if(dist[i]<0){f="#3a5394";o=.35}else{f=mix(dist[i]/md);o=.55}if(path.has(i)){f="#ff9e7a";o=1}
   s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cw-1).toFixed(1)}" height="${(ch-1).toFixed(1)}" fill="${f}" fill-opacity="${o}"/>`}

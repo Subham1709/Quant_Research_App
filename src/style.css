@@ -197,11 +197,11 @@ details.q summary::marker{color:var(--acc)}
 :root:not([data-theme=light]) .lab{color:light-dark(#0f766e,#6cc5cf)}
 
 /* palettes */
-:root,:root[data-pal=ocean]{--sea:#0a2540;--sea2:#0f3157;--sea3:#16406b;--sky:#8fd3ff;--pink:#ff5c8a;--mint:#7ee0b5;--linkL:#0b5fcc;--hotL:#d6245a}
+:root[data-pal=ocean]{--sea:#0a2540;--sea2:#0f3157;--sea3:#16406b;--sky:#8fd3ff;--pink:#ff5c8a;--mint:#7ee0b5;--linkL:#0b5fcc;--hotL:#d6245a}
 :root[data-pal=emerald]{--sea:#052e2b;--sea2:#0a403b;--sea3:#10544d;--sky:#6ee7c8;--pink:#ffcf5c;--mint:#a7f3a0;--linkL:#0f7a66;--hotL:#a16207}
 :root[data-pal=royal]{--sea:#1a1650;--sea2:#241f6b;--sea3:#2f2a85;--sky:#a8b4ff;--pink:#ff7ac6;--mint:#8fe3d0;--linkL:#4338ca;--hotL:#be1f7a}
 :root[data-pal=sunset]{--sea:#2d0f2a;--sea2:#3f1739;--sea3:#52204b;--sky:#ffb38a;--pink:#ffd166;--mint:#9ee6c8;--linkL:#c2410c;--hotL:#a8551a}
-:root[data-pal=graphite]{--sea:#14171c;--sea2:#1d222a;--sea3:#283039;--sky:#7cc4ff;--pink:#ff8a3d;--mint:#8be0a4;--linkL:#1d5fd6;--hotL:#c2410c}
+:root,:root[data-pal=graphite]{--sea:#14171c;--sea2:#1d222a;--sea3:#283039;--sky:#7cc4ff;--pink:#ff8a3d;--mint:#8be0a4;--linkL:#1d5fd6;--hotL:#c2410c}
 /* ===== v4 design system: Atlas palette, Hanken Grotesk, restrained motion ===== */
 :root{--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
 :root[data-theme=light]{color-scheme:light;--bg:color-mix(in srgb,var(--sky) 5%,#ffffff);--bg2:color-mix(in srgb,var(--sky) 11%,#ffffff);--panel:#ffffff;--panel2:color-mix(in srgb,var(--sky) 8%,#ffffff);--ink:color-mix(in srgb,var(--sea) 92%,#000);--soft:color-mix(in srgb,var(--sea) 62%,#8899aa);--faint:#7d8ea3;--line:color-mix(in srgb,var(--sky) 22%,#e6eaf0);--code:color-mix(in srgb,var(--sky) 7%,#f8fafc);--blue:var(--linkL);--acc:var(--sea);--acc2:var(--hotL);--hi:var(--hotL);--btn:var(--sea);--btnink:#ffffff;--shadow:0 1px 2px rgba(10,37,64,.06),0 4px 14px color-mix(in srgb,var(--sea) 8%,transparent);--shadow2:0 2px 4px rgba(10,37,64,.06),0 14px 32px color-mix(in srgb,var(--sea) 16%,transparent)}
