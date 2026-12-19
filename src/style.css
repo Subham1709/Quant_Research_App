@@ -760,3 +760,4 @@ details.fold[open]{padding-bottom:16px}
 .flash.sw-l{box-shadow:0 0 0 2px var(--pink),var(--shadow2)}
 .pr-act .btn small{display:block;font-size:11.5px;opacity:.7;font-weight:500}
 @media(max-width:720px){.pr-act{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}.pr-act .btn{padding:8px 4px;min-height:52px;flex-direction:column}.pr-act .btn.pri:only-child{grid-column:1/-1}.flash{padding:20px}}
+@media(max-width:900px){.nav{position:sticky!important;z-index:30}}
