@@ -746,6 +746,17 @@ details.fold[open]{padding-bottom:16px}
  .panel-sec{padding:14px;border-radius:16px}
  footer.band{padding-bottom:20px}
 }
+/* v6 fixes */
+.band,.pg{padding-left:max(clamp(16px,3.2vw,48px),env(safe-area-inset-left,0px))!important;padding-right:max(clamp(16px,3.2vw,48px),env(safe-area-inset-right,0px))!important}
+.wrap{max-width:1120px}
+#tabs .side-nav a,#tabs .bnav a{min-height:0!important;box-shadow:none!important;background:none;border-radius:10px!important;font:500 15px "Hanken Grotesk",sans-serif}
+#tabs .side-nav a{color:var(--soft)!important;height:42px;padding:0 12px!important}
+#tabs .side-nav a:hover{background:var(--bg2)!important;color:var(--ink)!important}
+#tabs .side-nav a[aria-current=page]{color:var(--ink)!important;background:color-mix(in srgb,var(--acc) 13%,transparent)!important;font-weight:600}
+#tabs .bnav a,#tabs .bnav button{color:var(--soft)!important;padding:0!important;font:600 11px "Hanken Grotesk",sans-serif!important;background:none!important}
+#tabs .bnav [aria-current=page]{color:var(--ink)!important}
+#tabs .topbar .brand,#tabs .side .brand{min-height:0!important;box-shadow:none!important;padding-inline:0}
+#tabs .side .brand{padding:4px 8px 18px!important}
 </style>
 </head>
 <body>
@@ -11354,7 +11365,7 @@ async function finishLink(){try{if(!F.auth.isSignInWithEmailLink(F.A,location.hr
  history.replaceState(null,"",location.pathname+"#plan")}catch(x){err=x&&x.code==="auth/invalid-action-code"?"That sign-in link has expired or was already used. Ask for a new one.":errText(x&&x.code);acEl.hidden=false;render()}}
 (async()=>{try{await load();setTimeout(finishLink,0);F.auth.onAuthStateChanged(F.A,async u=>{AUTH.user=u?{uid:u.uid,email:u.email,displayName:u.displayName,photoURL:u.photoURL}:null;
  setGate(!u);if(u){await attach(u)}else{docRef=null;let ow=null;try{ow=localStorage.getItem(OWN)}catch(e){}if(ow){try{localStorage.removeItem(OWN)}catch(e){}applyRemote({...DEF,updated:0},true)}}
- shell(location.hash.slice(1).split("/")[0]);if(!acEl.hidden)render()})}catch(e){AUTH.on=false;setGate(false);acEl.hidden=true}
+ const h0=location.hash.slice(1).split("/")[0];if(!h0||h0==="plan")route();else shell(h0);if(!acEl.hidden)render()})}catch(e){AUTH.on=false;setGate(false);acEl.hidden=true}
  shell(location.hash.slice(1).split("/")[0])})();
 })();
 

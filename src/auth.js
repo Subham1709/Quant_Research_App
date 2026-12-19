@@ -75,6 +75,6 @@ async function finishLink(){try{if(!F.auth.isSignInWithEmailLink(F.A,location.hr
  history.replaceState(null,"",location.pathname+"#plan")}catch(x){err=x&&x.code==="auth/invalid-action-code"?"That sign-in link has expired or was already used. Ask for a new one.":errText(x&&x.code);acEl.hidden=false;render()}}
 (async()=>{try{await load();setTimeout(finishLink,0);F.auth.onAuthStateChanged(F.A,async u=>{AUTH.user=u?{uid:u.uid,email:u.email,displayName:u.displayName,photoURL:u.photoURL}:null;
  setGate(!u);if(u){await attach(u)}else{docRef=null;let ow=null;try{ow=localStorage.getItem(OWN)}catch(e){}if(ow){try{localStorage.removeItem(OWN)}catch(e){}applyRemote({...DEF,updated:0},true)}}
- shell(location.hash.slice(1).split("/")[0]);if(!acEl.hidden)render()})}catch(e){AUTH.on=false;setGate(false);acEl.hidden=true}
+ const h0=location.hash.slice(1).split("/")[0];if(!h0||h0==="plan")route();else shell(h0);if(!acEl.hidden)render()})}catch(e){AUTH.on=false;setGate(false);acEl.hidden=true}
  shell(location.hash.slice(1).split("/")[0])})();
 })();
