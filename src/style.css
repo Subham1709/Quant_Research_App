@@ -544,3 +544,8 @@ body.gated::before{content:"";position:fixed;inset:0;z-index:98;background:color
 .rh-grid i{border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .rh-grid i.l1{background:color-mix(in srgb,var(--sea) 30%,transparent)}.rh-grid i.l2{background:color-mix(in srgb,var(--sea) 55%,transparent)}
 .rh-grid i.l3{background:color-mix(in srgb,var(--sea) 80%,transparent)}.rh-grid i.l4{background:var(--sea)}
+/* route chart: marker labels sit on their own row above the month axis */
+.route{padding-top:48px}
+.route .ax{top:22px}
+.route .mk,.route .win{top:40px}
+.route .mk em,.route .win em{top:-40px}

@@ -11,6 +11,7 @@ for(const [k,v] of Object.entries(typeof EXTRA_MODS==="object"?EXTRA_MODS:{}))MO
 Object.entries(MODLES).forEach(([mid,ls])=>ls.forEach(l=>l.mod=mid));
 const ALLLES=Object.values(MODLES).flat();
 const LES=Object.fromEntries(ALLLES.map(l=>[l.id,l]));
+if(typeof XVIDS==="object")for(const [k,v] of Object.entries(XVIDS)){const l=ALLLES.find(x=>x.id===k);if(l&&(!l.vids||!l.vids.length))l.vids=v}
 const modShort=mid=>mid==="m01"?"Probability":mid==="sprint"?"Interview sprint":byId[mid].name;
 const SPRINT=[
  ["sp1","Interview sprint: mock interviews and spaced review",25,[["Run two timed mocks a week in the Practice tab",.4],["Clear your daily review cards every day",.3],["Redo every missed question until it sticks",.3]]],
