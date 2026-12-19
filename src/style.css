@@ -925,3 +925,4 @@ pre{border-radius:14px!important;border:1px solid var(--line)!important;backgrou
 .nav a{font-family:var(--fb)!important}
 .nav a[aria-current=true],.nav a.on{color:var(--ink)!important}
 .life>div,.life-c,.lifes>div{border-radius:18px!important}
+.pg .stats .stat b{color:var(--ink)!important}
